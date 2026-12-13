@@ -119,7 +119,7 @@ body {
   overflow: hidden;
   display: flex;
   flex-direction: column;
-  justify-content: center; gap: 32px;
+  justify-content: space-between; width: 100%;
 }
 
 .card-img {
@@ -142,7 +142,7 @@ body {
 .card-foot {
   display: flex;
   align-items: center;
-  justify-content: center; gap: 32px;
+  justify-content: space-between; width: 100%;
   margin-top: 8px;
 }
 
@@ -195,7 +195,7 @@ body {
   padding: 14px 18px;
   display: none;
   align-items: center;
-  justify-content: center; gap: 32px;
+  justify-content: space-between; width: 100%;
   box-shadow: 0 12px 28px rgba(43, 27, 18, 0.25);
   z-index: 30;
   cursor: pointer;
@@ -228,7 +228,7 @@ body {
 
 .sheet-head {
   display: flex;
-  justify-content: center; gap: 32px;
+  justify-content: space-between; width: 100%;
   align-items: center;
   margin-bottom: 16px;
 }
@@ -239,7 +239,7 @@ body {
 
 .order-row {
   display: flex;
-  justify-content: center; gap: 32px;
+  justify-content: space-between; width: 100%;
   padding: 10px 0;
   border-bottom: 1px dashed var(--line);
   font-size: 13px;
@@ -342,7 +342,7 @@ body {
 }
 .float-head {
   background: var(--surface); padding: 16px 20px; border-bottom: 1px solid var(--line);
-  display: flex; justify-content: center; gap: 32px; align-items: center;
+  display: flex; justify-content: space-between; width: 100%; align-items: center;
 }
 .float-head h3 { font-family: "Playfair Display", serif; font-size: 18px; }
 .float-body { padding: 18px; overflow-y: auto; flex: 1; }
