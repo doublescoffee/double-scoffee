@@ -165,6 +165,86 @@
       window._tTimer = setTimeout(() => t.classList.remove("show"), 2600);
     };
 
+    window.isAdmUrl = () => location.hash === "#admin" || location.search.includes("admin");
+
+    window.closeFloat = (id) => {
+      document.getElementById(id).classList.remove("open");
+      if (isAdmUrl()) {
+        document.getElementById("reopenAdminBtn").style.display = "block";
+      }
+    };
+
+    window.openAdminFloat = () => {
+      document.getElementById("reopenAdminBtn").style.display = "none";
+      if (sessionStorage.getItem("dc_unlocked") === "1") {
+        document.getElementById("adminFloat").classList.add("open");
+      } else {
+        document.getElementById("pinCodeInput").value = "";
+        document.getElementById("pinFloat").classList.add("open");
+      }
+    };
+
+    window.checkAdminPin = () => {
+      const val = document.getElementById("pinCodeInput").value.trim();
+      if (val === DEFAULT_PIN) {
+        sessionStorage.setItem("dc_unlocked", "1");
+        document.getElementById("pinFloat").classList.remove("open");
+        document.getElementById("adminFloat").classList.add("open");
+        showToast("Selamat datang, Kasir Double's Coffee");
+      } else {
+        showToast("Kode akses salah, coba lagi");
+      }
+    };
+
+    window.addEventListener("hashchange", () => { if (isAdmUrl()) openAdminFloat(); });
+    if (isAdmUrl()) openAdminFloat();
+    renderMenu(); updateCartBar();
+    };
+
+    function updateCartBar() {
+      let q = 0, p = 0;
+      for (const [id, qty] of Object.entries(cart)) {
+        const m = MENU_ITEMS.find(x => x.id === id);
+        if (m) { q += qty; p += m.price * qty; }
+      }
+      const bar = document.getElementById("cartBar");
+      bar.classList.toggle("show", q > 0);
+      if (q > 0) {
+        document.getElementById("cartCount").textContent = `${q} Item`;
+        document.getElementById("cartTableLabel").textContent = tableSelect.value;
+        document.getElementById("cartTotal").textContent = rp(p);
+      }
+    }
+
+    document.querySelectorAll(".cat-btn").forEach(b => b.addEventListener("click", () => {
+      document.querySelectorAll(".cat-btn").forEach(x => x.classList.remove("active"));
+      b.classList.add("active"); activeCat = b.dataset.cat; renderMenu();
+    }));
+
+    window.closeModal = () => document.getElementById("checkoutModal").classList.remove("open");
+    window.openCheckout = () => {
+      let rows = "", sub = 0;
+      for (const [id, qty] of Object.entries(cart)) {
+        const m = MENU_ITEMS.find(x => x.id === id);
+        sub += m.price * qty;
+        rows += `<div class="order-row"><span>${qty}x ${m.name}</span><strong>${rp(m.price * qty)}</strong></div>`;
+      }
+      document.getElementById("sheetContent").innerHTML = `
+        <div class="sheet-head"><h2>Pesanan • ${tableSelect.value}</h2><button class="close-btn" onclick="closeModal()">✕</button></div>
+        ${rows}<div class="order-row" style="border:none;font-size:15px;"><span>Total</span><strong>${rp(sub)}</strong></div>
+        <button class="btn-primary" onclick="closeModal();showToast('Checkout siap dihubungkan di Tahap 4')">Lanjut Bayar</button>`;
+      document.getElementById("checkoutModal").classList.add("open");
+    };
+
+    const DEFAULT_PIN = "1234";
+    window.showToast = (msg) => {
+      const t = document.getElementById("ssToast");
+      document.getElementById("ssToastMsg").textContent = msg;
+      t.classList.add("show");
+      clearTimeout(window._tTimer);
+      window._tTimer = setTimeout(() => t.classList.remove("show"), 2600);
+    };
+
     window.closeFloat = (id) => {
       document.getElementById(id).classList.remove("open");
       if (new URLSearchParams(window.location.search).get("admin") === "1") {
