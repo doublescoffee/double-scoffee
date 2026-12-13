@@ -163,13 +163,15 @@ body {
 }
 
 .qty-box {
-  display: flex;
+  display: inline-flex;
   align-items: center;
+  justify-content: space-between;
+  height: 32px;
   gap: 8px;
   background: var(--espresso);
   color: var(--bg);
   border-radius: 99px;
-  padding: 4px 10px;
+  padding: 0 10px;
   font-size: 12px;
   font-weight: 700;
 }
@@ -186,9 +188,9 @@ body {
 
 .cart-bar {
   position: fixed;
-  bottom: 16px;
-  left: 18px;
-  right: 18px;
+  bottom: calc(18px + env(safe-area-inset-bottom));
+  left: 16px;
+  right: 16px;
   background: var(--espresso);
   color: var(--bg);
   border-radius: 16px;
