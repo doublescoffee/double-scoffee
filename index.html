@@ -4,13 +4,13 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Double's Coffee</title>
-  <link rel="stylesheet" href="style.css?v=2" />
+  <link rel="stylesheet" href="style.css?v=4" />
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 </head>
 <body>
 
   <header class="topbar">
-    <div class="brand" onclick="secretTap()">
+    <div class="brand">
       <img src="logo1.jpg" alt="Logo" class="brand-logo" />
       <div class="brand-text">
         <h1>DOUBLE'S</h1>
@@ -41,306 +41,119 @@
       <strong id="cartCount">0 Item</strong>
       <div style="font-size:11px;opacity:0.8;" id="cartTableLabel">Meja 01</div>
     </div>
-    <div style="font-weight:700;font-size:14px;">
-      <span id="cartTotal">Rp0</span> &nbsp;→
+    <div style="font-weight:700;font-size:14px;"><span id="cartTotal">Rp0</span> &nbsp;→</div>
+  </div>
+
+  <div class="modal" id="checkoutModal"><div class="sheet" id="sheetContent"></div></div>
+  <div id="ssToast" class="ss-toast"><span id="ssToastMsg"></span></div>
+  <button id="reopenAdminBtn" class="float-pill-reopen" onclick="openAdminFloat()">Panel Kasir</button>
+
+  <div id="pinFloat" class="float-backdrop">
+    <div class="float-window" style="max-width:360px;">
+      <div class="float-head">
+        <div class="brand"><img src="logo1.jpg" class="brand-logo" style="width:34px;height:34px;" /><h3>Akses Kasir</h3></div>
+        <button class="close-btn" onclick="closeFloat('pinFloat')">✕</button>
+      </div>
+      <div class="float-body" style="text-align:center;">
+        <p style="font-size:12px;color:var(--muted);margin-bottom:14px;">Masukkan Kode Akses Admin Double's Coffee</p>
+        <input type="password" id="pinCodeInput" inputmode="numeric" maxlength="6" class="note-input" style="text-align:center;font-size:20px;letter-spacing:8px;margin-bottom:14px;" placeholder="••••" />
+        <button class="btn-primary" onclick="checkAdminPin()">Buka Dashboard</button>
+      </div>
     </div>
   </div>
 
-  <div class="modal" id="checkoutModal">
-    <div class="sheet" id="sheetContent"></div>
+  <div id="adminFloat" class="float-backdrop">
+    <div class="float-window">
+      <div class="float-head">
+        <div><h3>Dashboard Kasir</h3><span style="font-size:10px;letter-spacing:2px;color:var(--roast);font-weight:700;">DOUBLE'S COFFEE</span></div>
+        <button class="close-btn" onclick="closeFloat('adminFloat')" title="Lihat Web Asli">✕</button>
+      </div>
+      <div class="float-body" id="adminFloatBody">
+        <div style="text-align:center;color:var(--muted);padding:30px 0;font-size:13px;">Panel Kasir siap! Siap lanjut isi fitur di Tahap 3.</div>
+      </div>
+    </div>
   </div>
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import { getDatabase, ref, set, onValue } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
-    const firebaseConfig = {
+    const app = initializeApp({
       apiKey: "AIzaSyB6NuhiIuN3xIYAkcPA3t9TkdipcPgbGLw",
       authDomain: "doubles-coffee-a5cb8.firebaseapp.com",
       databaseURL: "https://doubles-coffee-a5cb8-default-rtdb.asia-southeast1.firebasedatabase.app",
-      projectId: "doubles-coffee-a5cb8",
-      storageBucket: "doubles-coffee-a5cb8.firebasestorage.app",
-      messagingSenderId: "657531087978",
-      appId: "1:657531087978:web:048a700922f74d33b12e13"
-    };
-
-    const app = initializeApp(firebaseConfig);
+      projectId: "doubles-coffee-a5cb8"
+    });
     const db = getDatabase(app);
 
+    const svgThumb = (bg, label) => "data:image/svg+xml;utf8," + encodeURIComponent(
+      `<svg xmlns="http://w3.org" width="300" height="300"><rect width="100%" height="100%" fill="${bg}"/><text x="50%" y="52%" font-family="Georgia,serif" font-size="18" fill="#2B1B12" text-anchor="middle" opacity="0.75">${label}</text></svg>`
+    );
+
     const MENU_ITEMS = [
-      { id: "m1", name: "Double's Aren Latte", price: 22000, cat: "Coffee", img: "https://unsplash.com" },
-      { id: "m2", name: "Classic Americano", price: 18000, cat: "Coffee", img: "https://unsplash.com" },
-      { id: "m3", name: "Caramel Macchiato", price: 25000, cat: "Coffee", img: "https://unsplash.com" },
-      { id: "m4", name: "Kyoto Matcha Latte", price: 24000, cat: "Non-Coffee", img: "https://unsplash.com" },
-      { id: "m5", name: "Belgian Choco", price: 23000, cat: "Non-Coffee", img: "https://unsplash.com" },
-      { id: "m6", name: "Butter Croissant", price: 19000, cat: "Pastry", img: "https://unsplash.com" }
+      { id: "m1", name: "Double's Aren Latte", price: 22000, cat: "Coffee", img: svgThumb("#E6D8C8", "Aren Latte") },
+      { id: "m2", name: "Classic Americano", price: 18000, cat: "Coffee", img: svgThumb("#DFD0BE", "Americano") },
+      { id: "m3", name: "Caramel Macchiato", price: 25000, cat: "Coffee", img: svgThumb("#EADBC9", "Macchiato") },
+      { id: "m4", name: "Kyoto Matcha Latte", price: 24000, cat: "Non-Coffee", img: svgThumb("#DCE3D3", "Matcha") },
+      { id: "m5", name: "Belgian Choco", price: 23000, cat: "Non-Coffee", img: svgThumb("#DECFC6", "Choco") },
+      { id: "m6", name: "Butter Croissant", price: 19000, cat: "Pastry", img: svgThumb("#EFE2CE", "Croissant") }
     ];
 
-    let cart = {};
-    let activeCat = "All";
-    let payMethod = "QRIS";
-
-    const urlParams = new URLSearchParams(window.location.search);
-    const mejaParam = urlParams.get("meja");
-    const tableSelect = document.getElementById("tableSelect");
-    if (mejaParam) {
-      for (let opt of tableSelect.options) {
-        if (opt.value.toLowerCase().includes(mejaParam.toLowerCase())) {
-          tableSelect.value = opt.value;
-          break;
-        }
-      }
-    }
-
+    let cart = {}, activeCat = "All", payMethod = "QRIS";
     const rp = (n) => "Rp" + n.toLocaleString("id-ID");
+    const tableSelect = document.getElementById("tableSelect");
 
     function renderMenu() {
       const grid = document.getElementById("menuGrid");
       const list = activeCat === "All" ? MENU_ITEMS : MENU_ITEMS.filter(i => i.cat === activeCat);
       grid.innerHTML = list.map(item => {
         const qty = cart[item.id] || 0;
-        const actionBtn = qty === 0
-          ? `<button class="btn-add" onclick="updateQty('${item.id}', 1)">+</button>`
-          : `<div class="qty-box"><button onclick="updateQty('${item.id}', -1)">−</button><span>${qty}</span><button onclick="updateQty('${item.id}', 1)">+</button></div>`;
-        return `
-          <div class="card">
-            <img class="card-img" src="${item.img}" alt="${item.name}" loading="lazy" />
-            <div class="card-body">
-              <div class="card-title">${item.name}</div>
-              <div class="card-foot">
-                <span class="price">${rp(item.price)}</span>
-                ${actionBtn}
-              </div>
-            </div>
-          </div>`;
+        const btn = qty === 0
+          ? `<button class="btn-add" onclick="updateQty('${item.id}',1)">+</button>`
+          : `<div class="qty-box"><button onclick="updateQty('${item.id}',-1)">−</button><span>${qty}</span><button onclick="updateQty('${item.id}',1)">+</button></div>`;
+        return `<div class="card"><img class="card-img" src="${item.img}" /><div class="card-body"><div class="card-title">${item.name}</div><div class="card-foot"><span class="price">${rp(item.price)}</span>${btn}</div></div></div>`;
       }).join("");
     }
 
-    window.updateQty = (id, delta) => {
-      cart[id] = (cart[id] || 0) + delta;
+    window.updateQty = (id, d) => {
+      cart[id] = (cart[id] || 0) + d;
       if (cart[id] <= 0) delete cart[id];
-      let tapCount = 0, tapTimer;
-    window.secretTap = () => {
-      tapCount++;
-      clearTimeout(tapTimer);
-      tapTimer = setTimeout(() => { tapCount = 0; }, 1500);
-      if (tapCount >= 5) {
-        tapCount = 0;
-        const adminUrl = window.location.origin + window.location.pathname.replace(/index\.html$/, "") + "admin.html";
-        if (navigator.clipboard) navigator.clipboard.writeText(adminUrl).catch(()=>{});
-        if (confirm("Link Admin disalin:\n" + adminUrl + "\n\nBuka halaman Admin sekarang?")) {
-          window.location.href = adminUrl;
-        }
-      }
-    };
-
-    const DEFAULT_PIN = "1234";
-    window.showToast = (msg) => {
-      const t = document.getElementById("ssToast");
-      document.getElementById("ssToastMsg").textContent = msg;
-      t.classList.add("show");
-      clearTimeout(window._tTimer);
-      window._tTimer = setTimeout(() => t.classList.remove("show"), 2600);
-    };
-
-    window.closeFloat = (id) => {
-      document.getElementById(id).classList.remove("open");
-      if (new URLSearchParams(window.location.search).get("admin") === "1") {
-        document.getElementById("reopenAdminBtn").style.display = "block";
-      }
-    };
-
-    window.minimizeAdmin = () => closeFloat("adminFloat");
-
-    window.openAdminFloat = () => {
-      document.getElementById("reopenAdminBtn").style.display = "none";
-      if (sessionStorage.getItem("dc_unlocked") === "1") {
-        document.getElementById("adminFloat").classList.add("open");
-      } else {
-        document.getElementById("pinCodeInput").value = "";
-        document.getElementById("pinFloat").classList.add("open");
-      }
-    };
-
-    window.checkAdminPin = () => {
-      const val = document.getElementById("pinCodeInput").value.trim();
-      if (val === DEFAULT_PIN) {
-        sessionStorage.setItem("dc_unlocked", "1");
-        document.getElementById("pinFloat").classList.remove("open");
-        document.getElementById("adminFloat").classList.add("open");
-        showToast("Selamat datang, Kasir Double's Coffee");
-      } else {
-        showToast("Kode akses salah, coba lagi");
-      }
-    };
-
-    if (new URLSearchParams(window.location.search).get("admin") === "1") {
-      openAdminFloat();
-    }
-    renderMenu();
-      updateCartBar();
+      renderMenu(); updateCartBar();
     };
 
     function updateCartBar() {
-      let totalQty = 0, totalPrice = 0;
+      let q = 0, p = 0;
       for (const [id, qty] of Object.entries(cart)) {
-        const item = MENU_ITEMS.find(m => m.id === id);
-        if (item) { totalQty += qty; totalPrice += item.price * qty; }
+        const m = MENU_ITEMS.find(x => x.id === id);
+        if (m) { q += qty; p += m.price * qty; }
       }
       const bar = document.getElementById("cartBar");
-      if (totalQty > 0) {
-        bar.classList.add("show");
-        document.getElementById("cartCount").textContent = `${totalQty} Item`;
+      bar.classList.toggle("show", q > 0);
+      if (q > 0) {
+        document.getElementById("cartCount").textContent = `${q} Item`;
         document.getElementById("cartTableLabel").textContent = tableSelect.value;
-        document.getElementById("cartTotal").textContent = rp(totalPrice);
-      } else {
-        bar.classList.remove("show");
+        document.getElementById("cartTotal").textContent = rp(p);
       }
     }
 
-    tableSelect.addEventListener("change", updateCartBar);
-
-    document.querySelectorAll(".cat-btn").forEach(btn => {
-      btn.addEventListener("click", () => {
-        document.querySelectorAll(".cat-btn").forEach(b => b.classList.remove("active"));
-        btn.classList.add("active");
-        activeCat = btn.dataset.cat;
-        let tapCount = 0, tapTimer;
-    window.secretTap = () => {
-      tapCount++;
-      clearTimeout(tapTimer);
-      tapTimer = setTimeout(() => { tapCount = 0; }, 1500);
-      if (tapCount >= 5) {
-        tapCount = 0;
-        const adminUrl = window.location.origin + window.location.pathname.replace(/index\.html$/, "") + "admin.html";
-        if (navigator.clipboard) navigator.clipboard.writeText(adminUrl).catch(()=>{});
-        if (confirm("Link Admin disalin:\n" + adminUrl + "\n\nBuka halaman Admin sekarang?")) {
-          window.location.href = adminUrl;
-        }
-      }
-    };
-
-    const DEFAULT_PIN = "1234";
-    window.showToast = (msg) => {
-      const t = document.getElementById("ssToast");
-      document.getElementById("ssToastMsg").textContent = msg;
-      t.classList.add("show");
-      clearTimeout(window._tTimer);
-      window._tTimer = setTimeout(() => t.classList.remove("show"), 2600);
-    };
-
-    window.closeFloat = (id) => {
-      document.getElementById(id).classList.remove("open");
-      if (new URLSearchParams(window.location.search).get("admin") === "1") {
-        document.getElementById("reopenAdminBtn").style.display = "block";
-      }
-    };
-
-    window.minimizeAdmin = () => closeFloat("adminFloat");
-
-    window.openAdminFloat = () => {
-      document.getElementById("reopenAdminBtn").style.display = "none";
-      if (sessionStorage.getItem("dc_unlocked") === "1") {
-        document.getElementById("adminFloat").classList.add("open");
-      } else {
-        document.getElementById("pinCodeInput").value = "";
-        document.getElementById("pinFloat").classList.add("open");
-      }
-    };
-
-    window.checkAdminPin = () => {
-      const val = document.getElementById("pinCodeInput").value.trim();
-      if (val === DEFAULT_PIN) {
-        sessionStorage.setItem("dc_unlocked", "1");
-        document.getElementById("pinFloat").classList.remove("open");
-        document.getElementById("adminFloat").classList.add("open");
-        showToast("Selamat datang, Kasir Double's Coffee");
-      } else {
-        showToast("Kode akses salah, coba lagi");
-      }
-    };
-
-    if (new URLSearchParams(window.location.search).get("admin") === "1") {
-      openAdminFloat();
-    }
-    renderMenu();
-      });
-    });
-
-    window.openCheckout = () => {
-      const modal = document.getElementById("checkoutModal");
-      const sheet = document.getElementById("sheetContent");
-      let rows = "", subtotal = 0;
-      for (const [id, qty] of Object.entries(cart)) {
-        const item = MENU_ITEMS.find(m => m.id === id);
-        const sum = item.price * qty;
-        subtotal += sum;
-        rows += `<div class="order-row"><span>${qty}x ${item.name}</span><strong>${rp(sum)}</strong></div>`;
-      }
-      sheet.innerHTML = `
-        <div class="sheet-head">
-          <h2>Pesanan • ${tableSelect.value}</h2>
-          <button class="close-btn" onclick="closeModal()">✕</button>
-        </div>
-        ${rows}
-        <input type="text" id="orderNote" class="note-input" placeholder="Catatan (less sugar, extra ice)..." />
-        <div class="pay-methods">
-          <div class="pay-opt ${payMethod === 'QRIS' ? 'selected' : ''}" onclick="selectPay('QRIS', this)">QRIS Otomatis</div>
-          <div class="pay-opt ${payMethod === 'TUNAI' ? 'selected' : ''}" onclick="selectPay('TUNAI', this)">Tunai di Kasir</div>
-        </div>
-        <div class="order-row" style="border:none;font-size:15px;">
-          <span>Total</span><strong>${rp(subtotal)}</strong>
-        </div>
-        <button class="btn-primary" onclick="submitOrder(${subtotal})">Konfirmasi & Bayar</button>
-      `;
-      modal.classList.add("open");
-    };
-
-    window.selectPay = (method, el) => {
-      payMethod = method;
-      document.querySelectorAll(".pay-opt").forEach(o => o.classList.remove("selected"));
-      el.classList.add("selected");
-    };
+    document.querySelectorAll(".cat-btn").forEach(b => b.addEventListener("click", () => {
+      document.querySelectorAll(".cat-btn").forEach(x => x.classList.remove("active"));
+      b.classList.add("active"); activeCat = b.dataset.cat; renderMenu();
+    }));
 
     window.closeModal = () => document.getElementById("checkoutModal").classList.remove("open");
-
-    window.submitOrder = async (subtotal) => {
-      const uniqueCode = payMethod === "QRIS" ? Math.floor(Math.random() * 89) + 11 : 0;
-      const finalTotal = subtotal + uniqueCode;
-      const orderId = "DC-" + Date.now().toString().slice(-6);
-      const itemsList = Object.entries(cart).map(([id, qty]) => {
+    window.openCheckout = () => {
+      let rows = "", sub = 0;
+      for (const [id, qty] of Object.entries(cart)) {
         const m = MENU_ITEMS.find(x => x.id === id);
-        return { name: m.name, qty, price: m.price };
-      });
-
-      const orderData = {
-        orderId,
-        table: tableSelect.value,
-        items: itemsList,
-        note: document.getElementById("orderNote").value || "-",
-        method: payMethod,
-        subtotal,
-        uniqueCode,
-        total: finalTotal,
-        status: "PENDING",
-        createdAt: new Date().toISOString()
-      };
-
-      await set(ref(db, "orders/" + orderId), orderData);
-      cart = {};
-      let tapCount = 0, tapTimer;
-    window.secretTap = () => {
-      tapCount++;
-      clearTimeout(tapTimer);
-      tapTimer = setTimeout(() => { tapCount = 0; }, 1500);
-      if (tapCount >= 5) {
-        tapCount = 0;
-        const adminUrl = window.location.origin + window.location.pathname.replace(/index\.html$/, "") + "admin.html";
-        if (navigator.clipboard) navigator.clipboard.writeText(adminUrl).catch(()=>{});
-        if (confirm("Link Admin disalin:\n" + adminUrl + "\n\nBuka halaman Admin sekarang?")) {
-          window.location.href = adminUrl;
-        }
+        sub += m.price * qty;
+        rows += `<div class="order-row"><span>${qty}x ${m.name}</span><strong>${rp(m.price * qty)}</strong></div>`;
       }
+      document.getElementById("sheetContent").innerHTML = `
+        <div class="sheet-head"><h2>Pesanan • ${tableSelect.value}</h2><button class="close-btn" onclick="closeModal()">✕</button></div>
+        ${rows}<div class="order-row" style="border:none;font-size:15px;"><span>Total</span><strong>${rp(sub)}</strong></div>
+        <button class="btn-primary" onclick="closeModal();showToast('Checkout siap dihubungkan di Tahap 4')">Lanjut Bayar</button>`;
+      document.getElementById("checkoutModal").classList.add("open");
     };
 
     const DEFAULT_PIN = "1234";
@@ -358,8 +171,6 @@
         document.getElementById("reopenAdminBtn").style.display = "block";
       }
     };
-
-    window.minimizeAdmin = () => closeFloat("adminFloat");
 
     window.openAdminFloat = () => {
       document.getElementById("reopenAdminBtn").style.display = "none";
@@ -383,107 +194,8 @@
       }
     };
 
-    if (new URLSearchParams(window.location.search).get("admin") === "1") {
-      openAdminFloat();
-    }
+    if (new URLSearchParams(window.location.search).get("admin") === "1") openAdminFloat();
     renderMenu();
-      updateCartBar();
-
-      onValue(ref(db, "orders/" + orderId), (snap) => {
-        const data = snap.val();
-        if (!data) return;
-        if (data.status === "LUNAS") {
-          showReceipt(data);
-        } else {
-          showPaymentScreen(data);
-        }
-      });
-    };
-
-    function showPaymentScreen(data) {
-      const sheet = document.getElementById("sheetContent");
-      if (data.method === "QRIS") {
-        sheet.innerHTML = `
-          <div class="sheet-head"><h2>Pembayaran QRIS</h2><button class="close-btn" onclick="closeModal()">✕</button></div>
-          <div class="qris-box">
-            <div style="font-size:12px;color:var(--muted);">Scan QRIS DANA • Kode Unik Otomatis</div>
-            <div class="qris-amount">${rp(data.total)}</div>
-            <div id="qrcode" style="display:flex;justify-content:center;margin:14px 0;"></div>
-; new QRCode(document.getElementById("qrcode"), { text: DOUBLES-COFFEE|${data.orderId}|${data.total}, width: 180, height: 180 }); } else { sheet.innerHTML = 
-Bayar di Kasir✕
-
-Tunjukkan Kode Pesanan ke Kasir
-${data.orderId}
-Total: ${rp(data.total)}
-Struk digital otomatis muncul setelah kasir menerima pembayaran.
-Simulasi Kasir Terima (Tes)
-`;
-}
-}
-window.simulatePaid = async (orderId) => {
-await set(ref(db, orders/${orderId}/status), "LUNAS");
-};function showReceipt(data) {
-const sheet = document.getElementById("sheetContent");
-const itemLines = data.items.map(i => <div class="order-row"><span>${i.qty}x ${i.name}</span><span>${rp(i.price * i.qty)}</span></div>).join("");
-sheet.innerHTML =  <div class="sheet-head"><h2>Struk Digital</h2><button class="close-btn" onclick="closeModal()">✕</button></div> <div class="receipt-box"> <div class="monogram" style="margin:0 auto 6px;">SS</div> <strong style="font-family:'Playfair Display',serif;font-size:16px;">DOUBLE'S COFFEE</strong> <div style="font-size:11px;color:var(--muted);">${data.orderId} • ${data.table}</div> <div class="badge-lunas">LUNAS (${data.method})</div> <div style="text-align:left;margin-top:10px;">${itemLines}</div> <div class="order-row" style="border:none;font-size:15px;margin-top:6px;"> <strong>Total Bayar</strong><strong>${rp(data.total)}</strong> </div> <div style="font-size:11px;color:var(--muted);margin-top:12px;">Terima kasih telah memesan di Double's Coffee</div> </div> <button class="btn-primary" onclick="closeModal()">Selesai</button>;
-}let tapCount = 0, tapTimer;
-    window.secretTap = () => {
-      tapCount++;
-      clearTimeout(tapTimer);
-      tapTimer = setTimeout(() => { tapCount = 0; }, 1500);
-      if (tapCount >= 5) {
-        tapCount = 0;
-        const adminUrl = window.location.origin + window.location.pathname.replace(/index\.html$/, "") + "admin.html";
-        if (navigator.clipboard) navigator.clipboard.writeText(adminUrl).catch(()=>{});
-        if (confirm("Link Admin disalin:\n" + adminUrl + "\n\nBuka halaman Admin sekarang?")) {
-          window.location.href = adminUrl;
-        }
-      }
-    };
-
-    const DEFAULT_PIN = "1234";
-    window.showToast = (msg) => {
-      const t = document.getElementById("ssToast");
-      document.getElementById("ssToastMsg").textContent = msg;
-      t.classList.add("show");
-      clearTimeout(window._tTimer);
-      window._tTimer = setTimeout(() => t.classList.remove("show"), 2600);
-    };
-
-    window.closeFloat = (id) => {
-      document.getElementById(id).classList.remove("open");
-      if (new URLSearchParams(window.location.search).get("admin") === "1") {
-        document.getElementById("reopenAdminBtn").style.display = "block";
-      }
-    };
-
-    window.minimizeAdmin = () => closeFloat("adminFloat");
-
-    window.openAdminFloat = () => {
-      document.getElementById("reopenAdminBtn").style.display = "none";
-      if (sessionStorage.getItem("dc_unlocked") === "1") {
-        document.getElementById("adminFloat").classList.add("open");
-      } else {
-        document.getElementById("pinCodeInput").value = "";
-        document.getElementById("pinFloat").classList.add("open");
-      }
-    };
-
-    window.checkAdminPin = () => {
-      const val = document.getElementById("pinCodeInput").value.trim();
-      if (val === DEFAULT_PIN) {
-        sessionStorage.setItem("dc_unlocked", "1");
-        document.getElementById("pinFloat").classList.remove("open");
-        document.getElementById("adminFloat").classList.add("open");
-        showToast("Selamat datang, Kasir Double's Coffee");
-      } else {
-        showToast("Kode akses salah, coba lagi");
-      }
-    };
-
-    if (new URLSearchParams(window.location.search).get("admin") === "1") {
-      openAdminFloat();
-    }
-    renderMenu();
-
-
+  </script>
+</body>
+</html>
