@@ -133,6 +133,50 @@
         }
       }
     };
+
+    const DEFAULT_PIN = "1234";
+    window.showToast = (msg) => {
+      const t = document.getElementById("ssToast");
+      document.getElementById("ssToastMsg").textContent = msg;
+      t.classList.add("show");
+      clearTimeout(window._tTimer);
+      window._tTimer = setTimeout(() => t.classList.remove("show"), 2600);
+    };
+
+    window.closeFloat = (id) => {
+      document.getElementById(id).classList.remove("open");
+      if (new URLSearchParams(window.location.search).get("admin") === "1") {
+        document.getElementById("reopenAdminBtn").style.display = "block";
+      }
+    };
+
+    window.minimizeAdmin = () => closeFloat("adminFloat");
+
+    window.openAdminFloat = () => {
+      document.getElementById("reopenAdminBtn").style.display = "none";
+      if (sessionStorage.getItem("dc_unlocked") === "1") {
+        document.getElementById("adminFloat").classList.add("open");
+      } else {
+        document.getElementById("pinCodeInput").value = "";
+        document.getElementById("pinFloat").classList.add("open");
+      }
+    };
+
+    window.checkAdminPin = () => {
+      const val = document.getElementById("pinCodeInput").value.trim();
+      if (val === DEFAULT_PIN) {
+        sessionStorage.setItem("dc_unlocked", "1");
+        document.getElementById("pinFloat").classList.remove("open");
+        document.getElementById("adminFloat").classList.add("open");
+        showToast("Selamat datang, Kasir Double's Coffee");
+      } else {
+        showToast("Kode akses salah, coba lagi");
+      }
+    };
+
+    if (new URLSearchParams(window.location.search).get("admin") === "1") {
+      openAdminFloat();
+    }
     renderMenu();
       updateCartBar();
     };
@@ -175,6 +219,50 @@
         }
       }
     };
+
+    const DEFAULT_PIN = "1234";
+    window.showToast = (msg) => {
+      const t = document.getElementById("ssToast");
+      document.getElementById("ssToastMsg").textContent = msg;
+      t.classList.add("show");
+      clearTimeout(window._tTimer);
+      window._tTimer = setTimeout(() => t.classList.remove("show"), 2600);
+    };
+
+    window.closeFloat = (id) => {
+      document.getElementById(id).classList.remove("open");
+      if (new URLSearchParams(window.location.search).get("admin") === "1") {
+        document.getElementById("reopenAdminBtn").style.display = "block";
+      }
+    };
+
+    window.minimizeAdmin = () => closeFloat("adminFloat");
+
+    window.openAdminFloat = () => {
+      document.getElementById("reopenAdminBtn").style.display = "none";
+      if (sessionStorage.getItem("dc_unlocked") === "1") {
+        document.getElementById("adminFloat").classList.add("open");
+      } else {
+        document.getElementById("pinCodeInput").value = "";
+        document.getElementById("pinFloat").classList.add("open");
+      }
+    };
+
+    window.checkAdminPin = () => {
+      const val = document.getElementById("pinCodeInput").value.trim();
+      if (val === DEFAULT_PIN) {
+        sessionStorage.setItem("dc_unlocked", "1");
+        document.getElementById("pinFloat").classList.remove("open");
+        document.getElementById("adminFloat").classList.add("open");
+        showToast("Selamat datang, Kasir Double's Coffee");
+      } else {
+        showToast("Kode akses salah, coba lagi");
+      }
+    };
+
+    if (new URLSearchParams(window.location.search).get("admin") === "1") {
+      openAdminFloat();
+    }
     renderMenu();
       });
     });
@@ -254,6 +342,50 @@
         }
       }
     };
+
+    const DEFAULT_PIN = "1234";
+    window.showToast = (msg) => {
+      const t = document.getElementById("ssToast");
+      document.getElementById("ssToastMsg").textContent = msg;
+      t.classList.add("show");
+      clearTimeout(window._tTimer);
+      window._tTimer = setTimeout(() => t.classList.remove("show"), 2600);
+    };
+
+    window.closeFloat = (id) => {
+      document.getElementById(id).classList.remove("open");
+      if (new URLSearchParams(window.location.search).get("admin") === "1") {
+        document.getElementById("reopenAdminBtn").style.display = "block";
+      }
+    };
+
+    window.minimizeAdmin = () => closeFloat("adminFloat");
+
+    window.openAdminFloat = () => {
+      document.getElementById("reopenAdminBtn").style.display = "none";
+      if (sessionStorage.getItem("dc_unlocked") === "1") {
+        document.getElementById("adminFloat").classList.add("open");
+      } else {
+        document.getElementById("pinCodeInput").value = "";
+        document.getElementById("pinFloat").classList.add("open");
+      }
+    };
+
+    window.checkAdminPin = () => {
+      const val = document.getElementById("pinCodeInput").value.trim();
+      if (val === DEFAULT_PIN) {
+        sessionStorage.setItem("dc_unlocked", "1");
+        document.getElementById("pinFloat").classList.remove("open");
+        document.getElementById("adminFloat").classList.add("open");
+        showToast("Selamat datang, Kasir Double's Coffee");
+      } else {
+        showToast("Kode akses salah, coba lagi");
+      }
+    };
+
+    if (new URLSearchParams(window.location.search).get("admin") === "1") {
+      openAdminFloat();
+    }
     renderMenu();
       updateCartBar();
 
@@ -308,6 +440,50 @@ sheet.innerHTML =  <div class="sheet-head"><h2>Struk Digital</h2><button class="
         }
       }
     };
+
+    const DEFAULT_PIN = "1234";
+    window.showToast = (msg) => {
+      const t = document.getElementById("ssToast");
+      document.getElementById("ssToastMsg").textContent = msg;
+      t.classList.add("show");
+      clearTimeout(window._tTimer);
+      window._tTimer = setTimeout(() => t.classList.remove("show"), 2600);
+    };
+
+    window.closeFloat = (id) => {
+      document.getElementById(id).classList.remove("open");
+      if (new URLSearchParams(window.location.search).get("admin") === "1") {
+        document.getElementById("reopenAdminBtn").style.display = "block";
+      }
+    };
+
+    window.minimizeAdmin = () => closeFloat("adminFloat");
+
+    window.openAdminFloat = () => {
+      document.getElementById("reopenAdminBtn").style.display = "none";
+      if (sessionStorage.getItem("dc_unlocked") === "1") {
+        document.getElementById("adminFloat").classList.add("open");
+      } else {
+        document.getElementById("pinCodeInput").value = "";
+        document.getElementById("pinFloat").classList.add("open");
+      }
+    };
+
+    window.checkAdminPin = () => {
+      const val = document.getElementById("pinCodeInput").value.trim();
+      if (val === DEFAULT_PIN) {
+        sessionStorage.setItem("dc_unlocked", "1");
+        document.getElementById("pinFloat").classList.remove("open");
+        document.getElementById("adminFloat").classList.add("open");
+        showToast("Selamat datang, Kasir Double's Coffee");
+      } else {
+        showToast("Kode akses salah, coba lagi");
+      }
+    };
+
+    if (new URLSearchParams(window.location.search).get("admin") === "1") {
+      openAdminFloat();
+    }
     renderMenu();
 
 
