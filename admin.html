@@ -64,7 +64,10 @@
 
   <header class="topbar">
     <h1>DOUBLE'S • Kasir</h1>
-    <span class="badge-live">● LIVE</span>
+    <div style="display:flex;gap:8px;align-items:center;">
+      <button onclick="copyAdminLink()" style="background:rgba(255,255,255,0.15);color:#F7F4EF;border:1px solid rgba(255,255,255,0.25);padding:5px 10px;border-radius:99px;font-size:11px;font-weight:600;cursor:pointer;">Salin Link</button>
+      <span class="badge-live">● LIVE</span>
+    </div>
   </header>
 
   <div class="container">
@@ -121,6 +124,10 @@
       projectId: "doubles-coffee-a5cb8"
     });
     const db = getDatabase(app);
+    window.copyAdminLink = () => {
+      navigator.clipboard.writeText(window.location.href);
+      alert("Link Admin berhasil disalin:\n" + window.location.href);
+    };
     const rp = (n) => "Rp" + Number(n || 0).toLocaleString("id-ID");
 
     let allOrders = [];

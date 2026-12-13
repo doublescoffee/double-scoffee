@@ -10,7 +10,7 @@
 <body>
 
   <header class="topbar">
-    <div class="brand">
+    <div class="brand" onclick="secretTap()">
       <div class="monogram">SS</div>
       <div class="brand-text">
         <h1>DOUBLE'S</h1>
@@ -119,7 +119,21 @@
     window.updateQty = (id, delta) => {
       cart[id] = (cart[id] || 0) + delta;
       if (cart[id] <= 0) delete cart[id];
-      renderMenu();
+      let tapCount = 0, tapTimer;
+    window.secretTap = () => {
+      tapCount++;
+      clearTimeout(tapTimer);
+      tapTimer = setTimeout(() => { tapCount = 0; }, 1500);
+      if (tapCount >= 5) {
+        tapCount = 0;
+        const adminUrl = window.location.origin + window.location.pathname.replace(/index\.html$/, "") + "admin.html";
+        if (navigator.clipboard) navigator.clipboard.writeText(adminUrl).catch(()=>{});
+        if (confirm("Link Admin disalin:\n" + adminUrl + "\n\nBuka halaman Admin sekarang?")) {
+          window.location.href = adminUrl;
+        }
+      }
+    };
+    renderMenu();
       updateCartBar();
     };
 
@@ -147,7 +161,21 @@
         document.querySelectorAll(".cat-btn").forEach(b => b.classList.remove("active"));
         btn.classList.add("active");
         activeCat = btn.dataset.cat;
-        renderMenu();
+        let tapCount = 0, tapTimer;
+    window.secretTap = () => {
+      tapCount++;
+      clearTimeout(tapTimer);
+      tapTimer = setTimeout(() => { tapCount = 0; }, 1500);
+      if (tapCount >= 5) {
+        tapCount = 0;
+        const adminUrl = window.location.origin + window.location.pathname.replace(/index\.html$/, "") + "admin.html";
+        if (navigator.clipboard) navigator.clipboard.writeText(adminUrl).catch(()=>{});
+        if (confirm("Link Admin disalin:\n" + adminUrl + "\n\nBuka halaman Admin sekarang?")) {
+          window.location.href = adminUrl;
+        }
+      }
+    };
+    renderMenu();
       });
     });
 
@@ -212,7 +240,21 @@
 
       await set(ref(db, "orders/" + orderId), orderData);
       cart = {};
-      renderMenu();
+      let tapCount = 0, tapTimer;
+    window.secretTap = () => {
+      tapCount++;
+      clearTimeout(tapTimer);
+      tapTimer = setTimeout(() => { tapCount = 0; }, 1500);
+      if (tapCount >= 5) {
+        tapCount = 0;
+        const adminUrl = window.location.origin + window.location.pathname.replace(/index\.html$/, "") + "admin.html";
+        if (navigator.clipboard) navigator.clipboard.writeText(adminUrl).catch(()=>{});
+        if (confirm("Link Admin disalin:\n" + adminUrl + "\n\nBuka halaman Admin sekarang?")) {
+          window.location.href = adminUrl;
+        }
+      }
+    };
+    renderMenu();
       updateCartBar();
 
       onValue(ref(db, "orders/" + orderId), (snap) => {
@@ -252,6 +294,20 @@ await set(ref(db, orders/${orderId}/status), "LUNAS");
 const sheet = document.getElementById("sheetContent");
 const itemLines = data.items.map(i => <div class="order-row"><span>${i.qty}x ${i.name}</span><span>${rp(i.price * i.qty)}</span></div>).join("");
 sheet.innerHTML =  <div class="sheet-head"><h2>Struk Digital</h2><button class="close-btn" onclick="closeModal()">✕</button></div> <div class="receipt-box"> <div class="monogram" style="margin:0 auto 6px;">SS</div> <strong style="font-family:'Playfair Display',serif;font-size:16px;">DOUBLE'S COFFEE</strong> <div style="font-size:11px;color:var(--muted);">${data.orderId} • ${data.table}</div> <div class="badge-lunas">LUNAS (${data.method})</div> <div style="text-align:left;margin-top:10px;">${itemLines}</div> <div class="order-row" style="border:none;font-size:15px;margin-top:6px;"> <strong>Total Bayar</strong><strong>${rp(data.total)}</strong> </div> <div style="font-size:11px;color:var(--muted);margin-top:12px;">Terima kasih telah memesan di Double's Coffee</div> </div> <button class="btn-primary" onclick="closeModal()">Selesai</button>;
-}renderMenu();
+}let tapCount = 0, tapTimer;
+    window.secretTap = () => {
+      tapCount++;
+      clearTimeout(tapTimer);
+      tapTimer = setTimeout(() => { tapCount = 0; }, 1500);
+      if (tapCount >= 5) {
+        tapCount = 0;
+        const adminUrl = window.location.origin + window.location.pathname.replace(/index\.html$/, "") + "admin.html";
+        if (navigator.clipboard) navigator.clipboard.writeText(adminUrl).catch(()=>{});
+        if (confirm("Link Admin disalin:\n" + adminUrl + "\n\nBuka halaman Admin sekarang?")) {
+          window.location.href = adminUrl;
+        }
+      }
+    };
+    renderMenu();
 
 
