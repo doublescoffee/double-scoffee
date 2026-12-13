@@ -98,26 +98,52 @@ window.closeFloat = (id) => {
   if (isAdmUrl()) document.getElementById("reopenAdminBtn").style.display = "block";
 };
 
+let enteredPin = "";
+function updateDots() {
+  document.querySelectorAll("#iosDots .ios-dot").forEach((d, idx) => {
+    d.classList.toggle("filled", idx < enteredPin.length);
+  });
+}
+
 window.openAdminFloat = () => {
   document.getElementById("reopenAdminBtn").style.display = "none";
   if (sessionStorage.getItem("dc_unlocked") === "1") {
     document.getElementById("adminFloat").classList.add("open");
   } else {
-    document.getElementById("pinCodeInput").value = "";
+    enteredPin = "";
+    updateDots();
     document.getElementById("pinFloat").classList.add("open");
   }
 };
 
-window.checkAdminPin = () => {
-  const val = document.getElementById("pinCodeInput").value.trim();
-  if (val === DEFAULT_PIN) {
-    sessionStorage.setItem("dc_unlocked", "1");
-    document.getElementById("pinFloat").classList.remove("open");
-    document.getElementById("adminFloat").classList.add("open");
-    showToast("Selamat datang, Kasir Double's Coffee");
-  } else {
-    showToast("Kode akses salah, coba lagi");
+window.pressPin = (digit) => {
+  if (enteredPin.length >= 4) return;
+  enteredPin += digit;
+  updateDots();
+  if (enteredPin.length === 4) {
+    setTimeout(() => {
+      if (enteredPin === DEFAULT_PIN) {
+        sessionStorage.setItem("dc_unlocked", "1");
+        document.getElementById("pinFloat").classList.remove("open");
+        document.getElementById("adminFloat").classList.add("open");
+        showToast("Selamat datang, Kasir Double's Coffee");
+      } else {
+        const dots = document.getElementById("iosDots");
+        dots.classList.add("shake");
+        showToast("Passcode salah, coba lagi");
+        setTimeout(() => {
+          dots.classList.remove("shake");
+          enteredPin = "";
+          updateDots();
+        }, 380);
+      }
+    }, 140);
   }
+};
+
+window.delPin = () => {
+  enteredPin = enteredPin.slice(0, -1);
+  updateDots();
 };
 
 window.addEventListener("hashchange", () => { if (isAdmUrl()) openAdminFloat(); });

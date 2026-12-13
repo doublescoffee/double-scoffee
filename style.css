@@ -351,3 +351,35 @@ body {
   border-radius: 99px; font-size: 12px; font-weight: 700; z-index: 65;
   display: none; box-shadow: 0 8px 20px rgba(43,27,18,0.25); cursor: pointer;
 }
+
+/* iPhone Style Passcode Keypad */
+.ios-dots { display: flex; justify-content: center; gap: 14px; margin: 14px 0 22px; }
+.ios-dot {
+  width: 13px; height: 13px; border-radius: 50%;
+  border: 1.5px solid var(--espresso); background: transparent;
+  transition: all 0.15s ease;
+}
+.ios-dot.filled { background: var(--espresso); transform: scale(1.1); }
+@keyframes iosShake {
+  0%, 100% { transform: translateX(0); }
+  20%, 60% { transform: translateX(-8px); }
+  40%, 80% { transform: translateX(8px); }
+}
+.ios-dots.shake { animation: iosShake 0.35s ease; }
+
+.ios-pad {
+  display: grid; grid-template-columns: repeat(3, 66px);
+  gap: 14px; justify-content: center; margin: 0 auto 8px;
+}
+.ios-key {
+  width: 66px; height: 66px; border-radius: 50%;
+  border: 1px solid rgba(43, 27, 18, 0.22); background: var(--surface);
+  color: var(--espresso); font-family: "Plus Jakarta Sans", sans-serif;
+  font-size: 23px; font-weight: 500; cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  transition: background 0.12s ease, transform 0.1s ease;
+  user-select: none;
+}
+.ios-key:active { background: var(--espresso); color: var(--bg); transform: scale(0.93); }
+.ios-key.empty { border: none; background: transparent; pointer-events: none; }
+.ios-key.del { border: none; background: transparent; font-size: 18px; color: var(--muted); }
