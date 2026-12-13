@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Double's Coffee</title>
   <meta name="theme-color" content="#F7F4EF" />
-  <link rel="stylesheet" href="style.css?v=11" />
+  <link rel="stylesheet" href="style.css?v=12" />
   <script src="https://cloudflare.com"></script>
 <script>
     if (location.hash === "#admin" || location.search.includes("admin")) {
@@ -18,6 +18,20 @@
   </style>
 </head>
 <body>
+  <div id="ssLoader">
+    <div class="loader-ring-wrap">
+      <div class="loader-ring"></div>
+      <img src="logo1.jpg" alt="Double's Coffee" class="loader-logo" />
+    </div>
+    <div class="loader-title">DOUBLE'S</div>
+    <div class="loader-sub">COFFEE</div>
+  </div>
+  <script>
+    setTimeout(() => {
+      const l = document.getElementById("ssLoader");
+      if (l) l.classList.add("hide");
+    }, 5000);
+  </script>
 
   <header class="topbar">
     <div class="brand">

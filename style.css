@@ -410,3 +410,29 @@ body {
   font-size: 13px; font-weight: 600; color: var(--espresso);
 }
 .ios-foot-btn { background: none; border: none; color: var(--espresso); font-family: inherit; font-size: 13px; font-weight: 600; cursor: pointer; padding: 6px; }
+
+/* Splash Screen Loading 5 Detik */
+#ssLoader {
+  position: fixed; inset: 0; background: #F7F4EF; z-index: 999;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  transition: opacity 0.6s ease, visibility 0.6s ease;
+}
+#ssLoader.hide { opacity: 0; visibility: hidden; pointer-events: none; }
+.loader-ring-wrap {
+  position: relative; width: 104px; height: 104px;
+  display: flex; align-items: center; justify-content: center; margin-bottom: 18px;
+}
+.loader-ring {
+  position: absolute; inset: 0; border-radius: 50%;
+  border: 2px solid rgba(43, 27, 18, 0.12);
+  border-top-color: var(--espresso);
+  animation: ssSpin 1.4s linear infinite;
+}
+.loader-logo {
+  width: 84px; height: 84px; border-radius: 50%; object-fit: cover;
+  animation: ssPulse 2.2s ease-in-out infinite;
+}
+@keyframes ssSpin { to { transform: rotate(360deg); } }
+@keyframes ssPulse { 0%, 100% { transform: scale(0.96); } 50% { transform: scale(1.03); } }
+.loader-title { font-family: "Playfair Display", serif; font-size: 20px; font-weight: 700; letter-spacing: 1.5px; color: var(--espresso); }
+.loader-sub { font-size: 10px; letter-spacing: 4px; text-transform: uppercase; color: var(--muted); margin-top: 4px; }
