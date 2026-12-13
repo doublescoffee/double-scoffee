@@ -124,7 +124,8 @@ window.pressPin = (digit) => {
     setTimeout(() => {
       if (enteredPin === DEFAULT_PIN) {
         sessionStorage.setItem("dc_unlocked", "1");
-        document.getElementById("pinFloat").classList.remove("open");
+        document.documentElement.classList.remove("is-admin-boot");
+    document.getElementById("pinFloat").classList.remove("open");
         document.getElementById("adminFloat").classList.add("open");
         showToast("Selamat datang, Kasir Double's Coffee");
       } else {
