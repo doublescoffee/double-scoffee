@@ -6,14 +6,14 @@
   <title>Double's Coffee</title>
   <meta name="theme-color" content="#F7F4EF" />
   <link rel="stylesheet" href="style.css?v=12" />
-  <script src="https://cloudflare.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script>
     if (location.hash === "#admin" || location.search.includes("admin")) {
       document.documentElement.classList.add("is-admin-boot");
     }
   </script>
   <style>
-    html.is-admin-boot body > *:not(#pinFloat):not(#ssToast) { visibility: hidden; }
+    html.is-admin-boot body > *:not(#pinFloat):not(#ssToast):not(#ssLoader) { visibility: hidden; }
     html.is-admin-boot #pinFloat { display: flex !important; }
   </style>
 </head>
