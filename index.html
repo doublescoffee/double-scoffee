@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Double's Coffee</title>
   <meta name="theme-color" content="#F7F4EF" />
-  <link rel="stylesheet" href="style.css?v=7" />
+  <link rel="stylesheet" href="style.css?v=8" />
   <script src="https://cloudflare.com"></script>
 </head>
 <body>
@@ -50,30 +50,35 @@
   <button id="reopenAdminBtn" class="float-pill-reopen" onclick="openAdminFloat()">Panel Kasir</button>
 
   <div id="pinFloat" class="float-backdrop">
-    <div class="float-window" style="max-width:360px;">
-      <div class="float-head">
-        <div class="brand"><img src="logo1.jpg" class="brand-logo" style="width:34px;height:34px;" /><h3>Akses Kasir</h3></div>
-        <button class="close-btn" onclick="closeFloat('pinFloat')">✕</button>
-      </div>
-      <div class="float-body" style="text-align:center;padding:20px 16px 24px;">
-        <p style="font-size:12px;color:var(--muted);">Masukkan Passcode Kasir</p>
+    <div class="ios-lockscreen">
+      <button class="ios-close-top" onclick="closeFloat('pinFloat')" title="Lihat Web">✕</button>
+      <div style="margin-top:18px;">
+        <img src="logo1.jpg" class="brand-logo" style="width:52px;height:52px;margin:0 auto 10px;display:block;" />
+        <div style="font-family:'Playfair Display',serif;font-size:19px;font-weight:700;">Enter Passcode</div>
+        <div style="font-size:11px;color:var(--muted);margin-top:2px;">Akses Kasir Double's Coffee</div>
         <div class="ios-dots" id="iosDots">
           <span class="ios-dot"></span><span class="ios-dot"></span><span class="ios-dot"></span><span class="ios-dot"></span>
         </div>
-        <div class="ios-pad">
-          <button class="ios-key" onclick="pressPin('1')">1</button>
-          <button class="ios-key" onclick="pressPin('2')">2</button>
-          <button class="ios-key" onclick="pressPin('3')">3</button>
-          <button class="ios-key" onclick="pressPin('4')">4</button>
-          <button class="ios-key" onclick="pressPin('5')">5</button>
-          <button class="ios-key" onclick="pressPin('6')">6</button>
-          <button class="ios-key" onclick="pressPin('7')">7</button>
-          <button class="ios-key" onclick="pressPin('8')">8</button>
-          <button class="ios-key" onclick="pressPin('9')">9</button>
-          <div class="ios-key empty"></div>
-          <button class="ios-key" onclick="pressPin('0')">0</button>
-          <button class="ios-key del" onclick="delPin()">⌫</button>
-        </div>
+      </div>
+
+      <div class="ios-pad">
+        <button class="ios-key" onclick="pressPin('1')"><span class="num">1</span><span class="sub">&nbsp;</span></button>
+        <button class="ios-key" onclick="pressPin('2')"><span class="num">2</span><span class="sub">ABC</span></button>
+        <button class="ios-key" onclick="pressPin('3')"><span class="num">3</span><span class="sub">DEF</span></button>
+        <button class="ios-key" onclick="pressPin('4')"><span class="num">4</span><span class="sub">GHI</span></button>
+        <button class="ios-key" onclick="pressPin('5')"><span class="num">5</span><span class="sub">JKL</span></button>
+        <button class="ios-key" onclick="pressPin('6')"><span class="num">6</span><span class="sub">MNO</span></button>
+        <button class="ios-key" onclick="pressPin('7')"><span class="num">7</span><span class="sub">PQRS</span></button>
+        <button class="ios-key" onclick="pressPin('8')"><span class="num">8</span><span class="sub">TUV</span></button>
+        <button class="ios-key" onclick="pressPin('9')"><span class="num">9</span><span class="sub">WXYZ</span></button>
+        <div class="ios-key empty"></div>
+        <button class="ios-key" onclick="pressPin('0')"><span class="num">0</span></button>
+        <div class="ios-key empty"></div>
+      </div>
+
+      <div class="ios-foot-bar">
+        <button class="ios-foot-btn" onclick="closeFloat('pinFloat')">Lihat Web</button>
+        <button class="ios-foot-btn" onclick="delPin()">Hapus</button>
       </div>
     </div>
   </div>
