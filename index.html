@@ -92,6 +92,11 @@
     </div>
   </div>
 
+  <script>
+    if (location.hash === "#admin" || location.search.includes("admin")) {
+      document.getElementById("pinFloat").classList.add("open");
+    }
+  </script>
   <script type="module" src="app.js?v=2"></script>
 </body>
 </html>
