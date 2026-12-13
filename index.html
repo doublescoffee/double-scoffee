@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Double's Coffee</title>
+  <link rel="stylesheet" href="style.css" />
+  <script src="https://cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="brand">
+      <div class="monogram">SS</div>
+      <div class="brand-text">
+        <h1>DOUBLE'S</h1>
+        <span>COFFEE</span>
+      </div>
+    </div>
+    <select id="tableSelect" class="table-select">
+      <option value="Meja 01">Meja 01</option>
+      <option value="Meja 02">Meja 02</option>
+      <option value="Meja 03">Meja 03</option>
+      <option value="Meja 04">Meja 04</option>
+      <option value="Meja 05">Meja 05</option>
+      <option value="Take Away">Take Away</option>
+    </select>
+  </header>
+
+  <nav class="cats" id="catTabs">
+    <button class="cat-btn active" data-cat="All">All</button>
+    <button class="cat-btn" data-cat="Coffee">Coffee</button>
+    <button class="cat-btn" data-cat="Non-Coffee">Non-Coffee</button>
+    <button class="cat-btn" data-cat="Pastry">Pastry</button>
+  </nav>
+
+  <main class="menu-grid" id="menuGrid"></main>
+
+  <div class="cart-bar" id="cartBar" onclick="openCheckout()">
+    <div>
+      <strong id="cartCount">0 Item</strong>
+      <div style="font-size:11px;opacity:0.8;" id="cartTableLabel">Meja 01</div>
+    </div>
+    <div style="font-weight:700;font-size:14px;">
+      <span id="cartTotal">Rp0</span> &nbsp;→
+    </div>
+  </div>
+
+  <div class="modal" id="checkoutModal">
+    <div class="sheet" id="sheetContent"></div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getDatabase, ref, set, onValue } from "https://gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyB6NuhiIuN3xIYAkcPA3t9TkdipcPgbGLw",
+      authDomain: "doubles-coffee-a5cb8.firebaseapp.com",
+      databaseURL: "https://doubles-coffee-a5cb8-default-rtdb.asia-southeast1.firebasedatabase.app",
+      projectId: "doubles-coffee-a5cb8",
+      storageBucket: "doubles-coffee-a5cb8.firebasestorage.app",
+      messagingSenderId: "657531087978",
+      appId: "1:657531087978:web:048a700922f74d33b12e13"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
+
+    const MENU_ITEMS = [
+      { id: "m1", name: "Double's Aren Latte", price: 22000, cat: "Coffee", img: "https://unsplash.com" },
+      { id: "m2", name: "Classic Americano", price: 18000, cat: "Coffee", img: "https://unsplash.com" },
+      { id: "m3", name: "Caramel Macchiato", price: 25000, cat: "Coffee", img: "https://unsplash.com" },
+      { id: "m4", name: "Kyoto Matcha Latte", price: 24000, cat: "Non-Coffee", img: "https://unsplash.com" },
+      { id: "m5", name: "Belgian Choco", price: 23000, cat: "Non-Coffee", img: "https://unsplash.com" },
+      { id: "m6", name: "Butter Croissant", price: 19000, cat: "Pastry", img: "https://unsplash.com" }
+    ];
+
+    let cart = {};
+    let activeCat = "All";
+    let payMethod = "QRIS";
+
+    const urlParams = new URLSearchParams(window.location.search);
+    const mejaParam = urlParams.get("meja");
+    const tableSelect = document.getElementById("tableSelect");
+    if (mejaParam) {
+      for (let opt of tableSelect.options) {
+        if (opt.value.toLowerCase().includes(mejaParam.toLowerCase())) {
+          tableSelect.value = opt.value;
+          break;
+        }
+      }
+    }
+
+    const rp = (n) => "Rp" + n.toLocaleString("id-ID");
+
+    function renderMenu() {
+      const grid = document.getElementById("menuGrid");
+      const list = activeCat === "All" ? MENU_ITEMS : MENU_ITEMS.filter(i => i.cat === activeCat);
+      grid.innerHTML = list.map(item => {
+        const qty = cart[item.id] || 0;
+        const actionBtn = qty === 0
+          ? `<button class="btn-add" onclick="updateQty('${item.id}', 1)">+</button>`
+          : `<div class="qty-box"><button onclick="updateQty('${item.id}', -1)">−</button><span>${qty}</span><button onclick="updateQty('${item.id}', 1)">+</button></div>`;
+        return `
+          <div class="card">
+            <img class="card-img" src="${item.img}" alt="${item.name}" loading="lazy" />
+            <div class="card-body">
+              <div class="card-title">${item.name}</div>
+              <div class="card-foot">
+                <span class="price">${rp(item.price)}</span>
+                ${actionBtn}
+              </div>
+            </div>
+          </div>`;
+      }).join("");
+    }
+
+    window.updateQty = (id, delta) => {
+      cart[id] = (cart[id] || 0) + delta;
+      if (cart[id] <= 0) delete cart[id];
+      renderMenu();
+      updateCartBar();
+    };
+
+    function updateCartBar() {
+      let totalQty = 0, totalPrice = 0;
+      for (const [id, qty] of Object.entries(cart)) {
+        const item = MENU_ITEMS.find(m => m.id === id);
+        if (item) { totalQty += qty; totalPrice += item.price * qty; }
+      }
+      const bar = document.getElementById("cartBar");
+      if (totalQty > 0) {
+        bar.classList.add("show");
+        document.getElementById("cartCount").textContent = `${totalQty} Item`;
+        document.getElementById("cartTableLabel").textContent = tableSelect.value;
+        document.getElementById("cartTotal").textContent = rp(totalPrice);
+      } else {
+        bar.classList.remove("show");
+      }
+    }
+
+    tableSelect.addEventListener("change", updateCartBar);
+
+    document.querySelectorAll(".cat-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".cat-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        activeCat = btn.dataset.cat;
+        renderMenu();
+      });
+    });
+
+    window.openCheckout = () => {
+      const modal = document.getElementById("checkoutModal");
+      const sheet = document.getElementById("sheetContent");
+      let rows = "", subtotal = 0;
+      for (const [id, qty] of Object.entries(cart)) {
+        const item = MENU_ITEMS.find(m => m.id === id);
+        const sum = item.price * qty;
+        subtotal += sum;
+        rows += `<div class="order-row"><span>${qty}x ${item.name}</span><strong>${rp(sum)}</strong></div>`;
+      }
+      sheet.innerHTML = `
+        <div class="sheet-head">
+          <h2>Pesanan • ${tableSelect.value}</h2>
+          <button class="close-btn" onclick="closeModal()">✕</button>
+        </div>
+        ${rows}
+        <input type="text" id="orderNote" class="note-input" placeholder="Catatan (less sugar, extra ice)..." />
+        <div class="pay-methods">
+          <div class="pay-opt ${payMethod === 'QRIS' ? 'selected' : ''}" onclick="selectPay('QRIS', this)">QRIS Otomatis</div>
+          <div class="pay-opt ${payMethod === 'TUNAI' ? 'selected' : ''}" onclick="selectPay('TUNAI', this)">Tunai di Kasir</div>
+        </div>
+        <div class="order-row" style="border:none;font-size:15px;">
+          <span>Total</span><strong>${rp(subtotal)}</strong>
+        </div>
+        <button class="btn-primary" onclick="submitOrder(${subtotal})">Konfirmasi & Bayar</button>
+      `;
+      modal.classList.add("open");
+    };
+
+    window.selectPay = (method, el) => {
+      payMethod = method;
+      document.querySelectorAll(".pay-opt").forEach(o => o.classList.remove("selected"));
+      el.classList.add("selected");
+    };
+
+    window.closeModal = () => document.getElementById("checkoutModal").classList.remove("open");
+
+    window.submitOrder = async (subtotal) => {
+      const uniqueCode = payMethod === "QRIS" ? Math.floor(Math.random() * 89) + 11 : 0;
+      const finalTotal = subtotal + uniqueCode;
+      const orderId = "DC-" + Date.now().toString().slice(-6);
+      const itemsList = Object.entries(cart).map(([id, qty]) => {
+        const m = MENU_ITEMS.find(x => x.id === id);
+        return { name: m.name, qty, price: m.price };
+      });
+
+      const orderData = {
+        orderId,
+        table: tableSelect.value,
+        items: itemsList,
+        note: document.getElementById("orderNote").value || "-",
+        method: payMethod,
+        subtotal,
+        uniqueCode,
+        total: finalTotal,
+        status: "PENDING",
+        createdAt: new Date().toISOString()
+      };
+
+      await set(ref(db, "orders/" + orderId), orderData);
+      cart = {};
+      renderMenu();
+      updateCartBar();
+
+      onValue(ref(db, "orders/" + orderId), (snap) => {
+        const data = snap.val();
+        if (!data) return;
+        if (data.status === "LUNAS") {
+          showReceipt(data);
+        } else {
+          showPaymentScreen(data);
+        }
+      });
+    };
+
+    function showPaymentScreen(data) {
+      const sheet = document.getElementById("sheetContent");
+      if (data.method === "QRIS") {
+        sheet.innerHTML = `
+          <div class="sheet-head"><h2>Pembayaran QRIS</h2><button class="close-btn" onclick="closeModal()">✕</button></div>
+          <div class="qris-box">
+            <div style="font-size:12px;color:var(--muted);">Scan QRIS DANA • Kode Unik Otomatis</div>
+            <div class="qris-amount">${rp(data.total)}</div>
+            <div id="qrcode" style="display:flex;justify-content:center;margin:14px 0;"></div>
+; new QRCode(document.getElementById("qrcode"), { text: DOUBLES-COFFEE|${data.orderId}|${data.total}, width: 180, height: 180 }); } else { sheet.innerHTML = 
+Bayar di Kasir✕
+
+Tunjukkan Kode Pesanan ke Kasir
+${data.orderId}
+Total: ${rp(data.total)}
+Struk digital otomatis muncul setelah kasir menerima pembayaran.
+Simulasi Kasir Terima (Tes)
+`;
+}
+}
+window.simulatePaid = async (orderId) => {
+await set(ref(db, orders/${orderId}/status), "LUNAS");
+};function showReceipt(data) {
+const sheet = document.getElementById("sheetContent");
+const itemLines = data.items.map(i => <div class="order-row"><span>${i.qty}x ${i.name}</span><span>${rp(i.price * i.qty)}</span></div>).join("");
+sheet.innerHTML =  <div class="sheet-head"><h2>Struk Digital</h2><button class="close-btn" onclick="closeModal()">✕</button></div> <div class="receipt-box"> <div class="monogram" style="margin:0 auto 6px;">SS</div> <strong style="font-family:'Playfair Display',serif;font-size:16px;">DOUBLE'S COFFEE</strong> <div style="font-size:11px;color:var(--muted);">${data.orderId} • ${data.table}</div> <div class="badge-lunas">LUNAS (${data.method})</div> <div style="text-align:left;margin-top:10px;">${itemLines}</div> <div class="order-row" style="border:none;font-size:15px;margin-top:6px;"> <strong>Total Bayar</strong><strong>${rp(data.total)}</strong> </div> <div style="font-size:11px;color:var(--muted);margin-top:12px;">Terima kasih telah memesan di Double's Coffee</div> </div> <button class="btn-primary" onclick="closeModal()">Selesai</button>;
+}renderMenu();
+
+
