@@ -259,7 +259,8 @@ function renderBuyerWaiting(data) {
     sheet.innerHTML = `<div class="sheet-head"><h2 style="font-size:16px;">Pembayaran QRIS</h2><button class="close-btn" onclick="closeModal()">✕</button></div>
       <div class="qris-box"><div style="font-size:12px;color:var(--muted);">A/N ${data.customerName} • ${data.table}</div>
       <div class="qris-amount">${rp(data.total)}</div><div id="qrcode" style="display:flex;justify-content:center;margin:14px 0;"></div>
-      <div style="font-size:11px;color:var(--muted);">Struk digital muncul otomatis setelah transfer diterima.</div></div>`;
+      <div style="font-size:11px;color:var(--muted);margin-bottom:10px;">Struk digital muncul otomatis setelah transfer diterima.</div>
+      <button class="btn-primary" style="background:#2E7D32;padding:10px;font-size:12px;" onclick="simulateQrPaid('${data.orderId}')">⚡ Simulasi Scan & Bayar QRIS</button></div>`;
     new QRCode(document.getElementById("qrcode"), { text: `DOUBLES-COFFEE|${data.orderId}|${data.total}`, width: 175, height: 175 });
   } else {
     sheet.innerHTML = `<div class="sheet-head"><h2 style="font-size:16px;">Bayar Cash di Kasir</h2><button class="close-btn" onclick="closeModal()">✕</button></div>
@@ -395,6 +396,102 @@ window.saveNewPin = async () => {
   document.getElementById("oldAdminPin").value = ""; document.getElementById("newAdminPin").value = ""; document.getElementById("confirmAdminPin").value = "";
   showToast("Passcode baru berhasil disimpan!");
 };
+
+
+let allOrdersCache = [];
+window.simulateQrPaid = async (orderId) => {
+  await set(ref(db, `orders/${orderId}/status`), "LUNAS");
+  showToast("Simulasi QRIS berhasil • Pembayaran LUNAS!");
+};
+
+window.changeOrderStatus = async (orderId, newStatus) => {
+  await set(ref(db, `orders/${orderId}/status`), newStatus);
+  showToast(newStatus === "LUNAS" ? "Tunai diterima • Masuk antrean racik" : "Pesanan selesai disajikan");
+};
+
+window.openKasirReceipt = (orderId) => {
+  const o = allOrdersCache.find(x => x.orderId === orderId);
+  if (o) renderBuyerReceipt(o);
+};
+
+window.downloadKasirCSV = () => {
+  const paid = allOrdersCache.filter(o => o.status === "LUNAS" || o.status === "SELESAI");
+  let csv = "OrderID,Waktu,Pemesan,Meja,Metode,Total,Item\n";
+  paid.forEach(o => {
+    const it = (o.items || []).map(i => `${i.qty}x ${i.name}`).join(" | ");
+    csv += `${o.orderId},${o.createdAt},"${o.customerName || 'Pelanggan'}",${o.table},${o.method},${o.total},"${it}"\n`;
+  });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
+  a.download = "pembukuan-doubles-coffee.csv"; a.click();
+  showToast("Laporan .CSV berhasil diunduh");
+};
+
+onValue(ref(db, "orders"), (snap) => {
+  const val = snap.val() || {};
+  allOrdersCache = Object.values(val).sort((a, b) => (b.createdAt || "").localeCompare(a.createdAt || ""));
+  const masuk = allOrdersCache.filter(o => o.status === "PENDING");
+  const proses = allOrdersCache.filter(o => o.status === "LUNAS");
+  const selesai = allOrdersCache.filter(o => o.status === "SELESAI");
+  const allPaid = [...proses, ...selesai];
+
+  let omzet = 0, qrisSum = 0, tunaiSum = 0;
+  allPaid.forEach(o => {
+    const t = Number(o.total || 0); omzet += t;
+    if (o.method === "QRIS") qrisSum += t; else tunaiSum += t;
+  });
+  if (document.getElementById("topOmzetText")) document.getElementById("topOmzetText").textContent = rp(omzet);
+  const lbl = document.getElementById("topRightLabel"), cnt = document.getElementById("topCountText");
+  if (lbl && cnt) {
+    if (activeAdmTab === "masuk") { lbl.textContent = "Pesanan Masuk"; cnt.textContent = String(masuk.length); }
+    else if (activeAdmTab === "proses") { lbl.textContent = "Pesanan Diproses"; cnt.textContent = String(proses.length); }
+    else { lbl.textContent = "Pesanan Selesai"; cnt.textContent = String(selesai.length); }
+  }
+
+  const pMasuk = document.getElementById("admPanel-masuk");
+  if (pMasuk) {
+    pMasuk.innerHTML = masuk.length ? masuk.map(o => `<div class="ord-card">
+      <div class="ord-top"><span class="ord-id">${o.customerName || "Pelanggan"} (${o.table})</span><span class="ord-badge b-pending">MENUNGGU</span></div>
+      <div class="ord-items">${(o.items || []).map(i => `${i.qty}x ${i.name}`).join(", ")}</div>
+      <div class="ord-meta">${o.orderId} • Catatan: ${o.note || "-"} • <strong>${o.method} (${rp(o.total)})</strong></div>
+      <div class="ord-actions"><button class="obtn obtn-green" onclick="changeOrderStatus('${o.orderId}', 'LUNAS')">✓ Terima ${o.method === 'TUNAI' ? 'Tunai' : 'QRIS'}</button></div>
+    </div>`).join("") : `<div class="empty-state"><div class="empty-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg></div><h4>Belum Ada Pesanan Masuk</h4><p>Pesanan baru dari meja pelanggan atau kasir akan muncul otomatis di sini.</p></div>`;
+  }
+
+  const pProses = document.getElementById("admPanel-proses");
+  if (pProses) {
+    pProses.innerHTML = proses.length ? proses.map(o => `<div class="ord-card">
+      <div class="ord-top"><span class="ord-id">${o.customerName || "Pelanggan"} (${o.table})</span><span class="ord-badge b-lunas">LUNAS • ${o.method}</span></div>
+      <div class="ord-items">${(o.items || []).map(i => `${i.qty}x ${i.name}`).join(", ")}</div>
+      <div class="ord-meta">${o.orderId} • Catatan: ${o.note || "-"} • <strong>${rp(o.total)}</strong></div>
+      <div class="ord-actions">
+        <button class="obtn obtn-dark" onclick="changeOrderStatus('${o.orderId}', 'SELESAI')">✓ Pesanan Selesai</button>
+        <button class="obtn obtn-out" onclick="openKasirReceipt('${o.orderId}')">Struk</button>
+      </div>
+    </div>`).join("") : `<div class="empty-state"><div class="empty-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 8h1a4 4 0 0 1 0 8h-1"/><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"/></svg></div><h4>Antrean Barista Kosong</h4><p>Pesanan yang sudah lunas dan sedang diracik akan tampil di daftar ini.</p></div>`;
+  }
+
+  const pSelesai = document.getElementById("admPanel-selesai");
+  if (pSelesai) {
+    pSelesai.innerHTML = selesai.length ? selesai.map(o => `<div class="ord-card">
+      <div class="ord-top"><span class="ord-id">${o.customerName || "Pelanggan"} (${o.table})</span><span class="ord-badge b-selesai">SELESAI</span></div>
+      <div class="ord-items">${(o.items || []).map(i => `${i.qty}x ${i.name}`).join(", ")}</div>
+      <div class="ord-meta">${o.orderId} • ${o.method} • <strong>${rp(o.total)}</strong></div>
+      <div class="ord-actions"><button class="obtn obtn-out" style="width:100%;" onclick="openKasirReceipt('${o.orderId}')">Lihat & Cetak Struk</button></div>
+    </div>`).join("") : `<div class="empty-state"><div class="empty-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></div><h4>Belum Ada Transaksi Selesai</h4><p>Riwayat pesanan tuntas dan cetak struk tersimpan di sini.</p></div>`;
+  }
+
+  const gBook = document.getElementById("gearSub-book");
+  if (gBook) {
+    const rows = allPaid.map(o => `<div class="order-row"><span><strong>${o.orderId}</strong> • ${o.customerName || "Pelanggan"} (${o.method})</span><strong style="color:#2E7D32;">${rp(o.total)}</strong></div>`).join("");
+    gBook.innerHTML = `<div class="adm-box"><h4>Rekap Pembukuan Otomatis</h4>
+      <div class="order-row"><span>Total Omzet Lunas</span><strong>${rp(omzet)}</strong></div>
+      <div class="order-row"><span>Pemasukan QRIS</span><strong>${rp(qrisSum)}</strong></div>
+      <div class="order-row" style="border:none;"><span>Pemasukan Tunai</span><strong>${rp(tunaiSum)}</strong></div>
+      <button class="btn-primary" style="margin-top:10px;" onclick="downloadKasirCSV()">Download Laporan Excel (.CSV)</button></div>
+      <div class="adm-box"><h4>Riwayat Uang Masuk (${allPaid.length})</h4>${rows || "<p>Belum ada transaksi lunas.</p>"}</div>`;
+  }
+});
 
 window.addEventListener("hashchange", () => { if (isAdmUrl()) openAdminFloat(); });
 if (isAdmUrl()) openAdminFloat();
