@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Double's Coffee</title>
   <meta name="theme-color" content="#F7F4EF" />
-  <link rel="stylesheet" href="style.css?v=18" />
+  <link rel="stylesheet" href="style.css?v=19" />
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script>
     if (location.hash === "#admin" || location.search.includes("admin")) {
@@ -194,9 +194,9 @@
           <div class="adm-box">
             <h4>Ganti Passcode Kasir</h4>
             <p style="margin-bottom:10px;">Syarat: masukkan passcode lama, tepat 4 digit angka, dan berbeda dari sandi lama.</p>
-            <input type="password" id="oldAdminPin" inputmode="numeric" maxlength="4" class="note-input" style="text-align:center;font-size:15px;letter-spacing:6px;margin-bottom:8px;" placeholder="Passcode Lama" />
-            <input type="password" id="newAdminPin" inputmode="numeric" maxlength="4" class="note-input" style="text-align:center;font-size:15px;letter-spacing:6px;margin-bottom:8px;" placeholder="Passcode Baru" />
-            <input type="password" id="confirmAdminPin" inputmode="numeric" maxlength="4" class="note-input" style="text-align:center;font-size:15px;letter-spacing:6px;margin-bottom:12px;" placeholder="Ulangi Passcode Baru" />
+            <input type="password" id="oldAdminPin" inputmode="numeric" maxlength="4" autocomplete="new-password" data-lpignore="true" class="note-input" style="text-align:center;font-size:15px;letter-spacing:6px;margin-bottom:8px;" placeholder="Passcode Lama" />
+            <input type="password" id="newAdminPin" inputmode="numeric" maxlength="4" autocomplete="new-password" data-lpignore="true" class="note-input" style="text-align:center;font-size:15px;letter-spacing:6px;margin-bottom:8px;" placeholder="Passcode Baru" />
+            <input type="password" id="confirmAdminPin" inputmode="numeric" maxlength="4" autocomplete="new-password" data-lpignore="true" class="note-input" style="text-align:center;font-size:15px;letter-spacing:6px;margin-bottom:12px;" placeholder="Ulangi Passcode Baru" />
             <button class="btn-primary" onclick="saveNewPin()">Simpan Passcode Baru</button>
           </div>
         </div>

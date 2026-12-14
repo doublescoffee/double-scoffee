@@ -541,3 +541,14 @@ body {
   #printArea, #printArea * { visibility: visible; }
   #printArea { position: fixed; inset: 0; background: #fff; padding: 12px; width: 58mm; }
 }
+
+/* Kunci seleksi teks & cegah popup pencarian Google saat tap 2x */
+html, body, div, span, p, h1, h2, h3, h4, strong, button, img {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+input, textarea, select {
+  -webkit-user-select: text;
+  user-select: text;
+}
