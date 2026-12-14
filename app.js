@@ -373,7 +373,7 @@ window.renderBuyerReceipt = (data) => {
     ${trackerTop}
     <div class="receipt-box" id="printArea"><img src="logo1.jpg" style="width:44px;height:44px;border-radius:50%;object-fit:cover;margin:0 auto 6px;display:block;" />
     <strong style="font-family:'Playfair Display',serif;font-size:16px;">DOUBLE'S COFFEE</strong>
-    <div style="font-size:11px;color:var(--muted);">${data.orderId} • Antrean #${myQ} • ${data.customerName || "Pelanggan"} (${data.table})</div>
+    <div style="font-size:11px;color:var(--muted);">${data.orderId} • Antrean #${myQ} • ${data.customerName || "Pelanggan"} (${data.table})<div style="font-size:10px;margin-top:2px;">${fmtWIB(data.createdAt, true)}</div></div>
     <div class="badge-lunas">LUNAS (${data.method})</div><div style="text-align:left;margin-top:10px;">${lines}</div>
     <div class="order-row" style="border:none;font-size:14px;margin-top:6px;"><strong>Total Bayar</strong><strong>${rp(data.total)}</strong></div>
     <div style="font-size:10px;color:var(--muted);margin-top:10px;">Terima kasih telah memesan di Double's Coffee</div></div>
@@ -502,6 +502,14 @@ window.filterMasukList = (val) => {
   renderKasirOrders();
 };
 
+function fmtWIB(iso, full = false) {
+  if (!iso) return "";
+  const d = new Date(iso);
+  const opt = full
+    ? { day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit", timeZone: "Asia/Jakarta" }
+    : { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "Asia/Jakarta" };
+  return d.toLocaleString("id-ID", opt) + " WIB";
+}
 function getTodayDateWIB() {
   return new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Jakarta" });
 }
@@ -576,6 +584,10 @@ onValue(ref(db, "orders"), (snap) => {
     const t = Number(o.total || 0); omzet += t;
     if (o.method === "QRIS") qrisSum += t; else tunaiSum += t;
   });
+  [["badge-masuk", masuk.length], ["badge-antrean", antrean.length], ["badge-proses", proses.length]].forEach(([id, n]) => {
+    const el = document.getElementById(id);
+    if (el) { el.textContent = String(n); el.style.display = n > 0 ? "inline-block" : "none"; }
+  });
   if (document.getElementById("topOmzetText")) document.getElementById("topOmzetText").textContent = rp(omzet);
   const lbl = document.getElementById("topRightLabel"), cnt = document.getElementById("topCountText");
   if (lbl && cnt) {
@@ -597,7 +609,7 @@ onValue(ref(db, "orders"), (snap) => {
       const listHtml = masukFiltered.length ? masukFiltered.map(o => `<div class="ord-card">
         <div class="ord-top"><span class="ord-id">${o.customerName || "Pelanggan"} (${o.table})</span><span class="ord-badge b-pending">${o.orderId}</span></div>
         <div class="ord-items">${(o.items || []).map(i => `${i.qty}x ${i.name}`).join(", ")}</div>
-        <div class="ord-meta">Catatan: ${o.note || "-"} • <strong>Tunai: ${rp(o.total)}</strong></div>
+        <div class="ord-meta">${fmtWIB(o.createdAt)} • Catatan: ${o.note || "-"} • <strong>Tunai: ${rp(o.total)}</strong></div>
         <div class="ord-actions"><button class="obtn obtn-green" onclick="changeOrderStatus('${o.orderId}', 'LUNAS')">✓ Terima Tunai (${rp(o.total)})</button></div>
       </div>`).join("") : `<div class="empty-state"><div class="empty-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg></div><h4>${masukSearchQuery ? "Kode Tidak Ditemukan" : "Belum Ada Pesanan Masuk"}</h4><p>${masukSearchQuery ? "Periksa kembali angka kode pesanan di HP pembeli." : "Pesanan bayar tunai dari pelanggan akan muncul otomatis di sini."}</p></div>`;
       pMasuk.innerHTML = searchBox + listHtml;
@@ -615,7 +627,7 @@ onValue(ref(db, "orders"), (snap) => {
           <span class="ord-badge b-pending">MENUNGGU ACC</span>
         </div>
         <div class="ord-items">${(o.items || []).map(i => `${i.qty}x ${i.name}`).join(", ")}</div>
-        <div class="ord-meta">${o.orderId} • Catatan: ${o.note || "-"} • <strong>LUNAS (${o.method})</strong></div>
+        <div class="ord-meta">${fmtWIB(o.createdAt)} • ${o.orderId} • Catatan: ${o.note || "-"} • <strong>LUNAS (${o.method})</strong></div>
         <div class="ord-actions">
           <button class="obtn obtn-green" onclick="changeOrderStatus('${o.orderId}', 'DIPROSES')">▶ ACC & Mulai Proses</button>
         </div>
@@ -634,7 +646,7 @@ onValue(ref(db, "orders"), (snap) => {
           <span class="ord-badge b-lunas">${o.status === 'DIANTAR' ? 'DIANTAR' : 'DIRACIK'}</span>
         </div>
         <div class="ord-items">${(o.items || []).map(i => `${i.qty}x ${i.name}`).join(", ")}</div>
-        <div class="ord-meta">${o.orderId} • Catatan: ${o.note || "-"} • <strong>${o.method} (${rp(o.total)})</strong></div>
+        <div class="ord-meta">${fmtWIB(o.createdAt)} • ${o.orderId} • Catatan: ${o.note || "-"} • <strong>${o.method} (${rp(o.total)})</strong></div>
         <div class="ord-actions">
           ${o.status === 'DIPROSES' ? `<button class="obtn obtn-amber" onclick="changeOrderStatus('${o.orderId}', 'DIANTAR')">🛵 Antar</button>` : ''}
           <button class="obtn obtn-dark" onclick="changeOrderStatus('${o.orderId}', 'SELESAI')">✓ Selesai</button>
@@ -649,7 +661,7 @@ onValue(ref(db, "orders"), (snap) => {
     pSelesai.innerHTML = selesai.length ? selesai.map(o => `<div class="ord-card">
       <div class="ord-top"><span class="ord-id">${o.customerName || "Pelanggan"} (${o.table})</span><span class="ord-badge b-selesai">SELESAI</span></div>
       <div class="ord-items">${(o.items || []).map(i => `${i.qty}x ${i.name}`).join(", ")}</div>
-      <div class="ord-meta">${o.orderId} • ${o.method} • <strong>${rp(o.total)}</strong></div>
+      <div class="ord-meta">${fmtWIB(o.createdAt)} • ${o.orderId} • ${o.method} • <strong>${rp(o.total)}</strong></div>
       <div class="ord-actions"><button class="obtn obtn-out" style="width:100%;" onclick="openKasirReceipt('${o.orderId}')">Lihat & Cetak Struk</button></div>
     </div>`).join("") : `<div class="empty-state"><div class="empty-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></div><h4>Belum Ada Transaksi Selesai</h4><p>Riwayat pesanan tuntas dan cetak struk tersimpan di sini.</p></div>`;
   }

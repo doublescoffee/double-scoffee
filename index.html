@@ -116,9 +116,9 @@
 
       <div id="kasirMainView" style="display:flex;flex-direction:column;flex:1;overflow:hidden;">
         <div class="adm-tabs" style="padding:0 4px;">
-          <button class="adm-tab-btn active" style="font-size:11px;" onclick="switchAdmTab('masuk', this)">Masuk</button>
-          <button class="adm-tab-btn" style="font-size:11px;" onclick="switchAdmTab('antrean', this)">Antrean</button>
-          <button class="adm-tab-btn" style="font-size:11px;" onclick="switchAdmTab('proses', this)">Diproses</button>
+          <button class="adm-tab-btn active" style="font-size:11px;" onclick="switchAdmTab('masuk', this)">Masuk<span id="badge-masuk" style="display:none;margin-left:4px;padding:1px 5px;border-radius:99px;font-size:9.5px;font-weight:700;color:#FFF;background:#C62828;">0</span></button>
+          <button class="adm-tab-btn" style="font-size:11px;" onclick="switchAdmTab('antrean', this)">Antrean<span id="badge-antrean" style="display:none;margin-left:4px;padding:1px 5px;border-radius:99px;font-size:9.5px;font-weight:700;color:#FFF;background:#8C583A;">0</span></button>
+          <button class="adm-tab-btn" style="font-size:11px;" onclick="switchAdmTab('proses', this)">Diproses<span id="badge-proses" style="display:none;margin-left:4px;padding:1px 5px;border-radius:99px;font-size:9.5px;font-weight:700;color:#FFF;background:#2E7D32;">0</span></button>
           <button class="adm-tab-btn" style="font-size:11px;" onclick="switchAdmTab('selesai', this)">Selesai</button>
         </div>
         <div class="float-body">
