@@ -117,6 +117,8 @@ document.querySelectorAll(".cat-btn").forEach(b => b.addEventListener("click", (
   b.classList.add("active"); activeCat = b.dataset.cat; renderMenu();
 }));
 window.closeModal = () => document.getElementById("checkoutModal").classList.remove("open");
+let payMethod = "QRIS", selectedTable = "Meja 01", custName = "", custNote = "";
+
 window.openCheckout = () => {
   if (!cartItems.length) { showToast("Keranjang masih kosong"); return; }
   const sub = cartItems.reduce((s, c) => s + c.price * c.qty, 0);
@@ -131,19 +133,59 @@ window.openCheckout = () => {
       </div>
     </div>`).join("");
 
+  const tables = ["Meja 01", "Meja 02", "Meja 03", "Meja 04", "Meja 05", "Take Away"];
+  const tblHtml = tables.map(t => `<div class="tbl-chip ${selectedTable === t ? 'active' : ''}" onclick="pickTable('${t}', this)">${t}</div>`).join("");
+
   document.getElementById("sheetContent").innerHTML = `
-    <div class="sheet-head"><h2>Keranjang Pesanan</h2><button class="close-btn" onclick="closeModal()">✕</button></div>
+    <div class="sheet-head"><h2>Keranjang & Detail</h2><button class="close-btn" onclick="closeModal()">✕</button></div>
     ${rows}
-    <div class="order-row" style="border:none;font-size:15px;margin-top:8px;"><span>Total Pesanan</span><strong>${rp(sub)}</strong></div>
-    <button class="btn-primary" onclick="showToast('Lanjut ke pengisian nama & meja di langkah berikutnya')">Pesan Sekarang</button>`;
+    <div class="order-row" style="border:none;font-size:15px;margin-top:6px;"><span>Total Bayar</span><strong>${rp(sub)}</strong></div>
+
+    <span class="opt-label">Nama Pemesan</span>
+    <input type="text" id="custNameInp" class="note-input" style="margin-top:0;" value="${custName}" placeholder="Masukkan nama Anda..." />
+
+    <span class="opt-label">Pilih Nomor Meja</span>
+    <div class="table-grid">${tblHtml}</div>
+
+    <span class="opt-label">Catatan (Opsional)</span>
+    <input type="text" id="custNoteInp" class="note-input" style="margin-top:0;" value="${custNote}" placeholder="Catatan tambahan..." />
+
+    <span class="opt-label">Metode Pembayaran</span>
+    <div class="pay-methods" style="margin-top:4px;">
+      <div class="pay-opt ${payMethod === 'QRIS' ? 'selected' : ''}" onclick="selectPayMethod('QRIS', this)">QRIS Otomatis</div>
+      <div class="pay-opt ${payMethod === 'TUNAI' ? 'selected' : ''}" onclick="selectPayMethod('TUNAI', this)">Cash / Tunai</div>
+    </div>
+
+    <button class="btn-primary" onclick="triggerVerifyStep()">Pesan Sekarang</button>`;
   document.getElementById("checkoutModal").classList.add("open");
 };
 
 window.modCartIdx = (idx, d) => {
+  custName = (document.getElementById("custNameInp")?.value || custName);
+  custNote = (document.getElementById("custNoteInp")?.value || custNote);
   cartItems[idx].qty += d;
   if (cartItems[idx].qty <= 0) cartItems.splice(idx, 1);
   updateCartUI();
   if (cartItems.length) openCheckout(); else closeModal();
+};
+
+window.pickTable = (t, el) => {
+  selectedTable = t;
+  document.querySelectorAll(".tbl-chip").forEach(x => x.classList.remove("active"));
+  el.classList.add("active");
+};
+
+window.selectPayMethod = (m, el) => {
+  payMethod = m;
+  document.querySelectorAll(".pay-opt").forEach(o => o.classList.remove("selected"));
+  el.classList.add("selected");
+};
+
+window.triggerVerifyStep = () => {
+  custName = document.getElementById("custNameInp").value.trim();
+  custNote = document.getElementById("custNoteInp").value.trim();
+  if (!custName) { showToast("Mohon isi nama pemesan dulu"); return; }
+  showToast("Form valid! Pop-up Verifikasi Ke-2 dipasang di Langkah 3");
 };
 
 let CURRENT_PIN = "1234";
