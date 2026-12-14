@@ -720,3 +720,13 @@ main {
   border: 1px solid var(--line) !important;
   border-radius: 18px !important;
 }
+
+/* Pastikan main.menu-grid selalu Grid 2 Kolom Rapi dengan Ruang Scroll Lega */
+main.menu-grid {
+  display: grid !important;
+  grid-template-columns: repeat(2, 1fr) !important;
+  gap: 14px !important;
+  padding: 8px 18px 95px !important;
+  overflow-y: auto !important;
+  flex: 1 !important;
+}
