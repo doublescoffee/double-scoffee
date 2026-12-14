@@ -205,8 +205,15 @@ window.reopenPayModal = (id) => {
 window.openCheckout = () => {
   if (!cartItems.length) {
     const tr = renderMyOrdersTrackerHtml();
-    if (!tr) { showToast("Keranjang masih kosong"); return; }
-    document.getElementById("sheetContent").innerHTML = `<div class="sheet-head"><h2 style="font-size:16px;">Pesanan Saya</h2><button class="close-btn" onclick="closeModal()">✕</button></div>${tr}`;
+    document.getElementById("sheetContent").innerHTML = `
+      <div class="sheet-head"><h2 style="font-size:16px;">Keranjang Pesanan</h2><button class="close-btn" onclick="closeModal()">✕</button></div>
+      <div class="empty-state" style="padding:26px 16px;">
+        <div class="empty-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg></div>
+        <h4>Keranjang Anda Masih Kosong</h4>
+        <p>Belum ada menu yang dipilih. Silakan pilih kopi atau pastry favorit Anda terlebih dahulu.</p>
+        <button class="btn-primary" style="margin-top:14px;padding:10px 18px;font-size:12px;" onclick="closeModal()">Pilih Menu Sekarang</button>
+      </div>
+      ${tr}`;
     document.getElementById("checkoutModal").classList.add("open");
     return;
   }
@@ -253,7 +260,7 @@ window.modCartIdx = (idx, d) => {
   cartItems[idx].qty += d;
   if (cartItems[idx].qty <= 0) cartItems.splice(idx, 1);
   updateCartUI();
-  if (cartItems.length) openCheckout(); else closeModal();
+  openCheckout();
 };
 window.pickTable = (t, el) => { selectedTable = t; document.querySelectorAll(".tbl-chip").forEach(x => x.classList.remove("active")); el.classList.add("active"); };
 window.selectPayMethod = (m, el) => { payMethod = m; document.querySelectorAll(".pay-opt").forEach(o => o.classList.remove("selected")); el.classList.add("selected"); };

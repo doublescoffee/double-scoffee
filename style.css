@@ -319,12 +319,12 @@ body {
 
 /* Custom Toast SS Coffee */
 .ss-toast {
-  position: fixed; top: -100px; left: 50%; transform: translateX(-50%); opacity: 0; pointer-events: none;
-  background: var(--espresso); color: var(--bg); border: 1.5px solid var(--roast);
-  padding: 12px 20px; border-radius: 14px; font-size: 13px; font-weight: 600;
-  box-shadow: 0 12px 28px rgba(43, 27, 18, 0.28); z-index: 99;
-  display: flex; align-items: center; gap: 10px; transition: transform 0.3s ease;
-  max-width: 90vw;
+  position: fixed; top: auto !important; bottom: 26px !important; left: 50%;
+  transform: translateX(-50%) translateY(16px); height: auto !important;
+  background: var(--espresso); color: var(--bg); padding: 11px 18px;
+  border-radius: 99px; font-size: 12px; font-weight: 600; z-index: 999;
+  opacity: 0; pointer-events: none; transition: all 0.25s ease;
+  box-shadow: 0 10px 26px rgba(20, 10, 5, 0.28); white-space: nowrap; max-width: 90vw;
 }
 .ss-toast.show { bottom: 26px; opacity: 1; pointer-events: auto; }
 
