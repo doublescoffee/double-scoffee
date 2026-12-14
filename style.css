@@ -537,9 +537,12 @@ body {
 .obtn-out { background: var(--bg); border: 1px solid var(--line); color: var(--espresso); flex: 0 0 auto; padding: 9px 14px; }
 
 @media print {
-  body * { visibility: hidden; }
-  #printArea, #printArea * { visibility: visible; }
-  #printArea { position: fixed; inset: 0; background: #fff; padding: 12px; width: 58mm; }
+  @page { margin: 4mm; }
+  body > *:not(#checkoutModal) { display: none !important; }
+  #checkoutModal { position: static !important; background: none !important; padding: 0 !important; display: block !important; }
+  .sheet { box-shadow: none !important; padding: 0 !important; max-height: none !important; overflow: visible !important; }
+  .sheet-head, .sheet > div:last-child { display: none !important; }
+  #printArea { border: none !important; padding: 4px !important; width: 58mm !important; margin: 0 !important; }
 }
 
 /* Kunci seleksi teks & cegah popup pencarian Google saat tap 2x */
