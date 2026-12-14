@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Double's Coffee</title>
   <meta name="theme-color" content="#F7F4EF" />
-  <link rel="stylesheet" href="style.css?v=13" />
+  <link rel="stylesheet" href="style.css?v=14" />
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script>
     if (location.hash === "#admin" || location.search.includes("admin")) {
@@ -104,13 +104,35 @@
   </div>
 
   <div id="adminFloat" class="float-backdrop">
-    <div class="float-window">
+    <div class="float-window adm-large">
       <div class="float-head">
         <div><h3>Dashboard Kasir</h3><span style="font-size:10px;letter-spacing:2px;color:var(--roast);font-weight:700;">DOUBLE'S COFFEE</span></div>
         <button class="close-btn" onclick="closeFloat('adminFloat')" title="Lihat Web Asli">✕</button>
       </div>
+      <div class="adm-tabs">
+        <button class="adm-tab-btn active" onclick="switchAdmTab('orders', this)">Pesanan</button>
+        <button class="adm-tab-btn" onclick="switchAdmTab('menus', this)">Kelola Menu</button>
+        <button class="adm-tab-btn" onclick="switchAdmTab('settings', this)">Pengaturan</button>
+      </div>
       <div class="float-body" id="adminFloatBody">
-        <div style="text-align:center;color:var(--muted);padding:30px 0;font-size:13px;">Panel Kasir siap! Siap lanjut isi fitur di Tahap 3.</div>
+        <div id="admPanel-orders" class="adm-panel active">
+          <div class="adm-box">
+            <h4>Pesanan Masuk (Live)</h4>
+            <p>Daftar pesanan pelanggan akan muncul otomatis di sini. Siap diisi logika order di langkah berikutnya.</p>
+          </div>
+        </div>
+        <div id="admPanel-menus" class="adm-panel">
+          <div class="adm-box">
+            <h4>Kelola Menu & Foto Produk</h4>
+            <p>Formulir tambah menu, upload foto dari galeri HP, dan ubah harga akan dipasang di sini.</p>
+          </div>
+        </div>
+        <div id="admPanel-settings" class="adm-panel">
+          <div class="adm-box">
+            <h4>Pengaturan Passcode & QRIS</h4>
+            <p>Ubah PIN 4 digit kasir dan pengaturan QRIS DANA Bisnis akan dipasang di sini.</p>
+          </div>
+        </div>
       </div>
     </div>
   </div>
@@ -120,6 +142,6 @@
       document.getElementById("pinFloat").classList.add("open");
     }
   </script>
-  <script type="module" src="app.js?v=2"></script>
+  <script type="module" src="app.js?v=3"></script>
 </body>
 </html>

@@ -105,6 +105,13 @@ function updateDots() {
   });
 }
 
+window.switchAdmTab = (tab, el) => {
+  document.querySelectorAll(".adm-panel").forEach(p => p.classList.remove("active"));
+  document.querySelectorAll(".adm-tab-btn").forEach(b => b.classList.remove("active"));
+  document.getElementById("admPanel-" + tab).classList.add("active");
+  el.classList.add("active");
+};
+
 window.openAdminFloat = () => {
   document.getElementById("reopenAdminBtn").style.display = "none";
   if (sessionStorage.getItem("dc_unlocked") === "1") {
