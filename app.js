@@ -78,7 +78,7 @@ onValue(ref(db, "orders"), (snap) => {
     if (o.method === "QRIS") qrisSum += t; else tunaiSum += t;
   });
   if (document.getElementById("topOmzetText")) document.getElementById("topOmzetText").textContent = rp(omzet);
-  if (document.getElementById("topCountText")) document.getElementById("topCountText").textContent = String(allPaid.length);
+  updateTopCounter();
 
   const pMasuk = document.getElementById("admPanel-masuk");
   if (pMasuk && masuk.length) {
@@ -185,7 +185,7 @@ onValue(ref(db, "orders"), (snap) => {
     if (o.method === "QRIS") qrisSum += t; else tunaiSum += t;
   });
   if (document.getElementById("topOmzetText")) document.getElementById("topOmzetText").textContent = rp(omzet);
-  if (document.getElementById("topCountText")) document.getElementById("topCountText").textContent = String(allPaid.length);
+  updateTopCounter();
 
   const pMasuk = document.getElementById("admPanel-masuk");
   if (pMasuk && masuk.length) {
@@ -316,7 +316,7 @@ onValue(ref(db, "orders"), (snap) => {
     if (o.method === "QRIS") qrisSum += t; else tunaiSum += t;
   });
   if (document.getElementById("topOmzetText")) document.getElementById("topOmzetText").textContent = rp(omzet);
-  if (document.getElementById("topCountText")) document.getElementById("topCountText").textContent = String(allPaid.length);
+  updateTopCounter();
 
   const pMasuk = document.getElementById("admPanel-masuk");
   if (pMasuk && masuk.length) {
@@ -463,11 +463,26 @@ window.openBookkeepingShortcut = () => {
   openGearSub("book", "Pembukuan Lengkap");
 };
 
+let activeAdmTab = "masuk";
+window.updateTopCounter = () => {
+  const lbl = document.getElementById("topRightLabel");
+  const cnt = document.getElementById("topCountText");
+  if (!lbl || !cnt) return;
+  const masukN = allOrdersCache.filter(o => o.status === "PENDING").length;
+  const prosesN = allOrdersCache.filter(o => o.status === "LUNAS").length;
+  const selesaiN = allOrdersCache.filter(o => o.status === "SELESAI").length;
+  if (activeAdmTab === "masuk") { lbl.textContent = "Pesanan Masuk"; cnt.textContent = String(masukN); }
+  else if (activeAdmTab === "proses") { lbl.textContent = "Pesanan Diproses"; cnt.textContent = String(prosesN); }
+  else { lbl.textContent = "Pesanan Selesai"; cnt.textContent = String(selesaiN); }
+};
+
 window.switchAdmTab = (tab, el) => {
+  activeAdmTab = tab;
   document.querySelectorAll(".adm-panel").forEach(p => p.classList.remove("active"));
   document.querySelectorAll(".adm-tab-btn").forEach(b => b.classList.remove("active"));
   document.getElementById("admPanel-" + tab).classList.add("active");
   el.classList.add("active");
+  updateTopCounter();
 };
 
 let lockTimer = null;
@@ -628,7 +643,7 @@ onValue(ref(db, "orders"), (snap) => {
     if (o.method === "QRIS") qrisSum += t; else tunaiSum += t;
   });
   if (document.getElementById("topOmzetText")) document.getElementById("topOmzetText").textContent = rp(omzet);
-  if (document.getElementById("topCountText")) document.getElementById("topCountText").textContent = String(allPaid.length);
+  updateTopCounter();
 
   const pMasuk = document.getElementById("admPanel-masuk");
   if (pMasuk && masuk.length) {
