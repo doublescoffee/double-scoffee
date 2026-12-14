@@ -40,36 +40,62 @@ function renderMenu() {
     </div>`).join("");
 }
 
-let pickTemp = "Ice", pickSugar = "Normal Sugar", pickQty = 1;
+let pickTemp = "Ice", pickSugar = "Normal Sugar", draftPicks = {};
+
+function renderDraftPicks(item) {
+  const box = document.getElementById("draftPicksBox");
+  const btn = document.getElementById("commitCartBtn");
+  const entries = Object.entries(draftPicks).filter(([, q]) => q > 0);
+  const totalQ = entries.reduce((s, [, q]) => s + q, 0);
+  if (box) {
+    box.innerHTML = entries.length ? entries.map(([v, q], i) => `
+      <div class="order-row" style="padding:7px 0;">
+        <div style="flex:1;padding-right:6px;">
+          <span style="font-size:10.5px;color:var(--roast);font-weight:700;">Pilihan #${i + 1}</span>
+          <div style="font-size:12px;font-weight:600;color:var(--espresso);">${item.name} — ${v}</div>
+        </div>
+        <div class="qty-box" style="height:26px;padding:0 8px;gap:8px;">
+          <button onclick="chgDraft('${v}',-1,'${item.id}')">−</button>
+          <span>${q}</span>
+          <button onclick="chgDraft('${v}',1,'${item.id}')">+</button>
+        </div>
+      </div>`).join("") : `<div style="font-size:11.5px;color:var(--muted);text-align:center;padding:8px 0;">Belum ada pilihan tercatat</div>`;
+  }
+  if (btn) {
+    btn.textContent = totalQ > 0 ? `Masukkan ke Keranjang (${totalQ} Item)` : "Masukkan ke Keranjang";
+    btn.style.opacity = totalQ > 0 ? "1" : "0.5";
+  }
+}
+
 window.openItemSheet = (id) => {
   const item = MENU_ITEMS.find(x => x.id === id);
   if (!item) return;
-  pickTemp = "Ice"; pickSugar = "Normal Sugar"; pickQty = 1;
+  pickTemp = "Ice"; pickSugar = "Normal Sugar";
+  draftPicks = item.cat === "Pastry" ? { "Regular": 1 } : {};
   const isDrink = item.cat !== "Pastry";
   const optHtml = isDrink ? `
-    <span class="opt-label">Penyajian</span>
+    <span class="opt-label">1. Penyajian</span>
     <div class="chip-row">
       <button class="chip-btn active" onclick="setOpt('temp','Ice',this)">Ice</button>
       <button class="chip-btn" onclick="setOpt('temp','Hot',this)">Hot</button>
     </div>
-    <span class="opt-label">Takaran Gula</span>
+    <span class="opt-label">2. Takaran Gula</span>
     <div class="chip-row">
       <button class="chip-btn active" onclick="setOpt('sugar','Normal Sugar',this)">Normal Sugar</button>
       <button class="chip-btn" onclick="setOpt('sugar','Less Sugar',this)">Less Sugar</button>
-    </div>` : `<div style="font-size:12px;color:var(--muted);margin:8px 0;">Freshly baked setiap hari</div>`;
+    </div>
+    <input type="text" id="varNoteInp" class="note-input" style="margin-top:10px;padding:9px 12px;font-size:12px;" placeholder="Catatan varian ini (opsional)..." />
+    <button class="btn-primary" style="background:var(--surface);color:var(--espresso);border:1.5px solid var(--espresso);margin-top:10px;padding:10px;font-size:12.5px;" onclick="addDraftVariant('${item.id}')">+ Tambah Varian Ini</button>` : "";
 
   document.getElementById("sheetContent").innerHTML = `
     <div class="sheet-head" style="margin-bottom:4px;"><h2 style="font-size:16px;">${item.name}</h2><button class="close-btn" style="width:28px;height:28px;font-size:13px;" onclick="closeModal()">✕</button></div>
     <div style="font-size:13.5px;font-weight:700;color:var(--roast);">${rp(item.price)}</div>
     ${optHtml}
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-top:16px;">
-      <span style="font-size:13px;font-weight:700;">Jumlah</span>
-      <div class="qty-box" style="height:34px;padding:0 12px;gap:12px;">
-        <button onclick="chgPickQty(-1)">−</button><span id="pickQtyLbl">1</span><button onclick="chgPickQty(1)">+</button>
-      </div>
-    </div>
-    <button class="btn-primary" style="margin-top:14px;padding:12px;font-size:13px;" onclick="addConfiguredItem('${item.id}')">+ Tambah ke Keranjang</button>`;
+    <span class="opt-label" style="margin-top:14px;">Catatan Pilihan Anda</span>
+    <div id="draftPicksBox" class="verify-box" style="padding:8px 12px;margin-bottom:8px;"></div>
+    <button id="commitCartBtn" class="btn-primary" style="margin-top:8px;padding:12px;font-size:13px;" onclick="commitDraftToCart('${item.id}')">Masukkan ke Keranjang</button>`;
   document.getElementById("checkoutModal").classList.add("open");
+  renderDraftPicks(item);
 };
 
 window.setOpt = (type, val, el) => {
@@ -77,21 +103,36 @@ window.setOpt = (type, val, el) => {
   el.parentElement.querySelectorAll(".chip-btn").forEach(b => b.classList.remove("active"));
   el.classList.add("active");
 };
-window.chgPickQty = (d) => {
-  pickQty = Math.max(1, pickQty + d);
-  document.getElementById("pickQtyLbl").textContent = String(pickQty);
-};
-
-window.addConfiguredItem = (id) => {
+window.addDraftVariant = (id) => {
   const item = MENU_ITEMS.find(x => x.id === id);
-  const variant = item.cat !== "Pastry" ? `${pickTemp}, ${pickSugar}` : "Regular";
-  const key = `${id}|${variant}`;
-  const ex = cartItems.find(c => c.key === key);
-  if (ex) ex.qty += pickQty;
-  else cartItems.push({ key, id, name: item.name, price: item.price, variant, qty: pickQty });
+  const noteEl = document.getElementById("varNoteInp");
+  const n = noteEl ? noteEl.value.trim() : "";
+  const v = n ? `${pickTemp}, ${pickSugar} (${n})` : `${pickTemp}, ${pickSugar}`;
+  draftPicks[v] = (draftPicks[v] || 0) + 1;
+  if (noteEl) noteEl.value = "";
+  renderDraftPicks(item);
+};
+window.chgDraft = (v, d, id) => {
+  const item = MENU_ITEMS.find(x => x.id === id);
+  draftPicks[v] = (draftPicks[v] || 0) + d;
+  if (draftPicks[v] <= 0) delete draftPicks[v];
+  renderDraftPicks(item);
+};
+window.commitDraftToCart = (id) => {
+  const item = MENU_ITEMS.find(x => x.id === id);
+  const entries = Object.entries(draftPicks).filter(([, q]) => q > 0);
+  if (!entries.length) { showToast("Ketuk + Tambah Varian dulu"); return; }
+  let totalAdded = 0;
+  entries.forEach(([variant, qty]) => {
+    totalAdded += qty;
+    const key = `${id}|${variant}`;
+    const ex = cartItems.find(c => c.key === key);
+    if (ex) ex.qty += qty;
+    else cartItems.push({ key, id, name: item.name, price: item.price, variant, qty });
+  });
   closeModal();
   updateCartUI(true);
-  showToast(`${pickQty}x ${item.name} masuk keranjang`);
+  showToast(`${totalAdded}x ${item.name} masuk keranjang`);
 };
 
 function updateCartUI(animate = false) {
