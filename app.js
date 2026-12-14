@@ -225,7 +225,7 @@ window.openCheckout = () => {
         <button class="btn-primary" style="margin-top:14px;padding:10px 18px;font-size:12px;" onclick="closeModal()">Pilih Menu Sekarang</button>
       </div>
       ${tr}</div>`;
-    showSheetModal(true);
+    showSheetModal(false);
     return;
   }
   const sub = cartItems.reduce((s, c) => s + c.price * c.qty, 0);
@@ -262,7 +262,7 @@ window.openCheckout = () => {
       <div class="pay-opt ${payMethod === 'TUNAI' ? 'selected' : ''}" onclick="selectPayMethod('TUNAI', this)">Cash / Tunai</div>
     </div>
     <button class="btn-primary" onclick="triggerVerifyStep()">Pesan Sekarang</button>${renderMyOrdersTrackerHtml()}</div>`;
-  showSheetModal(true);
+  showSheetModal(false);
 };
 
 window.modCartIdx = (idx, d) => {
@@ -399,7 +399,7 @@ window.renderBuyerReceipt = (data) => {
       <button class="btn-primary" style="background:var(--roast);margin-top:0;" onclick="window.print()">Cetak Struk</button>
       <button class="btn-primary" style="margin-top:0;" onclick="closeModal()">Tutup</button>
     </div></div>`;
-  showSheetModal(true);
+  showSheetModal(false);
 };
 
 let CURRENT_PIN = "1234";
