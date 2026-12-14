@@ -439,53 +439,64 @@ body {
 .loader-title { font-family: "Playfair Display", serif; font-size: 20px; font-weight: 700; letter-spacing: 1.5px; color: var(--espresso); }
 .loader-sub { font-size: 10px; letter-spacing: 4px; text-transform: uppercase; color: var(--muted); margin-top: 4px; }
 
-/* Dashboard Kasir 3 Tab UI */
-.float-window.adm-large { max-width: 480px; height: 84vh; max-height: 760px; }
+/* Dashboard Kasir UI Refined */
+.float-window.adm-large { max-width: 460px; height: 82vh; max-height: 740px; }
+.float-head { padding: 14px 18px; }
+.float-head h3 { font-family: "Plus Jakarta Sans", sans-serif; font-size: 15px; font-weight: 700; letter-spacing: -0.2px; }
+.head-icons { display: flex; align-items: center; gap: 8px; }
+.icon-circle-btn {
+  width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--line);
+  background: var(--bg); color: var(--espresso); display: flex;
+  align-items: center; justify-content: center; cursor: pointer; transition: all 0.15s ease;
+}
+.icon-circle-btn:active { background: var(--espresso); color: var(--bg); }
+
 .adm-tabs {
   display: grid; grid-template-columns: repeat(3, 1fr);
-  background: var(--surface); border-bottom: 1px solid var(--line);
-  padding: 0 12px;
+  background: var(--surface); border-bottom: 1px solid var(--line); padding: 0 14px;
 }
 .adm-tab-btn {
   background: none; border: none; border-bottom: 2px solid transparent;
-  padding: 12px 6px; font-family: inherit; font-size: 12px; font-weight: 600;
-  color: var(--muted); cursor: pointer; transition: all 0.2s ease;
+  padding: 11px 4px; font-family: "Plus Jakarta Sans", sans-serif; font-size: 12px;
+  font-weight: 500; color: var(--muted); cursor: pointer; transition: all 0.2s ease;
 }
-.adm-tab-btn.active {
-  color: var(--espresso); font-weight: 700; border-bottom-color: var(--espresso);
+.adm-tab-btn.active { color: var(--espresso); font-weight: 700; border-bottom-color: var(--espresso); }
+
+.omzet-strip {
+  background: linear-gradient(135deg, #2B1B12 0%, #462D1F 100%);
+  color: #F7F4EF; border-radius: 16px; padding: 14px 16px; margin-bottom: 14px;
+  display: grid; grid-template-columns: 1fr 1fr; gap: 12px;
+  box-shadow: 0 8px 20px rgba(43, 27, 18, 0.14);
 }
+.omzet-col:last-child { border-left: 1px solid rgba(247, 244, 239, 0.15); padding-left: 14px; text-align: right; }
+.omzet-strip span { font-size: 10px; letter-spacing: 0.8px; text-transform: uppercase; opacity: 0.72; display: block; margin-bottom: 3px; }
+.omzet-strip strong { font-family: "Plus Jakarta Sans", sans-serif; font-variant-numeric: tabular-nums; font-size: 17px; font-weight: 700; letter-spacing: -0.3px; }
+
 .adm-panel { display: none; }
 .adm-panel.active { display: block; }
 .adm-box {
   background: var(--surface); border: 1px solid var(--line);
   border-radius: 16px; padding: 16px; margin-bottom: 12px;
 }
-.adm-box h4 { font-family: "Playfair Display", serif; font-size: 15px; margin-bottom: 4px; }
-.adm-box p { font-size: 12px; color: var(--muted); line-height: 1.4; }
+.adm-box h4 { font-family: "Plus Jakarta Sans", sans-serif; font-size: 13.5px; font-weight: 700; margin-bottom: 4px; color: var(--espresso); }
+.adm-box p { font-size: 11.5px; color: var(--muted); line-height: 1.45; }
 
-/* Header Icon & Ringkasan Kasir */
-.head-icons { display: flex; align-items: center; gap: 8px; }
-.icon-circle-btn {
-  width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--line);
-  background: var(--bg); color: var(--espresso); display: flex;
-  align-items: center; justify-content: center; cursor: pointer; font-size: 16px;
+.empty-state {
+  background: var(--surface); border: 1px dashed rgba(43, 27, 18, 0.18);
+  border-radius: 16px; padding: 32px 18px; text-align: center;
 }
-.icon-circle-btn:active { background: var(--espresso); color: var(--bg); }
-
-.omzet-strip {
-  background: var(--espresso); color: var(--bg); border-radius: 14px;
-  padding: 12px 16px; margin-bottom: 12px; display: flex;
-  justify-content: space-between; align-items: center;
+.empty-icon {
+  width: 44px; height: 44px; border-radius: 50%; background: var(--bg);
+  color: var(--roast); display: flex; align-items: center; justify-content: center;
+  margin: 0 auto 10px;
 }
-.omzet-strip span { font-size: 11px; opacity: 0.8; display: block; }
-.omzet-strip strong { font-family: "Playfair Display", serif; font-size: 18px; color: #F7F4EF; }
+.empty-state h4 { font-size: 13.5px; font-weight: 700; color: var(--espresso); margin-bottom: 4px; }
+.empty-state p { font-size: 11.5px; color: var(--muted); line-height: 1.4; max-width: 240px; margin: 0 auto; }
 
-/* Grid Menu di Balik Ikon Gerigi */
 .gear-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px; }
 .gear-pill {
   background: var(--surface); border: 1px solid var(--line); border-radius: 12px;
-  padding: 10px 6px; text-align: center; font-size: 11px; font-weight: 600;
-  color: var(--muted); cursor: pointer;
+  padding: 11px 6px; text-align: center; font-size: 11px; font-weight: 600;
+  color: var(--muted); cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 5px;
 }
-.gear-pill.active { border-color: var(--espresso); color: var(--espresso); background: rgba(43, 27, 18, 0.05); }
-.gear-pill i { display: block; font-style: normal; font-size: 18px; margin-bottom: 4px; }
+.gear-pill.active { border-color: var(--espresso); color: var(--espresso); background: rgba(43, 27, 18, 0.04); }

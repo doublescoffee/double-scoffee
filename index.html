@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Double's Coffee</title>
   <meta name="theme-color" content="#F7F4EF" />
-  <link rel="stylesheet" href="style.css?v=15" />
+  <link rel="stylesheet" href="style.css?v=16" />
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script>
     if (location.hash === "#admin" || location.search.includes("admin")) {
@@ -108,15 +108,16 @@
       <div class="float-head">
         <div>
           <h3 id="admHeaderTitle">Dashboard Kasir</h3>
-          <span style="font-size:10px;letter-spacing:2px;color:var(--roast);font-weight:700;">DOUBLE'S COFFEE</span>
+          <span style="font-size:9.5px;letter-spacing:2.5px;color:var(--roast);font-weight:700;">DOUBLE'S COFFEE</span>
         </div>
         <div class="head-icons">
-          <button id="gearToggleBtn" class="icon-circle-btn" onclick="toggleGearPage()" title="Pengaturan Toko">⚙️</button>
-          <button class="icon-circle-btn" onclick="closeFloat('adminFloat')" title="Lihat Web">✕</button>
+          <button id="gearToggleBtn" class="icon-circle-btn" onclick="toggleGearPage()" title="Pengaturan Toko"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
+          <button class="icon-circle-btn" onclick="closeFloat('adminFloat')" title="Lihat Web">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          </button>
         </div>
       </div>
 
-      <!-- HALAMAN UTAMA KASIR (3 TAB: MASUK, DIPROSES, SELESAI) -->
       <div id="kasirMainView" style="display:flex;flex-direction:column;flex:1;overflow:hidden;">
         <div class="adm-tabs">
           <button class="adm-tab-btn active" onclick="switchAdmTab('masuk', this)">Masuk</button>
@@ -125,28 +126,50 @@
         </div>
         <div class="float-body">
           <div class="omzet-strip">
-            <div><span>Omzet Hari Ini</span><strong id="topOmzetText">Rp0</strong></div>
-            <div style="text-align:right;"><span>Transaksi Lunas</span><strong id="topCountText">0 Order</strong></div>
+            <div class="omzet-col"><span>Omzet Hari Ini</span><strong id="topOmzetText">Rp 0</strong></div>
+            <div class="omzet-col"><span>Transaksi Lunas</span><strong id="topCountText">0 Order</strong></div>
           </div>
 
           <div id="admPanel-masuk" class="adm-panel active">
-            <div class="adm-box"><h4>Pesanan Masuk</h4><p>Pesanan baru menunggu konfirmasi bayar QRIS / Tunai akan tampil di sini.</p></div>
+            <div class="empty-state">
+              <div class="empty-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg></div>
+              <h4>Belum Ada Pesanan Masuk</h4>
+              <p>Pesanan baru dari meja pelanggan atau kasir akan muncul otomatis di sini.</p>
+            </div>
           </div>
+
           <div id="admPanel-proses" class="adm-panel">
-            <div class="adm-box"><h4>Sedang Diproses</h4><p>Pesanan lunas yang sedang diracik barista akan tampil di sini.</p></div>
+            <div class="empty-state">
+              <div class="empty-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 8h1a4 4 0 0 1 0 8h-1"/><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"/><line x1="6" y1="1" x2="6" y2="4"/><line x1="10" y1="1" x2="10" y2="4"/><line x1="14" y1="1" x2="14" y2="4"/></svg></div>
+              <h4>Antrean Barista Kosong</h4>
+              <p>Pesanan yang sudah lunas dan sedang diracik akan tampil di daftar ini.</p>
+            </div>
           </div>
+
           <div id="admPanel-selesai" class="adm-panel">
-            <div class="adm-box"><h4>Pesanan Selesai & Pembukuan</h4><p>Riwayat transaksi tuntas, cetak struk, dan download CSV akan tampil di sini.</p></div>
+            <div class="empty-state">
+              <div class="empty-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg></div>
+              <h4>Belum Ada Transaksi Selesai</h4>
+              <p>Riwayat pesanan tuntas, cetak struk, dan rekap pembukuan tersimpan di sini.</p>
+            </div>
           </div>
         </div>
       </div>
 
-      <!-- HALAMAN PENGATURAN DI BALIK IKON GERIGI -->
       <div id="kasirGearView" class="float-body" style="display:none;">
         <div class="gear-grid">
-          <div class="gear-pill active" onclick="switchGearTab('menu', this)"><i>☕</i>Menu & Foto</div>
-          <div class="gear-pill" onclick="switchGearTab('promo', this)"><i>🏷️</i>Diskon</div>
-          <div class="gear-pill" onclick="switchGearTab('sandi', this)"><i>🔐</i>Ganti Sandi</div>
+          <div class="gear-pill active" onclick="switchGearTab('menu', this)">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 8h1a4 4 0 0 1 0 8h-1"/><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"/></svg>
+            <span>Menu & Foto</span>
+          </div>
+          <div class="gear-pill" onclick="switchGearTab('promo', this)">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>
+            <span>Diskon</span>
+          </div>
+          <div class="gear-pill" onclick="switchGearTab('sandi', this)">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            <span>Ganti Sandi</span>
+          </div>
         </div>
 
         <div id="gearSub-menu" class="gear-sub">
@@ -161,9 +184,9 @@
           <div class="adm-box">
             <h4>Ganti Passcode Kasir</h4>
             <p style="margin-bottom:10px;">Syarat: masukkan passcode lama, tepat 4 digit angka, dan berbeda dari sandi lama.</p>
-            <input type="password" id="oldAdminPin" inputmode="numeric" maxlength="4" class="note-input" style="text-align:center;font-size:16px;letter-spacing:6px;margin-bottom:8px;" placeholder="Passcode Lama (••••)" />
-            <input type="password" id="newAdminPin" inputmode="numeric" maxlength="4" class="note-input" style="text-align:center;font-size:16px;letter-spacing:6px;margin-bottom:8px;" placeholder="Passcode Baru (••••)" />
-            <input type="password" id="confirmAdminPin" inputmode="numeric" maxlength="4" class="note-input" style="text-align:center;font-size:16px;letter-spacing:6px;margin-bottom:12px;" placeholder="Ulangi Passcode Baru" />
+            <input type="password" id="oldAdminPin" inputmode="numeric" maxlength="4" class="note-input" style="text-align:center;font-size:15px;letter-spacing:6px;margin-bottom:8px;" placeholder="Passcode Lama" />
+            <input type="password" id="newAdminPin" inputmode="numeric" maxlength="4" class="note-input" style="text-align:center;font-size:15px;letter-spacing:6px;margin-bottom:8px;" placeholder="Passcode Baru" />
+            <input type="password" id="confirmAdminPin" inputmode="numeric" maxlength="4" class="note-input" style="text-align:center;font-size:15px;letter-spacing:6px;margin-bottom:12px;" placeholder="Ulangi Passcode Baru" />
             <button class="btn-primary" onclick="saveNewPin()">Simpan Passcode Baru</button>
           </div>
         </div>
@@ -176,6 +199,6 @@
       document.getElementById("pinFloat").classList.add("open");
     }
   </script>
-  <script type="module" src="app.js?v=6"></script>
+  <script type="module" src="app.js?v=7"></script>
 </body>
 </html>
