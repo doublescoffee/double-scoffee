@@ -684,3 +684,28 @@ main {
   flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch;
   overscroll-behavior-y: contain; padding-bottom: 40px;
 }
+
+/* Fix Tinggi Kartu Produk & Grid agar Tidak Melar ke Bawah */
+.menu-grid {
+  align-items: start !important;
+  align-content: start !important;
+}
+.card {
+  height: auto !important;
+  display: flex !important;
+  flex-direction: column !important;
+  overflow: hidden !important;
+}
+.card-img {
+  width: 100% !important;
+  height: 145px !important;
+  object-fit: cover !important;
+  flex-shrink: 0 !important;
+  display: block !important;
+}
+.card-body {
+  padding: 11px 12px 12px !important;
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: space-between !important;
+}
