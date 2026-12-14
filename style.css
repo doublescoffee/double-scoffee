@@ -16,7 +16,7 @@ body {
   background: var(--bg);
   color: var(--espresso);
   font-family: "Plus Jakarta Sans", sans-serif;
-  padding-bottom: 96px;
+  padding-bottom: 0 !important;
 }
 
 .topbar {
