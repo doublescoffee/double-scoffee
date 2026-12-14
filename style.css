@@ -604,3 +604,25 @@ input, textarea, select {
 .var-pill.hot { background: rgba(198, 40, 40, 0.1); color: #B71C1C; }
 .float-pill-reopen { z-index: 45 !important; }
 .modal { z-index: 85 !important; }
+
+/* Live Order Tracker 4 Tahap */
+.tracker-card {
+  background: var(--surface); border: 1.5px solid rgba(43, 27, 18, 0.16);
+  border-radius: 16px; padding: 14px; margin-bottom: 12px;
+}
+.tracker-steps {
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px;
+  margin: 12px 0 8px; text-align: center;
+}
+.t-step { position: relative; font-size: 9.5px; font-weight: 600; color: var(--muted); }
+.t-dot {
+  width: 22px; height: 22px; border-radius: 50%; margin: 0 auto 4px;
+  background: var(--bg); border: 1.5px solid var(--line);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 10px; font-weight: 700; color: var(--muted);
+}
+.t-step.done { color: var(--espresso); font-weight: 700; }
+.t-step.done .t-dot { background: var(--espresso); border-color: var(--espresso); color: var(--bg); }
+.t-step.active { color: #2E7D32; font-weight: 700; }
+.t-step.active .t-dot { background: #2E7D32; border-color: #2E7D32; color: #FFF; box-shadow: 0 0 0 4px rgba(46, 125, 50, 0.16); }
+.obtn-amber { background: #8C583A; color: #FFFFFF; }
