@@ -536,16 +536,14 @@ onValue(ref(db, "orders"), (snap) => {
     const rows = allPaid.map(o => {
       const jam = o.createdAt ? new Date(o.createdAt).toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" }) : "";
       const ringkas = (o.items || []).map(i => `${i.qty}x ${i.name}`).join(", ");
-      return `<div class="order-row" onclick="openKasirReceipt('${o.orderId}')" style="cursor:pointer;align-items:center;padding:10px 0;">
-        <div style="flex:1;padding-right:8px;">
-          <strong style="font-size:12.5px;">${o.customerName || "Pelanggan"} • ${o.table}</strong>
+      return `<div class="order-row" style="align-items:center;padding:10px 0;gap:8px;">
+        <div style="flex:1;min-width:0;">
+          <strong style="font-size:12.5px;display:block;">${o.customerName || "Pelanggan"} • ${o.table}</strong>
           <div style="font-size:10.5px;color:var(--muted);">${o.orderId} • ${jam} • ${o.method}</div>
           <div style="font-size:11px;color:var(--espresso);margin-top:2px;">${ringkas}</div>
+          <strong style="color:#2E7D32;font-size:12px;display:inline-block;margin-top:3px;">${rp(o.total)}</strong>
         </div>
-        <div style="text-align:right;">
-          <strong style="color:#2E7D32;font-size:12.5px;">${rp(o.total)}</strong>
-          <div style="font-size:10px;color:var(--roast);">Detail ›</div>
-        </div>
+        <button class="obtn obtn-out" style="padding:7px 12px;font-size:11px;border-color:var(--espresso);" onclick="openKasirReceipt('${o.orderId}')">Struk</button>
       </div>`;
     }).join("");
     gBook.innerHTML = `<div class="adm-box"><h4>Rekap Pembukuan Otomatis</h4>
