@@ -630,37 +630,43 @@ input, textarea, select {
 .t-step.active .t-dot { background: #2E7D32; border-color: #2E7D32; color: #FFF; box-shadow: 0 0 0 4px rgba(46, 125, 50, 0.16); }
 .obtn-amber { background: #8C583A; color: #FFFFFF; }
 
-/* Keranjang Kanan Side Drawer Memanjang Penuh & Smooth Scroll */
-.modal.drawer-right {
-  align-items: stretch !important;
-  justify-content: flex-end !important;
+/* Bottom Sheet Rapi & Smooth Scroll */
+.modal {
+  align-items: flex-end !important;
+  justify-content: center !important;
   padding: 0 !important;
+  background: rgba(24, 15, 10, 0.45) !important;
+  backdrop-filter: blur(3px);
 }
-.modal.drawer-right .sheet {
-  width: 88% !important; max-width: 400px !important;
-  height: 100dvh !important; max-height: 100dvh !important;
-  border-radius: 24px 0 0 24px !important;
+.modal .sheet {
+  width: 100% !important; max-width: 480px !important;
+  max-height: 86dvh !important;
+  border-radius: 26px 26px 0 0 !important;
   padding: 0 !important;
   display: flex !important; flex-direction: column !important;
-  transform: translateX(100%);
-  animation: slideFromRight 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  box-shadow: 0 -10px 32px rgba(24, 15, 10, 0.18) !important;
+  animation: sheetSlideUp 0.3s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
-@keyframes slideFromRight { to { transform: translateX(0); } }
-
-.modal:not(.drawer-right) .sheet {
-  padding: 0 !important;
-  display: flex !important; flex-direction: column !important;
-  max-height: 82dvh !important;
+@keyframes sheetSlideUp {
+  from { transform: translateY(36px); opacity: 0.6; }
+  to { transform: translateY(0); opacity: 1; }
 }
 .sheet-sticky-head {
-  padding: 16px 18px 12px; border-bottom: 1px solid var(--line);
-  background: var(--bg); flex-shrink: 0;
+  position: relative;
+  padding: 20px 18px 12px; border-bottom: 1px solid var(--line);
+  background: var(--bg); border-radius: 26px 26px 0 0; flex-shrink: 0;
+}
+.sheet-sticky-head::before {
+  content: ""; position: absolute; top: 8px; left: 50%; transform: translateX(-50%);
+  width: 36px; height: 4px; border-radius: 99px; background: rgba(43, 27, 18, 0.18);
 }
 .sheet-scroll-body {
-  padding: 14px 18px; overflow-y: auto; flex: 1;
-  -webkit-overflow-scrolling: touch; overscroll-behavior: contain;
+  padding: 14px 18px 18px; overflow-y: auto; flex: 1;
+  -webkit-overflow-scrolling: touch; overscroll-behavior-y: contain;
+  scroll-behavior: smooth; scrollbar-width: none;
 }
+.sheet-scroll-body::-webkit-scrollbar { display: none; }
 .sheet-sticky-foot {
-  padding: 12px 18px calc(14px + env(safe-area-inset-bottom));
+  padding: 12px 18px calc(16px + env(safe-area-inset-bottom));
   border-top: 1px solid var(--line); background: var(--bg); flex-shrink: 0;
 }
