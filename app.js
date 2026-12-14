@@ -84,8 +84,7 @@ window.openItemSheet = (id) => {
       <button class="chip-btn active" onclick="setOpt('sugar','Normal Sugar',this)">Normal Sugar</button>
       <button class="chip-btn" onclick="setOpt('sugar','Less Sugar',this)">Less Sugar</button>
     </div>
-    <input type="text" id="varNoteInp" class="note-input" style="margin-top:10px;padding:9px 12px;font-size:12px;" placeholder="Catatan varian ini (opsional)..." />
-    <button class="btn-primary" style="background:var(--surface);color:var(--espresso);border:1.5px solid var(--espresso);margin-top:10px;padding:10px;font-size:12.5px;" onclick="addDraftVariant('${item.id}')">+ Tambah Varian Ini</button>` : "";
+    <button class="btn-primary" style="background:var(--surface);color:var(--espresso);border:1.5px solid var(--espresso);margin-top:12px;padding:10px;font-size:12.5px;" onclick="addDraftVariant('${item.id}')">+ Tambah Varian Ini</button>` : "";
 
   document.getElementById("sheetContent").innerHTML = `
     <div class="sheet-head" style="margin-bottom:4px;"><h2 style="font-size:16px;">${item.name}</h2><button class="close-btn" style="width:28px;height:28px;font-size:13px;" onclick="closeModal()">✕</button></div>
