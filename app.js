@@ -159,8 +159,57 @@ document.querySelectorAll(".cat-btn").forEach(b => b.addEventListener("click", (
 window.closeModal = () => document.getElementById("checkoutModal").classList.remove("open");
 let payMethod = "QRIS", selectedTable = "Meja 01", custName = "", custNote = "";
 
+function getMyOrderIds() {
+  try { return JSON.parse(localStorage.getItem("dc_my_orders") || "[]"); } catch { return []; }
+}
+function saveMyOrderId(id) {
+  const list = [id, ...getMyOrderIds().filter(x => x !== id)].slice(0, 10);
+  localStorage.setItem("dc_my_orders", JSON.stringify(list));
+}
+function renderMyOrdersTrackerHtml() {
+  const ids = getMyOrderIds();
+  const myList = ids.map(id => allOrdersCache.find(o => o.orderId === id)).filter(Boolean);
+  if (!myList.length) return "";
+  return `<div style="margin-top:16px;padding-top:14px;border-top:1px dashed var(--line);">
+    <span class="opt-label" style="margin-top:0;">Status & Riwayat Pesanan Saya</span>
+    ${myList.map(o => {
+      const st = o.status || "PENDING";
+      const stepIdx = st === "PENDING" ? 0 : (st === "LUNAS" ? 1 : (st === "DIANTAR" ? 2 : 3));
+      const desc = st === "PENDING" ? "Menunggu pembayaran..."
+        : st === "LUNAS" ? "Pembayaran lunas • Barista sedang meracik (±5-10 mnt)"
+        : st === "DIANTAR" ? "Pesanan sedang diantar ke meja Anda!"
+        : "Pesanan selesai disajikan • Terima kasih";
+      const cls = (i) => i < stepIdx ? "done" : (i === stepIdx ? "active" : "");
+      return `<div class="tracker-card">
+        <div class="ord-top"><span class="ord-id">${o.orderId} • ${o.table}</span><strong style="font-size:12px;">${rp(o.total)}</strong></div>
+        <div style="font-size:11.5px;color:var(--muted);">${(o.items || []).map(i => `${i.qty}x ${i.name}`).join(", ")}</div>
+        <div class="tracker-steps">
+          <div class="t-step ${cls(0)}"><div class="t-dot">1</div>Terkirim</div>
+          <div class="t-step ${cls(1)}"><div class="t-dot">2</div>Diproses</div>
+          <div class="t-step ${cls(2)}"><div class="t-dot">3</div>Diantar</div>
+          <div class="t-step ${cls(3)}"><div class="t-dot">4</div>Selesai</div>
+        </div>
+        <div style="font-size:11.5px;font-weight:600;color:var(--espresso);text-align:center;margin-bottom:8px;">${desc}</div>
+        ${st === "PENDING"
+          ? `<button class="obtn obtn-green" style="width:100%;" onclick="reopenPayModal('${o.orderId}')">Lanjutkan Pembayaran</button>`
+          : `<button class="obtn obtn-out" style="width:100%;" onclick="openKasirReceipt('${o.orderId}')">Lihat Struk Digital</button>`}
+      </div>`;
+    }).join("")}
+  </div>`;
+}
+window.reopenPayModal = (id) => {
+  const o = allOrdersCache.find(x => x.orderId === id);
+  if (o) renderBuyerWaiting(o);
+};
+
 window.openCheckout = () => {
-  if (!cartItems.length) { showToast("Keranjang masih kosong"); return; }
+  if (!cartItems.length) {
+    const tr = renderMyOrdersTrackerHtml();
+    if (!tr) { showToast("Keranjang masih kosong"); return; }
+    document.getElementById("sheetContent").innerHTML = `<div class="sheet-head"><h2 style="font-size:16px;">Pesanan Saya</h2><button class="close-btn" onclick="closeModal()">✕</button></div>${tr}`;
+    document.getElementById("checkoutModal").classList.add("open");
+    return;
+  }
   const sub = cartItems.reduce((s, c) => s + c.price * c.qty, 0);
   const rows = cartItems.map((c, idx) => {
     const isHot = c.variant.startsWith("Hot");
@@ -194,7 +243,7 @@ window.openCheckout = () => {
       <div class="pay-opt ${payMethod === 'QRIS' ? 'selected' : ''}" onclick="selectPayMethod('QRIS', this)">QRIS Otomatis</div>
       <div class="pay-opt ${payMethod === 'TUNAI' ? 'selected' : ''}" onclick="selectPayMethod('TUNAI', this)">Cash / Tunai</div>
     </div>
-    <button class="btn-primary" onclick="triggerVerifyStep()">Pesan Sekarang</button>`;
+    <button class="btn-primary" onclick="triggerVerifyStep()">Pesan Sekarang</button>${renderMyOrdersTrackerHtml()}`;
   document.getElementById("checkoutModal").classList.add("open");
 };
 
@@ -238,6 +287,7 @@ window.submitFinalOrder = async (subtotal) => {
   const total = subtotal + uniqueCode;
   const orderId = "DC-" + Date.now().toString().slice(-6);
   const items = cartItems.map(c => ({ name: `${c.name} (${c.variant})`, qty: c.qty, price: c.price }));
+  saveMyOrderId(orderId);
   await set(ref(db, "orders/" + orderId), {
     orderId, customerName: custName, table: selectedTable, items,
     note: custNote || "-", method: payMethod, subtotal, uniqueCode, total,
