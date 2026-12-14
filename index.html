@@ -20,13 +20,8 @@
 <body>
   <div id="ssLoader">
     <div class="loader-ring-wrap">
-      <div class="loader-ring"></div>
-      <img src="logo1.jpg" alt="Double's Coffee" class="loader-logo" />
-    </div>
-    <div class="loader-title">DOUBLE'S</div>
-    <div class="loader-sub">COFFEE</div>
-  </div>
-  <script>
+      <div class="loader-ring"></di      <img src="logo1.jpg" alt="Double's Coffee" class="loader-logo" />
+    </di    <div class="loader-title">DOUBLE'S</di    <div class="loader-sub">COFFEE</di  </di  <script>
     setTimeout(() => {
       const l = document.getElementById("ssLoader");
       if (l) l.classList.add("hide");
@@ -39,9 +34,7 @@
       <div class="brand-text">
         <h1>DOUBLE'S</h1>
         <span>COFFEE</span>
-      </div>
-    </div>
-    <button id="topCartBtn" class="cart-icon-btn" onclick="openCheckout()" aria-label="Keranjang">
+      </di    </di    <button id="topCartBtn" class="cart-icon-btn" onclick="openCheckout()" aria-label="Keranjang">
       <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
       <span id="topCartBadge" class="cart-badge">0</span>
     </button>
@@ -52,28 +45,20 @@
     <button class="cat-btn" data-cat="Coffee">Coffee</button>
     <button class="cat-btn" data-cat="Non-Coffee">Non-Coffee</button>
     <button class="cat-btn" data-cat="Pastry">Pastry</button>
-  </nav>
-
+  </na
   <main class="menu-scroll"><div class="menu-grid" id="menuGrid"></div></main>
 
-v>
 
-  <div class="modal" id="checkoutModal"><div class="sheet" id="sheetContent"></div></div>
-  <div id="ssToast" class="ss-toast"><span id="ssToastMsg"></span></div>
-  <button id="reopenAdminBtn" class="float-pill-reopen" onclick="openAdminFloat()">Panel Kasir</button>
+  <div class="modal" id="checkoutModal"><div class="sheet" id="sheetContent"></div></di  <div id="ssToast" class="ss-toast"><span id="ssToastMsg"></span></di  <button id="reopenAdminBtn" class="float-pill-reopen" onclick="openAdminFloat()">Panel Kasir</button>
 
   <div id="pinFloat" class="float-backdrop">
     <div class="ios-lockscreen">
       
       <div style="margin-top:18px;">
         <img src="logo1.jpg" class="brand-logo" style="width:72px;height:72px;margin:0 auto 10px;display:block;" />
-        <div style="font-family:'Playfair Display',serif;font-size:19px;font-weight:700;">Enter Passcode</div>
-        <div id="pinSubText" style="font-size:12px;color:var(--muted);margin-top:4px;font-weight:600;">Akses Kasir Double's Coffee</div>
-        <div class="ios-dots" id="iosDots">
+        <div style="font-family:'Playfair Display',serif;font-size:19px;font-weight:700;">Enter Passcode</di        <div id="pinSubText" style="font-size:12px;color:var(--muted);margin-top:4px;font-weight:600;">Akses Kasir Double's Coffee</di        <div class="ios-dots" id="iosDots">
           <span class="ios-dot"></span><span class="ios-dot"></span><span class="ios-dot"></span><span class="ios-dot"></span>
-        </div>
-      </div>
-
+        </di      </di
       <div class="ios-pad">
         <button class="ios-key" onclick="pressPin('1')"><span class="num">1</span><span class="sub">&nbsp;</span></button>
         <button class="ios-key" onclick="pressPin('2')"><span class="num">2</span><span class="sub">ABC</span></button>
@@ -84,104 +69,65 @@ v>
         <button class="ios-key" onclick="pressPin('7')"><span class="num">7</span><span class="sub">PQRS</span></button>
         <button class="ios-key" onclick="pressPin('8')"><span class="num">8</span><span class="sub">TUV</span></button>
         <button class="ios-key" onclick="pressPin('9')"><span class="num">9</span><span class="sub">WXYZ</span></button>
-        <div class="ios-key empty"></div>
-        <button class="ios-key" onclick="pressPin('0')"><span class="num">0</span></button>
+        <div class="ios-key empty"></di        <button class="ios-key" onclick="pressPin('0')"><span class="num">0</span></button>
         <button class="ios-key" onclick="delPin()" aria-label="Hapus"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 4H8l-7 8 7 8h13a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2z"/><line x1="18" y1="9" x2="12" y2="15"/><line x1="12" y1="9" x2="18" y2="15"/></svg></button>
-      </div>
-
+      </di
       
-    </div>
-  </div>
-
+    </di  </di
   <div id="adminFloat" class="float-backdrop">
     <div class="float-window adm-large">
       <div class="float-head">
-        <div>
-          <h3 id="admHeaderTitle">Dashboard Kasir</h3>
+        <di          <h3 id="admHeaderTitle">Dashboard Kasir</h3>
           <span style="font-size:9.5px;letter-spacing:2.5px;color:var(--roast);font-weight:700;">DOUBLE'S COFFEE</span>
-        </div>
-        <div class="head-icons">
+        </di        <div class="head-icons">
           <button id="gearToggleBtn" class="icon-circle-btn" onclick="toggleGearPage()" title="Pengaturan Toko"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
           <button class="icon-circle-btn" onclick="closeFloat('adminFloat')" title="Lihat Web">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
           </button>
-        </div>
-      </div>
-
+        </di      </di
       <div id="kasirMainView" style="display:flex;flex-direction:column;flex:1;overflow:hidden;">
         <div class="adm-tabs" style="padding:0 4px;">
           <button class="adm-tab-btn active" style="font-size:11px;" onclick="switchAdmTab('masuk', this)">Masuk<span id="badge-masuk" style="display:none;margin-left:4px;padding:1px 5px;border-radius:99px;font-size:9.5px;font-weight:700;color:#FFF;background:#C62828;">0</span></button>
           <button class="adm-tab-btn" style="font-size:11px;" onclick="switchAdmTab('antrean', this)">Antrean<span id="badge-antrean" style="display:none;margin-left:4px;padding:1px 5px;border-radius:99px;font-size:9.5px;font-weight:700;color:#FFF;background:#8C583A;">0</span></button>
           <button class="adm-tab-btn" style="font-size:11px;" onclick="switchAdmTab('proses', this)">Diproses<span id="badge-proses" style="display:none;margin-left:4px;padding:1px 5px;border-radius:99px;font-size:9.5px;font-weight:700;color:#FFF;background:#2E7D32;">0</span></button>
           <button class="adm-tab-btn" style="font-size:11px;" onclick="switchAdmTab('selesai', this)">Selesai</button>
-        </div>
-        <div class="float-body">
+        </di        <div class="float-body">
           <div class="omzet-strip" style="cursor:default;">
-            <div class="omzet-col"><span>Omzet Hari Ini</span><strong id="topOmzetText">Rp 0</strong></div>
-            <div class="omzet-col"><span id="topRightLabel">Pesanan Masuk</span><strong id="topCountText">0</strong></div>
-          </div>
-
+            <div class="omzet-col"><span>Omzet Hari Ini</span><strong id="topOmzetText">Rp 0</strong></di            <div class="omzet-col"><span id="topRightLabel">Pesanan Masuk</span><strong id="topCountText">0</strong></di          </di
           <div id="admPanel-masuk" class="adm-panel active">
             <div class="empty-state">
-              <div class="empty-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg></div>
-              <h4>Belum Ada Pesanan Masuk</h4>
+              <div class="empty-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg></di              <h4>Belum Ada Pesanan Masuk</h4>
               <p>Pesanan baru dari meja pelanggan atau kasir akan muncul otomatis di sini.</p>
-            </div>
-          </div>
-
-          <div id="admPanel-antrean" class="adm-panel"></div>
-          <div id="admPanel-proses" class="adm-panel">
+            </di          </di
+          <div id="admPanel-antrean" class="adm-panel"></di          <div id="admPanel-proses" class="adm-panel">
             <div class="empty-state">
-              <div class="empty-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 8h1a4 4 0 0 1 0 8h-1"/><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"/><line x1="6" y1="1" x2="6" y2="4"/><line x1="10" y1="1" x2="10" y2="4"/><line x1="14" y1="1" x2="14" y2="4"/></svg></div>
-              <h4>Antrean Barista Kosong</h4>
+              <div class="empty-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 8h1a4 4 0 0 1 0 8h-1"/><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"/><line x1="6" y1="1" x2="6" y2="4"/><line x1="10" y1="1" x2="10" y2="4"/><line x1="14" y1="1" x2="14" y2="4"/></svg></di              <h4>Antrean Barista Kosong</h4>
               <p>Pesanan yang sudah lunas dan sedang diracik akan tampil di daftar ini.</p>
-            </div>
-          </div>
-
+            </di          </di
           <div id="admPanel-selesai" class="adm-panel">
             <div class="empty-state">
-              <div class="empty-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg></div>
-              <h4>Belum Ada Transaksi Selesai</h4>
+              <div class="empty-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg></di              <h4>Belum Ada Transaksi Selesai</h4>
               <p>Riwayat pesanan tuntas, cetak struk, dan rekap pembukuan tersimpan di sini.</p>
-            </div>
-          </div>
-        </div>
-      </div>
-
+            </di          </di        </di      </di
       <div id="kasirGearView" class="float-body" style="display:none;">
         <!-- GRID 4 IKON BERSIH -->
         <div id="gearHomeGrid" class="gear-menu-grid">
           <div class="gear-card-icon" onclick="openGearSub('menu', 'Kelola Menu & Foto')">
-            <div class="gear-icon-circle"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 8h1a4 4 0 0 1 0 8h-1"/><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"/></svg></div>
-            <span>Menu & Foto</span>
-          </div>
-          <div class="gear-card-icon" onclick="openGearSub('promo', 'Diskon & Promo')">
-            <div class="gear-icon-circle"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg></div>
-            <span>Diskon</span>
-          </div>
-          <div class="gear-card-icon" onclick="openGearSub('book', 'Pembukuan Lengkap')">
-            <div class="gear-icon-circle"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg></div>
-            <span>Pembukuan</span>
-          </div>
-          <div class="gear-card-icon" onclick="openGearSub('sandi', 'Ganti Passcode')">
-            <div class="gear-icon-circle"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></div>
-            <span>Ganti Sandi</span>
-          </div>
-        </div>
-
+            <div class="gear-icon-circle"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 8h1a4 4 0 0 1 0 8h-1"/><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"/></svg></di            <span>Menu & Foto</span>
+          </di          <div class="gear-card-icon" onclick="openGearSub('promo', 'Diskon & Promo')">
+            <div class="gear-icon-circle"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg></di            <span>Diskon</span>
+          </di          <div class="gear-card-icon" onclick="openGearSub('book', 'Pembukuan Lengkap')">
+            <div class="gear-icon-circle"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg></di            <span>Pembukuan</span>
+          </di          <div class="gear-card-icon" onclick="openGearSub('sandi', 'Ganti Passcode')">
+            <div class="gear-icon-circle"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></di            <span>Ganti Sandi</span>
+          </di        </di
         <!-- ISI TIAP SUB-MENU (MUNCUL SAAT IKON DIKLIK) -->
         <div id="gearSub-menu" class="gear-sub" style="display:none;">
-          <div class="adm-box"><h4>Kelola Menu & Upload Foto</h4><p>Formulir tambah menu, upload foto galeri HP, dan ubah harga akan diisi di Langkah 2.</p></div>
-        </div>
-
+          <div class="adm-box"><h4>Kelola Menu & Upload Foto</h4><p>Formulir tambah menu, upload foto galeri HP, dan ubah harga akan diisi di Langkah 2.</p></di        </di
         <div id="gearSub-promo" class="gear-sub" style="display:none;">
-          <div class="adm-box"><h4>Diskon & Promo Harga</h4><p>Pengaturan diskon produk atau promo kafe akan diisi di Langkah 2.</p></div>
-        </div>
-
+          <div class="adm-box"><h4>Diskon & Promo Harga</h4><p>Pengaturan diskon produk atau promo kafe akan diisi di Langkah 2.</p></di        </di
         <div id="gearSub-book" class="gear-sub" style="display:none;">
-          <div class="adm-box"><h4>Pembukuan & Laporan Omzet</h4><p>Rekap pemasukan QRIS vs Tunai serta tombol download laporan Excel (.CSV) akan tampil di sini.</p></div>
-        </div>
-
+          <div class="adm-box"><h4>Pembukuan & Laporan Omzet</h4><p>Rekap pemasukan QRIS vs Tunai serta tombol download laporan Excel (.CSV) akan tampil di sini.</p></di        </di
         <div id="gearSub-sandi" class="gear-sub" style="display:none;">
           <div class="adm-box">
             <h4>Ganti Passcode Kasir</h4>
@@ -190,12 +136,7 @@ v>
             <input type="password" id="newAdminPin" inputmode="numeric" maxlength="4" autocomplete="new-password" data-lpignore="true" class="note-input" style="text-align:center;font-size:15px;letter-spacing:6px;margin-bottom:8px;" placeholder="Passcode Baru" />
             <input type="password" id="confirmAdminPin" inputmode="numeric" maxlength="4" autocomplete="new-password" data-lpignore="true" class="note-input" style="text-align:center;font-size:15px;letter-spacing:6px;margin-bottom:12px;" placeholder="Ulangi Passcode Baru" />
             <button class="btn-primary" onclick="saveNewPin()">Simpan Passcode Baru</button>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-
+          </di        </di      </di    </di  </di
   <script>
     if (location.hash === "#admin" || location.search.includes("admin")) {
       document.getElementById("pinFloat").classList.add("open");
