@@ -199,14 +199,32 @@ window.pressPin = (digit) => {
 };
 
 window.saveNewPin = async () => {
+  const op = document.getElementById("oldAdminPin").value.trim();
   const np = document.getElementById("newAdminPin").value.trim();
-  if (!/^\d{4}$/.test(np)) {
-    showToast("Passcode harus tepat 4 digit angka");
+  const cp = document.getElementById("confirmAdminPin").value.trim();
+
+  if (op !== CURRENT_PIN) {
+    showToast("Passcode lama tidak sesuai");
     return;
   }
+  if (!/^\d{4}$/.test(np)) {
+    showToast("Passcode baru harus tepat 4 digit angka");
+    return;
+  }
+  if (np === op) {
+    showToast("Passcode baru tidak boleh sama dengan yang lama");
+    return;
+  }
+  if (np !== cp) {
+    showToast("Konfirmasi passcode baru tidak cocok");
+    return;
+  }
+
   await set(ref(db, "settings/adminPin"), np);
+  document.getElementById("oldAdminPin").value = "";
   document.getElementById("newAdminPin").value = "";
-  showToast("Passcode baru berhasil disimpan!");
+  document.getElementById("confirmAdminPin").value = "";
+  showToast("Passcode baru berhasil diperbarui!");
 };
 
 window.delPin = () => {

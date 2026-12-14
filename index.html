@@ -130,8 +130,10 @@
         <div id="admPanel-settings" class="adm-panel">
           <div class="adm-box">
             <h4>Ganti Passcode Kasir</h4>
-            <p style="margin-bottom:10px;">Masukkan 4 digit angka baru untuk membuka Dashboard Kasir.</p>
-            <input type="password" id="newAdminPin" inputmode="numeric" maxlength="4" class="note-input" style="text-align:center;font-size:18px;letter-spacing:6px;margin-bottom:10px;" placeholder="••••" />
+            <p style="margin-bottom:10px;">Syarat: wajib masukkan passcode lama, tepat 4 digit angka, dan berbeda dari passcode sebelumnya.</p>
+            <input type="password" id="oldAdminPin" inputmode="numeric" maxlength="4" class="note-input" style="text-align:center;font-size:16px;letter-spacing:6px;margin-bottom:8px;" placeholder="Passcode Lama (••••)" />
+            <input type="password" id="newAdminPin" inputmode="numeric" maxlength="4" class="note-input" style="text-align:center;font-size:16px;letter-spacing:6px;margin-bottom:8px;" placeholder="Passcode Baru (••••)" />
+            <input type="password" id="confirmAdminPin" inputmode="numeric" maxlength="4" class="note-input" style="text-align:center;font-size:16px;letter-spacing:6px;margin-bottom:12px;" placeholder="Ulangi Passcode Baru" />
             <button class="btn-primary" onclick="saveNewPin()">Simpan Passcode Baru</button>
           </div>
         </div>
@@ -144,6 +146,6 @@
       document.getElementById("pinFloat").classList.add("open");
     }
   </script>
-  <script type="module" src="app.js?v=4"></script>
+  <script type="module" src="app.js?v=5"></script>
 </body>
 </html>
