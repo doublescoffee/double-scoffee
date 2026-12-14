@@ -476,13 +476,31 @@ window.saveNewPin = async () => {
 };
 
 
-let allOrdersCache = [];
+let allOrdersCache = [], masukSearchQuery = "";
+window.filterMasukList = (val) => {
+  masukSearchQuery = val.trim().toLowerCase();
+  renderKasirOrders();
+};
+
+function getNextQueueNumber() {
+  const used = allOrdersCache.map(o => Number(o.queueNo || 0));
+  const maxQ = used.length ? Math.max(...used) : 0;
+  return String(maxQ + 1).padStart(2, "0");
+}
+
 window.simulateQrPaid = async (orderId) => {
+  const qNo = getNextQueueNumber();
+  await set(ref(db, `orders/${orderId}/queueNo`), qNo);
   await set(ref(db, `orders/${orderId}/status`), "LUNAS");
-  showToast("Simulasi QRIS berhasil • Pembayaran LUNAS!");
+  showToast(`QRIS Lunas! Nomor Antrean #${qNo}`);
 };
 
 window.changeOrderStatus = async (orderId, newStatus) => {
+  if (newStatus === "LUNAS") {
+    const qNo = getNextQueueNumber();
+    await set(ref(db, `orders/${orderId}/queueNo`), qNo);
+    masukSearchQuery = "";
+  }
   await set(ref(db, `orders/${orderId}/status`), newStatus);
   showToast(newStatus === "LUNAS" ? "Tunai diterima • Masuk antrean racik" : (newStatus === "DIANTAR" ? "Status: Sedang diantar ke meja" : "Pesanan selesai disajikan"));
 };
@@ -526,28 +544,45 @@ onValue(ref(db, "orders"), (snap) => {
     else { lbl.textContent = "Pesanan Selesai"; cnt.textContent = String(selesai.length); }
   }
 
-  const pMasuk = document.getElementById("admPanel-masuk");
-  if (pMasuk) {
-    pMasuk.innerHTML = masuk.length ? masuk.map(o => `<div class="ord-card">
-      <div class="ord-top"><span class="ord-id">${o.customerName || "Pelanggan"} (${o.table})</span><span class="ord-badge b-pending">MENUNGGU</span></div>
-      <div class="ord-items">${(o.items || []).map(i => `${i.qty}x ${i.name}`).join(", ")}</div>
-      <div class="ord-meta">${o.orderId} • Catatan: ${o.note || "-"} • <strong>${o.method} (${rp(o.total)})</strong></div>
-      <div class="ord-actions"><button class="obtn obtn-green" onclick="changeOrderStatus('${o.orderId}', 'LUNAS')">✓ Terima ${o.method === 'TUNAI' ? 'Tunai' : 'QRIS'}</button></div>
-    </div>`).join("") : `<div class="empty-state"><div class="empty-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg></div><h4>Belum Ada Pesanan Masuk</h4><p>Pesanan baru dari meja pelanggan atau kasir akan muncul otomatis di sini.</p></div>`;
-  }
+  window.renderKasirOrders = () => {
+    const masukAll = allOrdersCache.filter(o => o.status === "PENDING" && o.method === "TUNAI");
+    const masukFiltered = masukSearchQuery
+      ? masukAll.filter(o => (o.orderId || "").toLowerCase().includes(masukSearchQuery) || (o.customerName || "").toLowerCase().includes(masukSearchQuery))
+      : masukAll;
 
-  const pProses = document.getElementById("admPanel-proses");
-  if (pProses) {
-    pProses.innerHTML = proses.length ? proses.map(o => `<div class="ord-card">
-      <div class="ord-top"><span class="ord-id">${o.customerName || "Pelanggan"} (${o.table})</span><span class="ord-badge b-lunas">${o.status === 'DIANTAR' ? 'SEDANG DIANTAR' : 'LUNAS • ' + o.method}</span></div>
-      <div class="ord-items">${(o.items || []).map(i => `${i.qty}x ${i.name}`).join(", ")}</div>
-      <div class="ord-meta">${o.orderId} • Catatan: ${o.note || "-"} • <strong>${rp(o.total)}</strong></div>
-      <div class="ord-actions">
-        ${o.status === 'LUNAS' ? `<button class="obtn obtn-amber" onclick="changeOrderStatus('${o.orderId}', 'DIANTAR')">🛵 Antar</button>` : ''}
-        <button class="obtn obtn-dark" onclick="changeOrderStatus('${o.orderId}', 'SELESAI')">✓ Selesai</button>
-      </div>
-    </div>`).join("") : `<div class="empty-state"><div class="empty-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 8h1a4 4 0 0 1 0 8h-1"/><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"/></svg></div><h4>Antrean Barista Kosong</h4><p>Pesanan yang sudah lunas dan sedang diracik akan tampil di daftar ini.</p></div>`;
-  }
+    const pMasuk = document.getElementById("admPanel-masuk");
+    if (pMasuk) {
+      const searchBox = `<input type="text" class="note-input" style="margin:0 0 10px;background:var(--surface);" value="${masukSearchQuery}" oninput="filterMasukList(this.value)" placeholder="🔍 Ketik 4 angka kode order atau nama pembeli..." />`;
+      const listHtml = masukFiltered.length ? masukFiltered.map(o => `<div class="ord-card">
+        <div class="ord-top"><span class="ord-id">${o.customerName || "Pelanggan"} (${o.table})</span><span class="ord-badge b-pending">${o.orderId}</span></div>
+        <div class="ord-items">${(o.items || []).map(i => `${i.qty}x ${i.name}`).join(", ")}</div>
+        <div class="ord-meta">Catatan: ${o.note || "-"} • <strong>Tunai: ${rp(o.total)}</strong></div>
+        <div class="ord-actions"><button class="obtn obtn-green" onclick="changeOrderStatus('${o.orderId}', 'LUNAS')">✓ Terima Tunai (${rp(o.total)})</button></div>
+      </div>`).join("") : `<div class="empty-state"><div class="empty-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg></div><h4>${masukSearchQuery ? "Kode Tidak Ditemukan" : "Belum Ada Pesanan Masuk"}</h4><p>${masukSearchQuery ? "Periksa kembali angka kode pesanan di HP pembeli." : "Pesanan bayar tunai dari pelanggan akan muncul otomatis di sini."}</p></div>`;
+      pMasuk.innerHTML = searchBox + listHtml;
+    }
+
+    const prosesSorted = allOrdersCache
+      .filter(o => o.status === "LUNAS" || o.status === "DIANTAR")
+      .sort((a, b) => Number(a.queueNo || 999) - Number(b.queueNo || 999));
+
+    const pProses = document.getElementById("admPanel-proses");
+    if (pProses) {
+      pProses.innerHTML = prosesSorted.length ? prosesSorted.map(o => `<div class="ord-card">
+        <div class="ord-top">
+          <span class="ord-id"><span style="background:var(--espresso);color:var(--bg);padding:2px 7px;border-radius:6px;margin-right:6px;font-size:11px;">Antrean #${o.queueNo || "-"}</span>${o.customerName || "Pelanggan"} (${o.table})</span>
+          <span class="ord-badge b-lunas">${o.status === 'DIANTAR' ? 'DIANTAR' : 'LUNAS'}</span>
+        </div>
+        <div class="ord-items">${(o.items || []).map(i => `${i.qty}x ${i.name}`).join(", ")}</div>
+        <div class="ord-meta">${o.orderId} • Catatan: ${o.note || "-"} • <strong>${o.method} (${rp(o.total)})</strong></div>
+        <div class="ord-actions">
+          ${o.status === 'LUNAS' ? `<button class="obtn obtn-amber" onclick="changeOrderStatus('${o.orderId}', 'DIANTAR')">🛵 Antar</button>` : ''}
+          <button class="obtn obtn-dark" onclick="changeOrderStatus('${o.orderId}', 'SELESAI')">✓ Selesai</button>
+        </div>
+      </div>`).join("") : `<div class="empty-state"><div class="empty-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 8h1a4 4 0 0 1 0 8h-1"/><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"/></svg></div><h4>Antrean Barista Kosong</h4><p>Pesanan yang sudah lunas dan sedang diracik akan tampil berurutan di sini.</p></div>`;
+    }
+  };
+  renderKasirOrders();
 
   const pSelesai = document.getElementById("admPanel-selesai");
   if (pSelesai) {
