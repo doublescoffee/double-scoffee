@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Double's Coffee</title>
   <meta name="theme-color" content="#F7F4EF" />
-  <link rel="stylesheet" href="style.css?v=28" />
+  <link rel="stylesheet" href="style.css?v=29" />
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script>
     if (location.hash === "#admin" || location.search.includes("admin")) {
@@ -115,10 +115,11 @@
       </div>
 
       <div id="kasirMainView" style="display:flex;flex-direction:column;flex:1;overflow:hidden;">
-        <div class="adm-tabs" style="padding:0 6px;">
-          <button class="adm-tab-btn active" style="font-size:11px;" onclick="switchAdmTab('masuk', this)">Pesanan Masuk</button>
-          <button class="adm-tab-btn" style="font-size:11px;" onclick="switchAdmTab('proses', this)">Pesanan Diproses</button>
-          <button class="adm-tab-btn" style="font-size:11px;" onclick="switchAdmTab('selesai', this)">Pesanan Selesai</button>
+        <div class="adm-tabs" style="padding:0 4px;">
+          <button class="adm-tab-btn active" style="font-size:11px;" onclick="switchAdmTab('masuk', this)">Masuk</button>
+          <button class="adm-tab-btn" style="font-size:11px;" onclick="switchAdmTab('antrean', this)">Antrean</button>
+          <button class="adm-tab-btn" style="font-size:11px;" onclick="switchAdmTab('proses', this)">Diproses</button>
+          <button class="adm-tab-btn" style="font-size:11px;" onclick="switchAdmTab('selesai', this)">Selesai</button>
         </div>
         <div class="float-body">
           <div class="omzet-strip" style="cursor:default;">
@@ -134,6 +135,7 @@
             </div>
           </div>
 
+          <div id="admPanel-antrean" class="adm-panel"></div>
           <div id="admPanel-proses" class="adm-panel">
             <div class="empty-state">
               <div class="empty-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 8h1a4 4 0 0 1 0 8h-1"/><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"/><line x1="6" y1="1" x2="6" y2="4"/><line x1="10" y1="1" x2="10" y2="4"/><line x1="14" y1="1" x2="14" y2="4"/></svg></div>

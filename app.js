@@ -174,7 +174,7 @@ function renderMyOrdersTrackerHtml() {
     <span class="opt-label" style="margin-top:0;">Status & Riwayat Pesanan Saya</span>
     ${myList.map(o => {
       const st = o.status || "PENDING";
-      const stepIdx = st === "PENDING" ? 0 : (st === "LUNAS" ? 1 : (st === "DIANTAR" ? 2 : 3));
+      const stepIdx = st === "PENDING" ? 0 : ((st === "LUNAS" || st === "DIPROSES") ? 1 : (st === "DIANTAR" ? 2 : 3));
       const desc = st === "PENDING" ? "Menunggu pembayaran..."
         : st === "LUNAS" ? "Pembayaran lunas • Barista sedang meracik (±5-10 mnt)"
         : st === "DIANTAR" ? "Pesanan sedang diantar ke meja Anda!"
@@ -298,7 +298,7 @@ window.submitFinalOrder = async (subtotal) => {
   onValue(ref(db, "orders/" + orderId), (snap) => {
     const data = snap.val();
     if (!data) return;
-    if (data.status === "LUNAS" || data.status === "DIANTAR" || data.status === "SELESAI") renderBuyerReceipt(data);
+    if (["LUNAS", "DIPROSES", "DIANTAR", "SELESAI"].includes(data.status)) renderBuyerReceipt(data);
     else renderBuyerWaiting(data);
   });
 };
@@ -331,7 +331,7 @@ function renderBuyerWaiting(data) {
 
 window.renderBuyerReceipt = (data) => {
   const st = data.status || "LUNAS";
-  const stepIdx = st === "PENDING" ? 0 : (st === "LUNAS" ? 1 : (st === "DIANTAR" ? 2 : 3));
+  const stepIdx = st === "PENDING" ? 0 : ((st === "LUNAS" || st === "DIPROSES") ? 1 : (st === "DIANTAR" ? 2 : 3));
   const desc = st === "LUNAS" ? "Barista sedang meracik pesanan Anda (±5-10 mnt)"
     : st === "DIANTAR" ? "Pesanan sedang diantar ke meja Anda!"
     : "Pesanan telah selesai disajikan • Terima kasih";
@@ -419,7 +419,7 @@ window.switchAdmTab = (tab, el) => {
   document.getElementById("admPanel-" + tab).classList.add("active");
   el.classList.add("active");
   const lbl = document.getElementById("topRightLabel");
-  if (lbl) lbl.textContent = tab === "masuk" ? "Pesanan Masuk" : (tab === "proses" ? "Pesanan Diproses" : "Pesanan Selesai");
+  if (lbl) lbl.textContent = tab === "masuk" ? "Pesanan Masuk" : (tab === "antrean" ? "Antrean ACC" : (tab === "proses" ? "Pesanan Diproses" : "Pesanan Selesai"));
 };
 
 let enteredPin = "", lockTimer = null;
@@ -502,7 +502,7 @@ window.changeOrderStatus = async (orderId, newStatus) => {
     masukSearchQuery = "";
   }
   await set(ref(db, `orders/${orderId}/status`), newStatus);
-  showToast(newStatus === "LUNAS" ? "Tunai diterima • Masuk antrean racik" : (newStatus === "DIANTAR" ? "Status: Sedang diantar ke meja" : "Pesanan selesai disajikan"));
+  showToast(newStatus === "LUNAS" ? "Lunas • Masuk daftar Antrean ACC" : (newStatus === "DIPROSES" ? "Pesanan di-ACC • Mulai diracik" : (newStatus === "DIANTAR" ? "Status: Sedang diantar ke meja" : "Pesanan selesai disajikan")));
 };
 
 window.openKasirReceipt = (orderId) => {
@@ -529,7 +529,7 @@ onValue(ref(db, "orders"), (snap) => {
   const masuk = allOrdersCache.filter(o => o.status === "PENDING" && o.method === "TUNAI");
   const proses = allOrdersCache.filter(o => o.status === "LUNAS" || o.status === "DIANTAR");
   const selesai = allOrdersCache.filter(o => o.status === "SELESAI");
-  const allPaid = allOrdersCache.filter(o => o.status === "LUNAS" || o.status === "DIANTAR" || o.status === "SELESAI");
+  const allPaid = allOrdersCache.filter(o => ["LUNAS", "DIPROSES", "DIANTAR", "SELESAI"].includes(o.status));
 
   let omzet = 0, qrisSum = 0, tunaiSum = 0;
   allPaid.forEach(o => {
@@ -540,6 +540,7 @@ onValue(ref(db, "orders"), (snap) => {
   const lbl = document.getElementById("topRightLabel"), cnt = document.getElementById("topCountText");
   if (lbl && cnt) {
     if (activeAdmTab === "masuk") { lbl.textContent = "Pesanan Masuk"; cnt.textContent = String(masuk.length); }
+    else if (activeAdmTab === "antrean") { lbl.textContent = "Antrean ACC"; cnt.textContent = String(antrean.length); }
     else if (activeAdmTab === "proses") { lbl.textContent = "Pesanan Diproses"; cnt.textContent = String(proses.length); }
     else { lbl.textContent = "Pesanan Selesai"; cnt.textContent = String(selesai.length); }
   }
@@ -562,8 +563,27 @@ onValue(ref(db, "orders"), (snap) => {
       pMasuk.innerHTML = searchBox + listHtml;
     }
 
+    const antreanSorted = allOrdersCache
+      .filter(o => o.status === "LUNAS")
+      .sort((a, b) => Number(a.queueNo || 999) - Number(b.queueNo || 999));
+
+    const pAntrean = document.getElementById("admPanel-antrean");
+    if (pAntrean) {
+      pAntrean.innerHTML = antreanSorted.length ? antreanSorted.map(o => `<div class="ord-card">
+        <div class="ord-top">
+          <span class="ord-id"><span style="background:var(--roast);color:#FFF;padding:2px 7px;border-radius:6px;margin-right:6px;font-size:11px;">Antrean #${o.queueNo || "-"}</span>${o.customerName || "Pelanggan"} (${o.table})</span>
+          <span class="ord-badge b-pending">MENUNGGU ACC</span>
+        </div>
+        <div class="ord-items">${(o.items || []).map(i => `${i.qty}x ${i.name}`).join(", ")}</div>
+        <div class="ord-meta">${o.orderId} • Catatan: ${o.note || "-"} • <strong>LUNAS (${o.method})</strong></div>
+        <div class="ord-actions">
+          <button class="obtn obtn-green" onclick="changeOrderStatus('${o.orderId}', 'DIPROSES')">▶ ACC & Mulai Proses</button>
+        </div>
+      </div>`).join("") : `<div class="empty-state"><div class="empty-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></div><h4>Antrean ACC Kosong</h4><p>Pesanan yang sudah dibayar lunas akan berbaris di sini sebelum di-ACC barista.</p></div>`;
+    }
+
     const prosesSorted = allOrdersCache
-      .filter(o => o.status === "LUNAS" || o.status === "DIANTAR")
+      .filter(o => o.status === "DIPROSES" || o.status === "DIANTAR")
       .sort((a, b) => Number(a.queueNo || 999) - Number(b.queueNo || 999));
 
     const pProses = document.getElementById("admPanel-proses");
@@ -571,12 +591,12 @@ onValue(ref(db, "orders"), (snap) => {
       pProses.innerHTML = prosesSorted.length ? prosesSorted.map(o => `<div class="ord-card">
         <div class="ord-top">
           <span class="ord-id"><span style="background:var(--espresso);color:var(--bg);padding:2px 7px;border-radius:6px;margin-right:6px;font-size:11px;">Antrean #${o.queueNo || "-"}</span>${o.customerName || "Pelanggan"} (${o.table})</span>
-          <span class="ord-badge b-lunas">${o.status === 'DIANTAR' ? 'DIANTAR' : 'LUNAS'}</span>
+          <span class="ord-badge b-lunas">${o.status === 'DIANTAR' ? 'DIANTAR' : 'DIRACIK'}</span>
         </div>
         <div class="ord-items">${(o.items || []).map(i => `${i.qty}x ${i.name}`).join(", ")}</div>
         <div class="ord-meta">${o.orderId} • Catatan: ${o.note || "-"} • <strong>${o.method} (${rp(o.total)})</strong></div>
         <div class="ord-actions">
-          ${o.status === 'LUNAS' ? `<button class="obtn obtn-amber" onclick="changeOrderStatus('${o.orderId}', 'DIANTAR')">🛵 Antar</button>` : ''}
+          ${o.status === 'DIPROSES' ? `<button class="obtn obtn-amber" onclick="changeOrderStatus('${o.orderId}', 'DIANTAR')">🛵 Antar</button>` : ''}
           <button class="obtn obtn-dark" onclick="changeOrderStatus('${o.orderId}', 'SELESAI')">✓ Selesai</button>
         </div>
       </div>`).join("") : `<div class="empty-state"><div class="empty-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 8h1a4 4 0 0 1 0 8h-1"/><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"/></svg></div><h4>Antrean Barista Kosong</h4><p>Pesanan yang sudah lunas dan sedang diracik akan tampil berurutan di sini.</p></div>`;
