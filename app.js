@@ -337,8 +337,28 @@ window.renderBuyerReceipt = (data) => {
     : "Pesanan telah diantar ke meja Anda • Selesai";
   const cls = (i) => i < stepIdx ? "done" : (i === stepIdx ? "active" : "");
 
+  const myQ = data.queueNo ? String(data.queueNo).padStart(2, "0") : "-";
+  const curQ = getCurrentServingQueue();
+  const diffQ = (myQ !== "-" && curQ) ? Math.max(0, Number(myQ) - Number(curQ)) : 0;
+  const qBanner = (st === "LUNAS" || st === "DIPROSES") ? `
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;background:var(--bg);padding:8px 10px;border-radius:12px;margin:8px 0 4px;border:1px solid var(--line);">
+      <div style="text-align:center;">
+        <div style="font-size:9.5px;color:var(--muted);text-transform:uppercase;">Antrean Anda</div>
+        <strong style="font-size:17px;color:var(--espresso);font-variant-numeric:tabular-nums;">#${myQ}</strong>
+      </div>
+      <div style="text-align:center;border-left:1px solid var(--line);">
+        <div style="font-size:9.5px;color:var(--muted);text-transform:uppercase;">Sedang Diproses</div>
+        <strong style="font-size:17px;color:#2E7D32;font-variant-numeric:tabular-nums;">${curQ ? "#" + curQ : "-"}</strong>
+      </div>
+    </div>
+    ${st === "LUNAS" && diffQ > 0 ? `<div style="font-size:10.5px;color:var(--roast);text-align:center;font-weight:600;margin-bottom:4px;">Ada ${diffQ} antrean lagi sebelum giliran Anda</div>` : ""}` : "";
+
   const trackerTop = `<div class="tracker-card" style="margin-bottom:10px;">
-    <div style="font-size:11px;font-weight:700;color:var(--roast);text-transform:uppercase;letter-spacing:0.6px;">Status Pesanan Anda</div>
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      <span style="font-size:11px;font-weight:700;color:var(--roast);text-transform:uppercase;letter-spacing:0.6px;">Status Pesanan</span>
+      ${myQ !== "-" ? `<span style="font-size:11px;font-weight:700;background:var(--espresso);color:var(--bg);padding:2px 8px;border-radius:6px;">Antrean #${myQ}</span>` : ""}
+    </div>
+    ${qBanner}
     <div class="tracker-steps">
       <div class="t-step ${cls(0)}"><div class="t-dot">1</div>Terkirim</div>
       <div class="t-step ${cls(1)}"><div class="t-dot">2</div>Diproses</div>
@@ -353,7 +373,7 @@ window.renderBuyerReceipt = (data) => {
     ${trackerTop}
     <div class="receipt-box" id="printArea"><img src="logo1.jpg" style="width:44px;height:44px;border-radius:50%;object-fit:cover;margin:0 auto 6px;display:block;" />
     <strong style="font-family:'Playfair Display',serif;font-size:16px;">DOUBLE'S COFFEE</strong>
-    <div style="font-size:11px;color:var(--muted);">${data.orderId} • ${data.customerName || "Pelanggan"} (${data.table})</div>
+    <div style="font-size:11px;color:var(--muted);">${data.orderId} • Antrean #${myQ} • ${data.customerName || "Pelanggan"} (${data.table})</div>
     <div class="badge-lunas">LUNAS (${data.method})</div><div style="text-align:left;margin-top:10px;">${lines}</div>
     <div class="order-row" style="border:none;font-size:14px;margin-top:6px;"><strong>Total Bayar</strong><strong>${rp(data.total)}</strong></div>
     <div style="font-size:10px;color:var(--muted);margin-top:10px;">Terima kasih telah memesan di Double's Coffee</div></div>
@@ -482,10 +502,28 @@ window.filterMasukList = (val) => {
   renderKasirOrders();
 };
 
+function getTodayDateWIB() {
+  return new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Jakarta" });
+}
 function getNextQueueNumber() {
-  const used = allOrdersCache.map(o => Number(o.queueNo || 0));
+  const today = getTodayDateWIB();
+  const todayOrders = allOrdersCache.filter(o => {
+    if (!o.createdAt) return false;
+    const d = new Date(o.createdAt).toLocaleDateString("en-CA", { timeZone: "Asia/Jakarta" });
+    return d === today;
+  });
+  const used = todayOrders.map(o => Number(o.queueNo || 0));
   const maxQ = used.length ? Math.max(...used) : 0;
   return String(maxQ + 1).padStart(2, "0");
+}
+function getCurrentServingQueue() {
+  const today = getTodayDateWIB();
+  const active = allOrdersCache
+    .filter(o => (o.status === "DIPROSES" || o.status === "LUNAS") && o.queueNo)
+    .filter(o => o.createdAt && new Date(o.createdAt).toLocaleDateString("en-CA", { timeZone: "Asia/Jakarta" }) === today)
+    .sort((a, b) => Number(a.queueNo) - Number(b.queueNo));
+  const brewing = active.find(o => o.status === "DIPROSES") || active[0];
+  return brewing ? String(brewing.queueNo).padStart(2, "0") : null;
 }
 
 window.simulateQrPaid = async (orderId) => {
