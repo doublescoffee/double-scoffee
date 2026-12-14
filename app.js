@@ -594,11 +594,14 @@ onValue(ref(db, "orders"), (snap) => {
   const masuk = allOrdersCache.filter(o => o.status === "PENDING" && o.method === "TUNAI");
   const antrean = allOrdersCache.filter(o => o.status === "LUNAS");
   const proses = allOrdersCache.filter(o => o.status === "DIPROSES" || o.status === "DIANTAR");
-  const selesai = allOrdersCache.filter(o => o.status === "SELESAI");
-  const allPaid = allOrdersCache.filter(o => ["LUNAS", "DIPROSES", "DIANTAR", "SELESAI"].includes(o.status));
+  const todayStr = getTodayDateWIB();
+  const isToday = (iso) => iso && new Date(iso).toLocaleDateString("en-CA", { timeZone: "Asia/Jakarta" }) === todayStr;
+  const selesai = allOrdersCache.filter(o => o.status === "SELESAI" && isToday(o.createdAt));
+  const allPaidToday = allOrdersCache.filter(o => ["LUNAS", "DIPROSES", "DIANTAR", "SELESAI"].includes(o.status) && isToday(o.createdAt));
+  const allPaidEver = allOrdersCache.filter(o => ["LUNAS", "DIPROSES", "DIANTAR", "SELESAI"].includes(o.status));
 
   let omzet = 0, qrisSum = 0, tunaiSum = 0;
-  allPaid.forEach(o => {
+  allPaidToday.forEach(o => {
     const t = Number(o.total || 0); omzet += t;
     if (o.method === "QRIS") qrisSum += t; else tunaiSum += t;
   });
@@ -684,28 +687,58 @@ onValue(ref(db, "orders"), (snap) => {
     </div>`).join("") : `<div class="empty-state"><div class="empty-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></div><h4>Belum Ada Transaksi Selesai</h4><p>Riwayat pesanan tuntas dan cetak struk tersimpan di sini.</p></div>`;
   }
 
-  const gBook = document.getElementById("gearSub-book");
-  if (gBook) {
-    const rows = allPaid.map(o => {
-      const jam = o.createdAt ? new Date(o.createdAt).toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" }) : "";
+  window.bookFilterDate = window.bookFilterDate || "";
+  window.setBookDate = (val) => { window.bookFilterDate = val; renderBookkeeping(); };
+  window.renderBookkeeping = () => {
+    const gBook = document.getElementById("gearSub-book");
+    if (!gBook) return;
+    const dates = allPaidEver.map(o => o.createdAt).filter(Boolean).sort();
+    const firstDate = dates.length ? fmtWIB(dates[0], true).split(",")[0] : "-";
+    const lastDate = dates.length ? fmtWIB(dates[dates.length - 1], true).split(",")[0] : "-";
+
+    const filtered = window.bookFilterDate
+      ? allPaidEver.filter(o => o.createdAt && new Date(o.createdAt).toLocaleDateString("en-CA", { timeZone: "Asia/Jakarta" }) === window.bookFilterDate)
+      : allPaidEver;
+
+    let fOmzet = 0, fQris = 0, fTunai = 0;
+    filtered.forEach(o => {
+      const t = Number(o.total || 0); fOmzet += t;
+      if (o.method === "QRIS") fQris += t; else fTunai += t;
+    });
+
+    const rows = filtered.map(o => {
       const ringkas = (o.items || []).map(i => `${i.qty}x ${i.name}`).join(", ");
       return `<div class="order-row" style="align-items:center;padding:10px 0;gap:8px;">
         <div style="flex:1;min-width:0;">
           <strong style="font-size:12.5px;display:block;">${o.customerName || "Pelanggan"} • ${o.table}</strong>
-          <div style="font-size:10.5px;color:var(--muted);">${o.orderId} • ${jam} • ${o.method}</div>
+          <div style="font-size:10.5px;color:var(--muted);">${fmtWIB(o.createdAt)} • ${o.orderId} • ${o.method}</div>
           <div style="font-size:11px;color:var(--espresso);margin-top:2px;">${ringkas}</div>
           <strong style="color:#2E7D32;font-size:12px;display:inline-block;margin-top:3px;">${rp(o.total)}</strong>
         </div>
         <button class="obtn obtn-out" style="padding:7px 12px;font-size:11px;border-color:var(--espresso);" onclick="openKasirReceipt('${o.orderId}')">Struk</button>
       </div>`;
     }).join("");
-    gBook.innerHTML = `<div class="adm-box"><h4>Rekap Pembukuan Otomatis</h4>
-      <div class="order-row"><span>Total Omzet Lunas</span><strong>${rp(omzet)}</strong></div>
-      <div class="order-row"><span>Pemasukan QRIS</span><strong>${rp(qrisSum)}</strong></div>
-      <div class="order-row" style="border:none;"><span>Pemasukan Tunai</span><strong>${rp(tunaiSum)}</strong></div>
-      <button class="btn-primary" style="margin-top:10px;" onclick="downloadKasirCSV()">Download Laporan Excel (.CSV)</button></div>
-      <div class="adm-box"><h4>Riwayat Uang Masuk (${allPaid.length})</h4>${rows || "<p>Belum ada transaksi lunas.</p>"}</div>`;
-  }
+
+    gBook.innerHTML = `
+      <div class="adm-box" style="background:var(--bg);">
+        <div style="font-size:11px;color:var(--muted);">Periode Data Tercatat:</div>
+        <strong style="font-size:12px;color:var(--espresso);">📅 ${firstDate} — ${lastDate}</strong>
+        <div style="display:flex;gap:6px;margin-top:10px;align-items:center;">
+          <input type="date" class="note-input" style="margin:0;padding:8px 10px;font-size:12px;flex:1;" value="${window.bookFilterDate}" onchange="setBookDate(this.value)" />
+          <button class="obtn obtn-out" style="padding:9px 10px;font-size:11px;" onclick="setBookDate('${todayStr}')">Hari Ini</button>
+          <button class="obtn obtn-dark" style="padding:9px 10px;font-size:11px;" onclick="setBookDate('')">Semua</button>
+        </div>
+      </div>
+      <div class="adm-box">
+        <h4>Rekap ${window.bookFilterDate ? "Tanggal " + window.bookFilterDate : "Semua Tanggal"}</h4>
+        <div class="order-row"><span>Total Omzet</span><strong>${rp(fOmzet)}</strong></div>
+        <div class="order-row"><span>Pemasukan QRIS</span><strong>${rp(fQris)}</strong></div>
+        <div class="order-row" style="border:none;"><span>Pemasukan Tunai</span><strong>${rp(fTunai)}</strong></div>
+        <button class="btn-primary" style="margin-top:10px;" onclick="downloadKasirCSV()">Download Laporan Excel (.CSV)</button>
+      </div>
+      <div class="adm-box"><h4>Riwayat Transaksi (${filtered.length})</h4>${rows || "<p>Tidak ada transaksi pada tanggal ini.</p>"}</div>`;
+  };
+  renderBookkeeping();
 });
 
 window.addEventListener("hashchange", () => { if (isAdmUrl()) openAdminFloat(); });
