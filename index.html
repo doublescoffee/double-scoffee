@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Double's Coffee</title>
   <meta name="theme-color" content="#F7F4EF" />
-  <link rel="stylesheet" href="style.css?v=14" />
+  <link rel="stylesheet" href="style.css?v=15" />
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script>
     if (location.hash === "#admin" || location.search.includes("admin")) {
@@ -106,31 +106,61 @@
   <div id="adminFloat" class="float-backdrop">
     <div class="float-window adm-large">
       <div class="float-head">
-        <div><h3>Dashboard Kasir</h3><span style="font-size:10px;letter-spacing:2px;color:var(--roast);font-weight:700;">DOUBLE'S COFFEE</span></div>
-        <button class="close-btn" onclick="closeFloat('adminFloat')" title="Lihat Web Asli">✕</button>
+        <div>
+          <h3 id="admHeaderTitle">Dashboard Kasir</h3>
+          <span style="font-size:10px;letter-spacing:2px;color:var(--roast);font-weight:700;">DOUBLE'S COFFEE</span>
+        </div>
+        <div class="head-icons">
+          <button id="gearToggleBtn" class="icon-circle-btn" onclick="toggleGearPage()" title="Pengaturan Toko">⚙️</button>
+          <button class="icon-circle-btn" onclick="closeFloat('adminFloat')" title="Lihat Web">✕</button>
+        </div>
       </div>
-      <div class="adm-tabs">
-        <button class="adm-tab-btn active" onclick="switchAdmTab('orders', this)">Pesanan</button>
-        <button class="adm-tab-btn" onclick="switchAdmTab('menus', this)">Kelola Menu</button>
-        <button class="adm-tab-btn" onclick="switchAdmTab('settings', this)">Pengaturan</button>
-      </div>
-      <div class="float-body" id="adminFloatBody">
-        <div id="admPanel-orders" class="adm-panel active">
-          <div class="adm-box">
-            <h4>Pesanan Masuk (Live)</h4>
-            <p>Daftar pesanan pelanggan akan muncul otomatis di sini. Siap diisi logika order di langkah berikutnya.</p>
+
+      <!-- HALAMAN UTAMA KASIR (3 TAB: MASUK, DIPROSES, SELESAI) -->
+      <div id="kasirMainView" style="display:flex;flex-direction:column;flex:1;overflow:hidden;">
+        <div class="adm-tabs">
+          <button class="adm-tab-btn active" onclick="switchAdmTab('masuk', this)">Masuk</button>
+          <button class="adm-tab-btn" onclick="switchAdmTab('proses', this)">Diproses</button>
+          <button class="adm-tab-btn" onclick="switchAdmTab('selesai', this)">Selesai</button>
+        </div>
+        <div class="float-body">
+          <div class="omzet-strip">
+            <div><span>Omzet Hari Ini</span><strong id="topOmzetText">Rp0</strong></div>
+            <div style="text-align:right;"><span>Transaksi Lunas</span><strong id="topCountText">0 Order</strong></div>
+          </div>
+
+          <div id="admPanel-masuk" class="adm-panel active">
+            <div class="adm-box"><h4>Pesanan Masuk</h4><p>Pesanan baru menunggu konfirmasi bayar QRIS / Tunai akan tampil di sini.</p></div>
+          </div>
+          <div id="admPanel-proses" class="adm-panel">
+            <div class="adm-box"><h4>Sedang Diproses</h4><p>Pesanan lunas yang sedang diracik barista akan tampil di sini.</p></div>
+          </div>
+          <div id="admPanel-selesai" class="adm-panel">
+            <div class="adm-box"><h4>Pesanan Selesai & Pembukuan</h4><p>Riwayat transaksi tuntas, cetak struk, dan download CSV akan tampil di sini.</p></div>
           </div>
         </div>
-        <div id="admPanel-menus" class="adm-panel">
-          <div class="adm-box">
-            <h4>Kelola Menu & Foto Produk</h4>
-            <p>Formulir tambah menu, upload foto dari galeri HP, dan ubah harga akan dipasang di sini.</p>
-          </div>
+      </div>
+
+      <!-- HALAMAN PENGATURAN DI BALIK IKON GERIGI -->
+      <div id="kasirGearView" class="float-body" style="display:none;">
+        <div class="gear-grid">
+          <div class="gear-pill active" onclick="switchGearTab('menu', this)"><i>☕</i>Menu & Foto</div>
+          <div class="gear-pill" onclick="switchGearTab('promo', this)"><i>🏷️</i>Diskon</div>
+          <div class="gear-pill" onclick="switchGearTab('sandi', this)"><i>🔐</i>Ganti Sandi</div>
         </div>
-        <div id="admPanel-settings" class="adm-panel">
+
+        <div id="gearSub-menu" class="gear-sub">
+          <div class="adm-box"><h4>Kelola Menu & Upload Foto</h4><p>Formulir tambah menu, upload foto dari galeri HP, dan ubah harga akan diisi di Langkah 2.</p></div>
+        </div>
+
+        <div id="gearSub-promo" class="gear-sub" style="display:none;">
+          <div class="adm-box"><h4>Diskon & Promo Harga</h4><p>Pengaturan diskon produk atau promo kafe akan diisi di Langkah 2.</p></div>
+        </div>
+
+        <div id="gearSub-sandi" class="gear-sub" style="display:none;">
           <div class="adm-box">
             <h4>Ganti Passcode Kasir</h4>
-            <p style="margin-bottom:10px;">Syarat: wajib masukkan passcode lama, tepat 4 digit angka, dan berbeda dari passcode sebelumnya.</p>
+            <p style="margin-bottom:10px;">Syarat: masukkan passcode lama, tepat 4 digit angka, dan berbeda dari sandi lama.</p>
             <input type="password" id="oldAdminPin" inputmode="numeric" maxlength="4" class="note-input" style="text-align:center;font-size:16px;letter-spacing:6px;margin-bottom:8px;" placeholder="Passcode Lama (••••)" />
             <input type="password" id="newAdminPin" inputmode="numeric" maxlength="4" class="note-input" style="text-align:center;font-size:16px;letter-spacing:6px;margin-bottom:8px;" placeholder="Passcode Baru (••••)" />
             <input type="password" id="confirmAdminPin" inputmode="numeric" maxlength="4" class="note-input" style="text-align:center;font-size:16px;letter-spacing:6px;margin-bottom:12px;" placeholder="Ulangi Passcode Baru" />
@@ -146,6 +176,6 @@
       document.getElementById("pinFloat").classList.add("open");
     }
   </script>
-  <script type="module" src="app.js?v=5"></script>
+  <script type="module" src="app.js?v=6"></script>
 </body>
 </html>

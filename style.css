@@ -462,3 +462,30 @@ body {
 }
 .adm-box h4 { font-family: "Playfair Display", serif; font-size: 15px; margin-bottom: 4px; }
 .adm-box p { font-size: 12px; color: var(--muted); line-height: 1.4; }
+
+/* Header Icon & Ringkasan Kasir */
+.head-icons { display: flex; align-items: center; gap: 8px; }
+.icon-circle-btn {
+  width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--line);
+  background: var(--bg); color: var(--espresso); display: flex;
+  align-items: center; justify-content: center; cursor: pointer; font-size: 16px;
+}
+.icon-circle-btn:active { background: var(--espresso); color: var(--bg); }
+
+.omzet-strip {
+  background: var(--espresso); color: var(--bg); border-radius: 14px;
+  padding: 12px 16px; margin-bottom: 12px; display: flex;
+  justify-content: space-between; align-items: center;
+}
+.omzet-strip span { font-size: 11px; opacity: 0.8; display: block; }
+.omzet-strip strong { font-family: "Playfair Display", serif; font-size: 18px; color: #F7F4EF; }
+
+/* Grid Menu di Balik Ikon Gerigi */
+.gear-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px; }
+.gear-pill {
+  background: var(--surface); border: 1px solid var(--line); border-radius: 12px;
+  padding: 10px 6px; text-align: center; font-size: 11px; font-weight: 600;
+  color: var(--muted); cursor: pointer;
+}
+.gear-pill.active { border-color: var(--espresso); color: var(--espresso); background: rgba(43, 27, 18, 0.05); }
+.gear-pill i { display: block; font-style: normal; font-size: 18px; margin-bottom: 4px; }

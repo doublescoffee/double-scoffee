@@ -106,6 +106,22 @@ function updateDots() {
   });
 }
 
+let isGearOpen = false;
+window.toggleGearPage = () => {
+  isGearOpen = !isGearOpen;
+  document.getElementById("kasirMainView").style.display = isGearOpen ? "none" : "flex";
+  document.getElementById("kasirGearView").style.display = isGearOpen ? "block" : "none";
+  document.getElementById("admHeaderTitle").textContent = isGearOpen ? "Pengaturan Toko" : "Dashboard Kasir";
+  document.getElementById("gearToggleBtn").textContent = isGearOpen ? "←" : "⚙️";
+};
+
+window.switchGearTab = (sub, el) => {
+  document.querySelectorAll(".gear-sub").forEach(s => s.style.display = "none");
+  document.querySelectorAll(".gear-pill").forEach(p => p.classList.remove("active"));
+  document.getElementById("gearSub-" + sub).style.display = "block";
+  el.classList.add("active");
+};
+
 window.switchAdmTab = (tab, el) => {
   document.querySelectorAll(".adm-panel").forEach(p => p.classList.remove("active"));
   document.querySelectorAll(".adm-tab-btn").forEach(b => b.classList.remove("active"));
