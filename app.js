@@ -178,7 +178,7 @@ function renderMyOrdersTrackerHtml() {
       const desc = st === "PENDING" ? "Menunggu pembayaran..."
         : st === "LUNAS" ? "Pembayaran lunas • Barista sedang meracik (±5-10 mnt)"
         : st === "DIANTAR" ? "Pesanan sedang diantar ke meja Anda!"
-        : "Pesanan selesai disajikan • Terima kasih";
+        : "Pesanan telah diantar ke meja Anda • Selesai";
       const cls = (i) => i < stepIdx ? "done" : (i === stepIdx ? "active" : "");
       return `<div class="tracker-card">
         <div class="ord-top"><span class="ord-id">${o.orderId} • ${o.table}</span><strong style="font-size:12px;">${rp(o.total)}</strong></div>
@@ -334,7 +334,7 @@ window.renderBuyerReceipt = (data) => {
   const stepIdx = st === "PENDING" ? 0 : ((st === "LUNAS" || st === "DIPROSES") ? 1 : (st === "DIANTAR" ? 2 : 3));
   const desc = st === "LUNAS" ? "Barista sedang meracik pesanan Anda (±5-10 mnt)"
     : st === "DIANTAR" ? "Pesanan sedang diantar ke meja Anda!"
-    : "Pesanan telah selesai disajikan • Terima kasih";
+    : "Pesanan telah diantar ke meja Anda • Selesai";
   const cls = (i) => i < stepIdx ? "done" : (i === stepIdx ? "active" : "");
 
   const trackerTop = `<div class="tracker-card" style="margin-bottom:10px;">
