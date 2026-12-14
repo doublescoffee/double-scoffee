@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Double's Coffee</title>
   <meta name="theme-color" content="#F7F4EF" />
-  <link rel="stylesheet" href="style.css?v=99" />
+  <link rel="stylesheet" href="style.css?v=100" />
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script>
     if (location.hash === "#admin" || location.search.includes("admin")) {
@@ -13,7 +13,8 @@
     }
   </script>
   <style>
-    html.is-admin-boot body > *:not(#pinFloat):not(#ssToast):not(#ssLoader) { visibility: hidden; }
+    html.is-admin-boot body > *:not(#pinFloat):not(#adminFloat):not(#ssToast):not(#ssLoader) { visibility: hidden; }
+    #adminFloat.open { display: flex !important; visibility: visible !important; }
     html.is-admin-boot #pinFloat { display: flex !important; }
   </style>
 </head>
@@ -207,6 +208,6 @@
       document.getElementById("pinFloat").classList.add("open");
     }
   </script>
-  <script type="module" src="app.js?v=99"></script>
+  <script type="module" src="app.js?v=100"></script>
 </body>
 </html>
