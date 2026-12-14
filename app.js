@@ -534,7 +534,8 @@ window.simulateQrPaid = async (orderId) => {
 };
 
 window.changeOrderStatus = async (orderId, newStatus) => {
-  if (newStatus === "LUNAS") {
+  const existing = allOrdersCache.find(x => x.orderId === orderId);
+  if (newStatus === "LUNAS" || (newStatus === "DIPROSES" && (!existing || !existing.queueNo))) {
     const qNo = getNextQueueNumber();
     await set(ref(db, `orders/${orderId}/queueNo`), qNo);
     masukSearchQuery = "";
