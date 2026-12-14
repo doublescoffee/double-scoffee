@@ -26,6 +26,19 @@ let cartItems = [], activeCat = "All";
 const rp = (n) => "Rp" + Number(n || 0).toLocaleString("id-ID");
 const plusSvg = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>`;
 
+function getSoldCount(menuName) {
+  if (typeof allOrdersCache === "undefined" || !allOrdersCache.length) return 0;
+  let total = 0;
+  allOrdersCache.forEach(o => {
+    if (o.status !== "SELESAI") return;
+    (o.items || []).forEach(it => {
+      const baseName = (it.name || "").split(" (")[0].trim();
+      if (baseName === menuName) total += Number(it.qty || 0);
+    });
+  });
+  return total;
+}
+
 function renderMenu() {
   const grid = document.getElementById("menuGrid");
   if (!grid) return;
@@ -34,7 +47,8 @@ function renderMenu() {
     <div class="card" onclick="openItemSheet('${item.id}')" style="cursor:pointer;">
       <img class="card-img" src="${item.img}" />
       <div class="card-body">
-        <div class="card-title">${item.name}</div>
+        <div class="card-title" style="margin-bottom:2px;">${item.name}</div>
+        <div style="font-size:10px;color:var(--muted);margin-bottom:4px;">Terjual ${getSoldCount(item.name)}</div>
         <div class="card-foot"><span class="price">${rp(item.price)}</span><button class="btn-add" aria-label="Tambah">${plusSvg}</button></div>
       </div>
     </div>`).join("");
@@ -518,6 +532,7 @@ let allOrdersCache = [], masukSearchQuery = "";
 window.filterMasukList = (val) => {
   masukSearchQuery = val.trim().toLowerCase();
   renderKasirOrders();
+  renderMenu();
 };
 
 function fmtWIB(iso, full = false) {
@@ -676,6 +691,7 @@ onValue(ref(db, "orders"), (snap) => {
     }
   };
   renderKasirOrders();
+  renderMenu();
 
   const pSelesai = document.getElementById("admPanel-selesai");
   if (pSelesai) {
@@ -688,6 +704,9 @@ onValue(ref(db, "orders"), (snap) => {
   }
 
   window.bookFilterDate = window.bookFilterDate || "";
+  window.setBookDate = (val) => { window.bookFilterDate = val; renderBookkeeping(); };
+  window.renderBookkeeping = () => {
+    window.bookFilterDate = window.bookFilterDate || "";
   window.setBookDate = (val) => { window.bookFilterDate = val; renderBookkeeping(); };
   window.renderBookkeeping = () => {
     const gBook = document.getElementById("gearSub-book");
@@ -739,7 +758,7 @@ onValue(ref(db, "orders"), (snap) => {
       <div class="adm-box"><h4>Riwayat Transaksi (${filtered.length})</h4>${rows || "<p>Tidak ada transaksi pada tanggal ini.</p>"}</div>`;
   };
   renderBookkeeping();
-});
+}});
 
 window.addEventListener("hashchange", () => { if (isAdmUrl()) openAdminFloat(); });
 if (isAdmUrl()) openAdminFloat();
