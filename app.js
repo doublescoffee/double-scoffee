@@ -59,8 +59,8 @@ window.openItemSheet = (id) => {
     </div>` : `<div style="font-size:12px;color:var(--muted);margin:8px 0;">Freshly baked setiap hari</div>`;
 
   document.getElementById("sheetContent").innerHTML = `
-    <div class="sheet-head"><h2>${item.name}</h2><button class="close-btn" onclick="closeModal()">✕</button></div>
-    <div style="font-size:15px;font-weight:700;color:var(--roast);">${rp(item.price)}</div>
+    <div class="sheet-head" style="margin-bottom:4px;"><h2 style="font-size:16px;">${item.name}</h2><button class="close-btn" style="width:28px;height:28px;font-size:13px;" onclick="closeModal()">✕</button></div>
+    <div style="font-size:13.5px;font-weight:700;color:var(--roast);">${rp(item.price)}</div>
     ${optHtml}
     <div style="display:flex;justify-content:space-between;align-items:center;margin-top:16px;">
       <span style="font-size:13px;font-weight:700;">Jumlah</span>
@@ -68,7 +68,7 @@ window.openItemSheet = (id) => {
         <button onclick="chgPickQty(-1)">−</button><span id="pickQtyLbl">1</span><button onclick="chgPickQty(1)">+</button>
       </div>
     </div>
-    <button class="btn-primary" style="margin-top:16px;" onclick="addConfiguredItem('${item.id}')">+ Tambah ke Keranjang</button>`;
+    <button class="btn-primary" style="margin-top:14px;padding:12px;font-size:13px;" onclick="addConfiguredItem('${item.id}')">+ Tambah ke Keranjang</button>`;
   document.getElementById("checkoutModal").classList.add("open");
 };
 

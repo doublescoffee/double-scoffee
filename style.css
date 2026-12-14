@@ -210,7 +210,7 @@ body {
   inset: 0;
   background: rgba(20, 12, 8, 0.55);
   backdrop-filter: blur(4px);
-  z-index: 50;
+  z-index: 75;
   display: none;
   align-items: flex-end;
   justify-content: center;
@@ -571,13 +571,13 @@ input, textarea, select {
 
 /* Varian Chip Kustomisasi Menu & Sembunyikan Cart Bar Bawah */
 .cart-bar { display: none !important; }
-.opt-label { font-size: 10.5px; font-weight: 700; color: var(--muted); margin: 14px 0 6px; display: block; text-transform: uppercase; letter-spacing: 0.8px; }
+.opt-label { font-size: 10.5px; font-weight: 700; color: var(--muted); margin: 10px 0 5px; display: block; text-transform: uppercase; letter-spacing: 0.8px; }
 .chip-row {
   display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px;
   background: var(--bg); padding: 4px; border-radius: 14px; border: 1px solid var(--line);
 }
 .chip-btn {
-  padding: 9px 10px; border-radius: 10px; border: none;
+  padding: 7px 8px; border-radius: 9px; border: none;
   background: transparent; font-family: inherit; font-size: 12px; font-weight: 600;
   color: var(--muted); cursor: pointer; text-align: center; transition: all 0.18s ease;
 }
