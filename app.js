@@ -82,7 +82,8 @@ window.openCheckout = () => {
   document.getElementById("checkoutModal").classList.add("open");
 };
 
-const DEFAULT_PIN = "1234";
+let CURRENT_PIN = "1234";
+onValue(ref(db, "settings/adminPin"), (snap) => { if (snap.val()) CURRENT_PIN = String(snap.val()); });
 window.showToast = (msg) => {
   const t = document.getElementById("ssToast");
   document.getElementById("ssToastMsg").textContent = msg;
@@ -112,6 +113,37 @@ window.switchAdmTab = (tab, el) => {
   el.classList.add("active");
 };
 
+let lockTimer = null;
+function getLockUntil() { return parseInt(localStorage.getItem("dc_pin_lock_until") || "0", 10); }
+function getFailCount() { return parseInt(localStorage.getItem("dc_pin_fails") || "0", 10); }
+
+function checkLockState() {
+  const sub = document.getElementById("pinSubText");
+  const pad = document.querySelector(".ios-pad");
+  const rem = Math.ceil((getLockUntil() - Date.now()) / 1000);
+  if (rem > 0) {
+    if (pad) { pad.style.opacity = "0.35"; pad.style.pointerEvents = "none"; }
+    const m = String(Math.floor(rem / 60)).padStart(2, "0");
+    const s = String(rem % 60).padStart(2, "0");
+    if (sub) { sub.style.color = "#C62828"; sub.textContent = `Terkunci • Coba lagi dalam ${m}:${s}`; }
+    return true;
+  } else {
+    if (pad) { pad.style.opacity = "1"; pad.style.pointerEvents = "auto"; }
+    if (sub) { sub.style.color = "var(--muted)"; sub.textContent = "Akses Kasir Double's Coffee"; }
+    if (lockTimer) { clearInterval(lockTimer); lockTimer = null; }
+    return false;
+  }
+}
+
+function startLockCountdown() {
+  checkLockState();
+  if (!lockTimer) {
+    lockTimer = setInterval(() => {
+      if (!checkLockState()) clearInterval(lockTimer);
+    }, 1000);
+  }
+}
+
 window.openAdminFloat = () => {
   document.getElementById("reopenAdminBtn").style.display = "none";
   if (sessionStorage.getItem("dc_unlocked") === "1") {
@@ -120,25 +152,42 @@ window.openAdminFloat = () => {
     enteredPin = "";
     updateDots();
     document.getElementById("pinFloat").classList.add("open");
+    startLockCountdown();
   }
 };
 
 window.pressPin = (digit) => {
-  if (enteredPin.length >= 4) return;
+  if (checkLockState() || enteredPin.length >= 4) return;
   enteredPin += digit;
   updateDots();
   if (enteredPin.length === 4) {
     setTimeout(() => {
-      if (enteredPin === DEFAULT_PIN) {
+      if (enteredPin === CURRENT_PIN) {
+        localStorage.removeItem("dc_pin_fails");
+        localStorage.removeItem("dc_pin_lock_until");
         sessionStorage.setItem("dc_unlocked", "1");
         document.documentElement.classList.remove("is-admin-boot");
-    document.getElementById("pinFloat").classList.remove("open");
+        document.getElementById("pinFloat").classList.remove("open");
         document.getElementById("adminFloat").classList.add("open");
         showToast("Selamat datang, Kasir Double's Coffee");
       } else {
+        const fails = getFailCount() + 1;
+        localStorage.setItem("dc_pin_fails", String(fails));
         const dots = document.getElementById("iosDots");
         dots.classList.add("shake");
-        showToast("Passcode salah, coba lagi");
+
+        if (fails === 3) {
+          localStorage.setItem("dc_pin_lock_until", String(Date.now() + 60 * 1000));
+          showToast("Salah 3x! Terkunci selama 1 menit");
+          startLockCountdown();
+        } else if (fails >= 4) {
+          localStorage.setItem("dc_pin_lock_until", String(Date.now() + 10 * 60 * 1000));
+          showToast("Passcode salah! Terkunci 10 menit");
+          startLockCountdown();
+        } else {
+          showToast(`Passcode salah (Percobaan ${fails}/3)`);
+        }
+
         setTimeout(() => {
           dots.classList.remove("shake");
           enteredPin = "";
@@ -147,6 +196,17 @@ window.pressPin = (digit) => {
       }
     }, 140);
   }
+};
+
+window.saveNewPin = async () => {
+  const np = document.getElementById("newAdminPin").value.trim();
+  if (!/^\d{4}$/.test(np)) {
+    showToast("Passcode harus tepat 4 digit angka");
+    return;
+  }
+  await set(ref(db, "settings/adminPin"), np);
+  document.getElementById("newAdminPin").value = "";
+  showToast("Passcode baru berhasil disimpan!");
 };
 
 window.delPin = () => {
