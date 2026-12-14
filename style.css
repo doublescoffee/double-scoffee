@@ -552,3 +552,19 @@ input, textarea, select {
   -webkit-user-select: text;
   user-select: text;
 }
+
+/* Header Keranjang Kanan & Badge Notifikasi */
+.cart-icon-btn {
+  position: relative; width: 40px; height: 40px; border-radius: 50%;
+  border: 1px solid var(--line); background: var(--surface); color: var(--espresso);
+  display: flex; align-items: center; justify-content: center; cursor: pointer;
+}
+.cart-badge {
+  position: absolute; top: -4px; right: -4px; min-width: 19px; height: 19px;
+  padding: 0 5px; border-radius: 99px; background: var(--roast); color: #FFF;
+  font-size: 10.5px; font-weight: 700; display: none; align-items: center; justify-content: center;
+  border: 2px solid var(--bg); font-variant-numeric: tabular-nums;
+}
+.cart-badge.show { display: flex; }
+@keyframes cartBounce { 0%,100%{transform:scale(1)} 40%{transform:scale(1.24)} 70%{transform:scale(0.92)} }
+.cart-icon-btn.bounce { animation: cartBounce 0.38s ease; }
