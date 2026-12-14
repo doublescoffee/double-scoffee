@@ -566,7 +566,8 @@ onValue(ref(db, "orders"), (snap) => {
   const val = snap.val() || {};
   allOrdersCache = Object.values(val).sort((a, b) => (b.createdAt || "").localeCompare(a.createdAt || ""));
   const masuk = allOrdersCache.filter(o => o.status === "PENDING" && o.method === "TUNAI");
-  const proses = allOrdersCache.filter(o => o.status === "LUNAS" || o.status === "DIANTAR");
+  const antrean = allOrdersCache.filter(o => o.status === "LUNAS");
+  const proses = allOrdersCache.filter(o => o.status === "DIPROSES" || o.status === "DIANTAR");
   const selesai = allOrdersCache.filter(o => o.status === "SELESAI");
   const allPaid = allOrdersCache.filter(o => ["LUNAS", "DIPROSES", "DIANTAR", "SELESAI"].includes(o.status));
 
