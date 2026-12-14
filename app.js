@@ -298,7 +298,7 @@ window.submitFinalOrder = async (subtotal) => {
   onValue(ref(db, "orders/" + orderId), (snap) => {
     const data = snap.val();
     if (!data) return;
-    if (data.status === "LUNAS" || data.status === "SELESAI") renderBuyerReceipt(data);
+    if (data.status === "LUNAS" || data.status === "DIANTAR" || data.status === "SELESAI") renderBuyerReceipt(data);
     else renderBuyerWaiting(data);
   });
 };
@@ -456,7 +456,7 @@ window.simulateQrPaid = async (orderId) => {
 
 window.changeOrderStatus = async (orderId, newStatus) => {
   await set(ref(db, `orders/${orderId}/status`), newStatus);
-  showToast(newStatus === "LUNAS" ? "Tunai diterima • Masuk antrean racik" : "Pesanan selesai disajikan");
+  showToast(newStatus === "LUNAS" ? "Tunai diterima • Masuk antrean racik" : (newStatus === "DIANTAR" ? "Status: Sedang diantar ke meja" : "Pesanan selesai disajikan"));
 };
 
 window.openKasirReceipt = (orderId) => {
@@ -480,10 +480,10 @@ window.downloadKasirCSV = () => {
 onValue(ref(db, "orders"), (snap) => {
   const val = snap.val() || {};
   allOrdersCache = Object.values(val).sort((a, b) => (b.createdAt || "").localeCompare(a.createdAt || ""));
-  const masuk = allOrdersCache.filter(o => o.status === "PENDING");
-  const proses = allOrdersCache.filter(o => o.status === "LUNAS");
+  const masuk = allOrdersCache.filter(o => o.status === "PENDING" && o.method === "TUNAI");
+  const proses = allOrdersCache.filter(o => o.status === "LUNAS" || o.status === "DIANTAR");
   const selesai = allOrdersCache.filter(o => o.status === "SELESAI");
-  const allPaid = [...proses, ...selesai];
+  const allPaid = allOrdersCache.filter(o => o.status === "LUNAS" || o.status === "DIANTAR" || o.status === "SELESAI");
 
   let omzet = 0, qrisSum = 0, tunaiSum = 0;
   allPaid.forEach(o => {
@@ -511,11 +511,12 @@ onValue(ref(db, "orders"), (snap) => {
   const pProses = document.getElementById("admPanel-proses");
   if (pProses) {
     pProses.innerHTML = proses.length ? proses.map(o => `<div class="ord-card">
-      <div class="ord-top"><span class="ord-id">${o.customerName || "Pelanggan"} (${o.table})</span><span class="ord-badge b-lunas">LUNAS • ${o.method}</span></div>
+      <div class="ord-top"><span class="ord-id">${o.customerName || "Pelanggan"} (${o.table})</span><span class="ord-badge b-lunas">${o.status === 'DIANTAR' ? 'SEDANG DIANTAR' : 'LUNAS • ' + o.method}</span></div>
       <div class="ord-items">${(o.items || []).map(i => `${i.qty}x ${i.name}`).join(", ")}</div>
       <div class="ord-meta">${o.orderId} • Catatan: ${o.note || "-"} • <strong>${rp(o.total)}</strong></div>
       <div class="ord-actions">
-        <button class="obtn obtn-dark" onclick="changeOrderStatus('${o.orderId}', 'SELESAI')">✓ Pesanan Selesai</button>
+        ${o.status === 'LUNAS' ? `<button class="obtn obtn-amber" onclick="changeOrderStatus('${o.orderId}', 'DIANTAR')">🛵 Antar</button>` : ''}
+        <button class="obtn obtn-dark" onclick="changeOrderStatus('${o.orderId}', 'SELESAI')">✓ Selesai</button>
         <button class="obtn obtn-out" onclick="openKasirReceipt('${o.orderId}')">Struk</button>
       </div>
     </div>`).join("") : `<div class="empty-state"><div class="empty-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 8h1a4 4 0 0 1 0 8h-1"/><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"/></svg></div><h4>Antrean Barista Kosong</h4><p>Pesanan yang sudah lunas dan sedang diracik akan tampil di daftar ini.</p></div>`;
