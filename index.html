@@ -119,15 +119,15 @@
       </div>
 
       <div id="kasirMainView" style="display:flex;flex-direction:column;flex:1;overflow:hidden;">
-        <div class="adm-tabs">
-          <button class="adm-tab-btn active" onclick="switchAdmTab('masuk', this)">Masuk</button>
-          <button class="adm-tab-btn" onclick="switchAdmTab('proses', this)">Diproses</button>
-          <button class="adm-tab-btn" onclick="switchAdmTab('selesai', this)">Selesai</button>
+        <div class="adm-tabs" style="padding:0 6px;">
+          <button class="adm-tab-btn active" style="font-size:11px;" onclick="switchAdmTab('masuk', this)">Pesanan Masuk</button>
+          <button class="adm-tab-btn" style="font-size:11px;" onclick="switchAdmTab('proses', this)">Pesanan Diproses</button>
+          <button class="adm-tab-btn" style="font-size:11px;" onclick="switchAdmTab('selesai', this)">Pesanan Selesai</button>
         </div>
         <div class="float-body">
-          <div class="omzet-strip" onclick="openBookkeepingShortcut()" title="Buka Pembukuan Lengkap">
+          <div class="omzet-strip" style="cursor:default;">
             <div class="omzet-col"><span>Omzet Hari Ini</span><strong id="topOmzetText">Rp 0</strong></div>
-            <div class="omzet-col"><span>Pesanan Lunas ›</span><strong id="topCountText">0</strong></div>
+            <div class="omzet-col"><span>Pesanan Lunas</span><strong id="topCountText">0</strong></div>
           </div>
 
           <div id="admPanel-masuk" class="adm-panel active">
