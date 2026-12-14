@@ -493,10 +493,21 @@ body {
 .empty-state h4 { font-size: 13.5px; font-weight: 700; color: var(--espresso); margin-bottom: 4px; }
 .empty-state p { font-size: 11.5px; color: var(--muted); line-height: 1.4; max-width: 240px; margin: 0 auto; }
 
-.gear-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px; }
-.gear-pill {
-  background: var(--surface); border: 1px solid var(--line); border-radius: 12px;
-  padding: 11px 6px; text-align: center; font-size: 11px; font-weight: 600;
-  color: var(--muted); cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 5px;
+.omzet-strip { cursor: pointer; transition: transform 0.15s ease; }
+.omzet-strip:active { transform: scale(0.985); }
+
+.gear-menu-grid {
+  display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px;
 }
-.gear-pill.active { border-color: var(--espresso); color: var(--espresso); background: rgba(43, 27, 18, 0.04); }
+.gear-card-icon {
+  background: var(--surface); border: 1px solid var(--line); border-radius: 18px;
+  padding: 20px 14px; text-align: center; cursor: pointer;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px;
+  transition: all 0.15s ease;
+}
+.gear-card-icon:active { transform: scale(0.96); border-color: var(--espresso); }
+.gear-icon-circle {
+  width: 46px; height: 46px; border-radius: 50%; background: var(--bg);
+  color: var(--espresso); display: flex; align-items: center; justify-content: center;
+}
+.gear-card-icon span { font-size: 12.5px; font-weight: 700; color: var(--espresso); }

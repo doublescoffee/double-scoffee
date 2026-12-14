@@ -106,20 +106,38 @@ function updateDots() {
   });
 }
 
-let isGearOpen = false;
+let gearState = "closed"; // closed | home | sub
 window.toggleGearPage = () => {
-  isGearOpen = !isGearOpen;
-  document.getElementById("kasirMainView").style.display = isGearOpen ? "none" : "flex";
-  document.getElementById("kasirGearView").style.display = isGearOpen ? "block" : "none";
-  document.getElementById("admHeaderTitle").textContent = isGearOpen ? "Pengaturan Toko" : "Dashboard Kasir";
-  document.getElementById("gearToggleBtn").innerHTML = isGearOpen ? '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>' : '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>';
+  if (gearState === "sub") {
+    gearState = "home";
+    document.querySelectorAll(".gear-sub").forEach(s => s.style.display = "none");
+    document.getElementById("gearHomeGrid").style.display = "grid";
+    document.getElementById("admHeaderTitle").textContent = "Pengaturan";
+    return;
+  }
+  gearState = (gearState === "closed") ? "home" : "closed";
+  const open = gearState !== "closed";
+  document.getElementById("kasirMainView").style.display = open ? "none" : "flex";
+  document.getElementById("kasirGearView").style.display = open ? "block" : "none";
+  document.getElementById("gearHomeGrid").style.display = "grid";
+  document.querySelectorAll(".gear-sub").forEach(s => s.style.display = "none");
+  document.getElementById("admHeaderTitle").textContent = open ? "Pengaturan" : "Dashboard Kasir";
+  document.getElementById("gearToggleBtn").innerHTML = open ? '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>' : '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>';
 };
 
-window.switchGearTab = (sub, el) => {
+window.openGearSub = (sub, title) => {
+  gearState = "sub";
+  document.getElementById("gearHomeGrid").style.display = "none";
   document.querySelectorAll(".gear-sub").forEach(s => s.style.display = "none");
-  document.querySelectorAll(".gear-pill").forEach(p => p.classList.remove("active"));
   document.getElementById("gearSub-" + sub).style.display = "block";
-  el.classList.add("active");
+  document.getElementById("admHeaderTitle").textContent = title;
+  document.getElementById("gearToggleBtn").innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>';
+};
+
+window.openBookkeepingShortcut = () => {
+  gearState = "closed";
+  toggleGearPage();
+  openGearSub("book", "Pembukuan Lengkap");
 };
 
 window.switchAdmTab = (tab, el) => {
