@@ -722,11 +722,20 @@ main {
 }
 
 /* Pastikan main.menu-grid selalu Grid 2 Kolom Rapi dengan Ruang Scroll Lega */
-main.menu-grid {
+.menu-grid {
   display: grid !important;
   grid-template-columns: repeat(2, 1fr) !important;
   gap: 14px !important;
   padding: 8px 18px 95px !important;
   overflow-y: auto !important;
   flex: 1 !important;
+}
+
+main.menu-scroll {
+  display: block !important;
+  flex: 1 !important;
+  overflow-y: auto !important;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-y: contain;
+  padding: 6px 0 95px !important;
 }

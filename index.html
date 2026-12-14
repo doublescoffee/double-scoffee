@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Double's Coffee</title>
   <meta name="theme-color" content="#F7F4EF" />
-  <link rel="stylesheet" href="style.css?v=37" />
+  <link rel="stylesheet" href="style.css?v=38" />
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script>
     if (location.hash === "#admin" || location.search.includes("admin")) {
@@ -54,7 +54,7 @@
     <button class="cat-btn" data-cat="Pastry">Pastry</button>
   </nav>
 
-  <main class="menu-grid" id="menuGrid"></main>
+  <main class="menu-scroll"><div class="menu-grid" id="menuGrid"></div></main>
 
   <div class="cart-bar" id="cartBar" onclick="openCheckout()">
     <div>
