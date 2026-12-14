@@ -87,13 +87,19 @@ window.openItemSheet = (id) => {
     <button class="btn-primary" style="background:var(--surface);color:var(--espresso);border:1.5px solid var(--espresso);margin-top:12px;padding:10px;font-size:12.5px;" onclick="addDraftVariant('${item.id}')">+ Tambah Varian Ini</button>` : "";
 
   document.getElementById("sheetContent").innerHTML = `
-    <div class="sheet-head" style="margin-bottom:4px;"><h2 style="font-size:16px;">${item.name}</h2><button class="close-btn" style="width:28px;height:28px;font-size:13px;" onclick="closeModal()">✕</button></div>
-    <div style="font-size:13.5px;font-weight:700;color:var(--roast);">${rp(item.price)}</div>
-    ${optHtml}
-    <span class="opt-label" style="margin-top:14px;">Catatan Pilihan Anda</span>
-    <div id="draftPicksBox" class="verify-box" style="padding:8px 12px;margin-bottom:8px;"></div>
-    <button id="commitCartBtn" class="btn-primary" style="margin-top:8px;padding:12px;font-size:13px;" onclick="commitDraftToCart('${item.id}')">Masukkan ke Keranjang</button>`;
-  document.getElementById("checkoutModal").classList.add("open");
+    <div class="sheet-sticky-head">
+      <div class="sheet-head" style="margin-bottom:2px;"><h2 style="font-size:16px;">${item.name}</h2><button class="close-btn" style="width:28px;height:28px;font-size:13px;" onclick="closeModal()">✕</button></div>
+      <div style="font-size:13.5px;font-weight:700;color:var(--roast);">${rp(item.price)}</div>
+    </div>
+    <div class="sheet-scroll-body">
+      ${optHtml}
+      <span class="opt-label" style="margin-top:14px;">Catatan Pilihan Anda</span>
+      <div id="draftPicksBox" class="verify-box" style="padding:8px 12px;margin-bottom:4px;"></div>
+    </div>
+    <div class="sheet-sticky-foot">
+      <button id="commitCartBtn" class="btn-primary" style="margin-top:0;padding:12px;font-size:13px;" onclick="commitDraftToCart('${item.id}')">Masukkan ke Keranjang</button>
+    </div>`;
+  showSheetModal(false);
   renderDraftPicks(item);
 };
 
@@ -156,6 +162,11 @@ document.querySelectorAll(".cat-btn").forEach(b => b.addEventListener("click", (
   document.querySelectorAll(".cat-btn").forEach(x => x.classList.remove("active"));
   b.classList.add("active"); activeCat = b.dataset.cat; renderMenu();
 }));
+function showSheetModal(isRight = false) {
+  const m = document.getElementById("checkoutModal");
+  m.classList.toggle("drawer-right", isRight);
+  m.classList.add("open");
+}
 window.closeModal = () => document.getElementById("checkoutModal").classList.remove("open");
 let payMethod = "QRIS", selectedTable = "Meja 01", custName = "", custNote = "";
 
@@ -206,15 +217,15 @@ window.openCheckout = () => {
   if (!cartItems.length) {
     const tr = renderMyOrdersTrackerHtml();
     document.getElementById("sheetContent").innerHTML = `
-      <div class="sheet-head"><h2 style="font-size:16px;">Keranjang Pesanan</h2><button class="close-btn" onclick="closeModal()">✕</button></div>
+      <div class="sheet-sticky-head"><div class="sheet-head" style="margin-bottom:0;"><h2 style="font-size:16px;">Keranjang Pesanan</h2><button class="close-btn" onclick="closeModal()">✕</button></div></div><div class="sheet-scroll-body">
       <div class="empty-state" style="padding:26px 16px;">
         <div class="empty-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg></div>
         <h4>Keranjang Anda Masih Kosong</h4>
         <p>Belum ada menu yang dipilih. Silakan pilih kopi atau pastry favorit Anda terlebih dahulu.</p>
         <button class="btn-primary" style="margin-top:14px;padding:10px 18px;font-size:12px;" onclick="closeModal()">Pilih Menu Sekarang</button>
       </div>
-      ${tr}`;
-    document.getElementById("checkoutModal").classList.add("open");
+      ${tr}</div>`;
+    showSheetModal(true);
     return;
   }
   const sub = cartItems.reduce((s, c) => s + c.price * c.qty, 0);
@@ -236,7 +247,7 @@ window.openCheckout = () => {
   const tblHtml = tables.map(t => `<div class="tbl-chip ${selectedTable === t ? 'active' : ''}" onclick="pickTable('${t}', this)">${t}</div>`).join("");
 
   document.getElementById("sheetContent").innerHTML = `
-    <div class="sheet-head"><h2 style="font-size:16px;">Keranjang & Detail</h2><button class="close-btn" onclick="closeModal()">✕</button></div>
+    <div class="sheet-sticky-head"><div class="sheet-head" style="margin-bottom:0;"><h2 style="font-size:16px;">Keranjang & Detail</h2><button class="close-btn" onclick="closeModal()">✕</button></div></div><div class="sheet-scroll-body">
     ${rows}
     <div class="order-row" style="border:none;font-size:15px;margin-top:6px;"><span>Total Bayar</span><strong>${rp(sub)}</strong></div>
     <span class="opt-label">Nama Pemesan</span>
@@ -250,8 +261,8 @@ window.openCheckout = () => {
       <div class="pay-opt ${payMethod === 'QRIS' ? 'selected' : ''}" onclick="selectPayMethod('QRIS', this)">QRIS Otomatis</div>
       <div class="pay-opt ${payMethod === 'TUNAI' ? 'selected' : ''}" onclick="selectPayMethod('TUNAI', this)">Cash / Tunai</div>
     </div>
-    <button class="btn-primary" onclick="triggerVerifyStep()">Pesan Sekarang</button>${renderMyOrdersTrackerHtml()}`;
-  document.getElementById("checkoutModal").classList.add("open");
+    <button class="btn-primary" onclick="triggerVerifyStep()">Pesan Sekarang</button>${renderMyOrdersTrackerHtml()}</div>`;
+  showSheetModal(true);
 };
 
 window.modCartIdx = (idx, d) => {
@@ -272,7 +283,7 @@ window.triggerVerifyStep = () => {
   const sub = cartItems.reduce((s, c) => s + c.price * c.qty, 0);
   const itemsHtml = cartItems.map(c => `<div class="order-row"><span>${c.qty}x ${c.name} <span class="var-pill">${c.variant}</span></span><strong>${rp(c.price * c.qty)}</strong></div>`).join("");
   document.getElementById("sheetContent").innerHTML = `
-    <div class="sheet-head"><h2 style="font-size:16px;">Verifikasi Pesanan</h2><button class="close-btn" onclick="openCheckout()">←</button></div>
+    <div class="sheet-sticky-head"><div class="sheet-head" style="margin-bottom:0;"><h2 style="font-size:16px;">Verifikasi Pesanan</h2><button class="close-btn" onclick="openCheckout()">←</button></div></div><div class="sheet-scroll-body">
     <p style="font-size:11.5px;color:var(--muted);margin-bottom:10px;">Cek ulang nama, meja, dan rincian pesanan Anda:</p>
     <div class="verify-box">
       <div class="order-row"><span>Nama Pemesan</span><strong>${custName}</strong></div>
@@ -286,7 +297,7 @@ window.triggerVerifyStep = () => {
     <div style="display:flex;gap:8px;">
       <button class="btn-primary" style="background:var(--surface);color:var(--espresso);border:1px solid var(--line);" onclick="openCheckout()">Ubah</button>
       <button class="btn-primary" onclick="submitFinalOrder(${sub})">Ya, Kirim Pesanan</button>
-    </div>`;
+    </div></div>`;
 };
 
 window.submitFinalOrder = async (subtotal) => {
@@ -313,14 +324,14 @@ window.submitFinalOrder = async (subtotal) => {
 function renderBuyerWaiting(data) {
   const sheet = document.getElementById("sheetContent");
   if (data.method === "QRIS") {
-    sheet.innerHTML = `<div class="sheet-head"><h2 style="font-size:16px;">Pembayaran QRIS</h2><button class="close-btn" onclick="closeModal()">✕</button></div>
+    sheet.innerHTML = `<div class="sheet-sticky-head"><div class="sheet-head" style="margin-bottom:0;"><h2 style="font-size:16px;">Pembayaran QRIS</h2><button class="close-btn" onclick="closeModal()">✕</button></div></div><div class="sheet-scroll-body">
       <div class="qris-box"><div style="font-size:12px;color:var(--muted);">A/N ${data.customerName} • ${data.table}</div>
       <div class="qris-amount">${rp(data.total)}</div><div id="qrcode" style="display:flex;justify-content:center;margin:14px 0;"></div>
       <div style="font-size:11px;color:var(--muted);margin-bottom:10px;">Struk digital muncul otomatis setelah transfer diterima.</div>
-      <button class="btn-primary" style="background:#2E7D32;padding:10px;font-size:12px;" onclick="simulateQrPaid('${data.orderId}')">⚡ Simulasi Scan & Bayar QRIS</button></div>`;
+      <button class="btn-primary" style="background:#2E7D32;padding:10px;font-size:12px;" onclick="simulateQrPaid('${data.orderId}')">⚡ Simulasi Scan & Bayar QRIS</button></div></div>`;
     new QRCode(document.getElementById("qrcode"), { text: `DOUBLES-COFFEE|${data.orderId}|${data.total}`, width: 175, height: 175 });
   } else {
-    sheet.innerHTML = `<div class="sheet-head"><h2 style="font-size:16px;">Instruksi Bayar Tunai</h2><button class="close-btn" onclick="closeModal()">✕</button></div>
+    sheet.innerHTML = `<div class="sheet-sticky-head"><div class="sheet-head" style="margin-bottom:0;"><h2 style="font-size:16px;">Instruksi Bayar Tunai</h2><button class="close-btn" onclick="closeModal()">✕</button></div></div><div class="sheet-scroll-body">
       <div class="qris-box" style="margin-bottom:10px;">
         <div style="font-size:11.5px;color:var(--muted);">Kode Pesanan Anda (${data.table})</div>
         <div class="qris-amount" style="margin:4px 0;">${data.orderId}</div>
@@ -332,7 +343,7 @@ function renderBuyerWaiting(data) {
         <div>2. Sebutkan nama <strong>${data.customerName}</strong> atau tunjukkan kode <strong>${data.orderId}</strong> di atas.</div>
         <div>3. Lakukan pembayaran tunai sejumlah <strong>${rp(data.total)}</strong>.</div>
         <div style="margin-top:8px;font-size:11px;color:var(--muted);">Layar ini akan otomatis berubah menjadi Struk Lunas & Pelacak Pesanan begitu kasir mengonfirmasi pembayaran.</div>
-      </div>`;
+      </div></div>`;
   }
 }
 
@@ -376,7 +387,7 @@ window.renderBuyerReceipt = (data) => {
   </div>`;
 
   const lines = (data.items || []).map(i => `<div class="order-row"><span>${i.qty}x ${i.name}</span><span>${rp(i.price * i.qty)}</span></div>`).join("");
-  document.getElementById("sheetContent").innerHTML = `<div class="sheet-head"><h2 style="font-size:16px;">Lacak & Struk Digital</h2><button class="close-btn" onclick="closeModal()">✕</button></div>
+  document.getElementById("sheetContent").innerHTML = `<div class="sheet-sticky-head"><div class="sheet-head" style="margin-bottom:0;"><h2 style="font-size:16px;">Lacak & Struk Digital</h2><button class="close-btn" onclick="closeModal()">✕</button></div></div><div class="sheet-scroll-body">
     ${trackerTop}
     <div class="receipt-box" id="printArea"><img src="logo1.jpg" style="width:44px;height:44px;border-radius:50%;object-fit:cover;margin:0 auto 6px;display:block;" />
     <strong style="font-family:'Playfair Display',serif;font-size:16px;">DOUBLE'S COFFEE</strong>
@@ -387,8 +398,8 @@ window.renderBuyerReceipt = (data) => {
     <div style="display:flex;gap:8px;margin-top:10px;">
       <button class="btn-primary" style="background:var(--roast);margin-top:0;" onclick="window.print()">Cetak Struk</button>
       <button class="btn-primary" style="margin-top:0;" onclick="closeModal()">Tutup</button>
-    </div>`;
-  document.getElementById("checkoutModal").classList.add("open");
+    </div></div>`;
+  showSheetModal(true);
 };
 
 let CURRENT_PIN = "1234";

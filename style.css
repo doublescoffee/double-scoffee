@@ -629,3 +629,38 @@ input, textarea, select {
 .t-step.active { color: #2E7D32; font-weight: 700; }
 .t-step.active .t-dot { background: #2E7D32; border-color: #2E7D32; color: #FFF; box-shadow: 0 0 0 4px rgba(46, 125, 50, 0.16); }
 .obtn-amber { background: #8C583A; color: #FFFFFF; }
+
+/* Keranjang Kanan Side Drawer Memanjang Penuh & Smooth Scroll */
+.modal.drawer-right {
+  align-items: stretch !important;
+  justify-content: flex-end !important;
+  padding: 0 !important;
+}
+.modal.drawer-right .sheet {
+  width: 88% !important; max-width: 400px !important;
+  height: 100dvh !important; max-height: 100dvh !important;
+  border-radius: 24px 0 0 24px !important;
+  padding: 0 !important;
+  display: flex !important; flex-direction: column !important;
+  transform: translateX(100%);
+  animation: slideFromRight 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+@keyframes slideFromRight { to { transform: translateX(0); } }
+
+.modal:not(.drawer-right) .sheet {
+  padding: 0 !important;
+  display: flex !important; flex-direction: column !important;
+  max-height: 82dvh !important;
+}
+.sheet-sticky-head {
+  padding: 16px 18px 12px; border-bottom: 1px solid var(--line);
+  background: var(--bg); flex-shrink: 0;
+}
+.sheet-scroll-body {
+  padding: 14px 18px; overflow-y: auto; flex: 1;
+  -webkit-overflow-scrolling: touch; overscroll-behavior: contain;
+}
+.sheet-sticky-foot {
+  padding: 12px 18px calc(14px + env(safe-area-inset-bottom));
+  border-top: 1px solid var(--line); background: var(--bg); flex-shrink: 0;
+}
