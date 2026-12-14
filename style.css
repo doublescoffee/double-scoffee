@@ -568,3 +568,20 @@ input, textarea, select {
 .cart-badge.show { display: flex; }
 @keyframes cartBounce { 0%,100%{transform:scale(1)} 40%{transform:scale(1.24)} 70%{transform:scale(0.92)} }
 .cart-icon-btn.bounce { animation: cartBounce 0.38s ease; }
+
+/* Varian Chip Kustomisasi Menu & Sembunyikan Cart Bar Bawah */
+.cart-bar { display: none !important; }
+.opt-label { font-size: 10.5px; font-weight: 700; color: var(--muted); margin: 14px 0 6px; display: block; text-transform: uppercase; letter-spacing: 0.8px; }
+.chip-row {
+  display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px;
+  background: var(--bg); padding: 4px; border-radius: 14px; border: 1px solid var(--line);
+}
+.chip-btn {
+  padding: 9px 10px; border-radius: 10px; border: none;
+  background: transparent; font-family: inherit; font-size: 12px; font-weight: 600;
+  color: var(--muted); cursor: pointer; text-align: center; transition: all 0.18s ease;
+}
+.chip-btn.active {
+  background: var(--surface); color: var(--espresso); font-weight: 700;
+  box-shadow: 0 2px 8px rgba(43, 27, 18, 0.1);
+}
