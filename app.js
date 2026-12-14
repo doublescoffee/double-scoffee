@@ -517,7 +517,6 @@ onValue(ref(db, "orders"), (snap) => {
       <div class="ord-actions">
         ${o.status === 'LUNAS' ? `<button class="obtn obtn-amber" onclick="changeOrderStatus('${o.orderId}', 'DIANTAR')">🛵 Antar</button>` : ''}
         <button class="obtn obtn-dark" onclick="changeOrderStatus('${o.orderId}', 'SELESAI')">✓ Selesai</button>
-        <button class="obtn obtn-out" onclick="openKasirReceipt('${o.orderId}')">Struk</button>
       </div>
     </div>`).join("") : `<div class="empty-state"><div class="empty-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 8h1a4 4 0 0 1 0 8h-1"/><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"/></svg></div><h4>Antrean Barista Kosong</h4><p>Pesanan yang sudah lunas dan sedang diracik akan tampil di daftar ini.</p></div>`;
   }
