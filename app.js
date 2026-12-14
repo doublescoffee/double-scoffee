@@ -321,8 +321,27 @@ function renderBuyerWaiting(data) {
 }
 
 window.renderBuyerReceipt = (data) => {
+  const st = data.status || "LUNAS";
+  const stepIdx = st === "PENDING" ? 0 : (st === "LUNAS" ? 1 : (st === "DIANTAR" ? 2 : 3));
+  const desc = st === "LUNAS" ? "Barista sedang meracik pesanan Anda (±5-10 mnt)"
+    : st === "DIANTAR" ? "Pesanan sedang diantar ke meja Anda!"
+    : "Pesanan telah selesai disajikan • Terima kasih";
+  const cls = (i) => i < stepIdx ? "done" : (i === stepIdx ? "active" : "");
+
+  const trackerTop = `<div class="tracker-card" style="margin-bottom:10px;">
+    <div style="font-size:11px;font-weight:700;color:var(--roast);text-transform:uppercase;letter-spacing:0.6px;">Status Pesanan Anda</div>
+    <div class="tracker-steps">
+      <div class="t-step ${cls(0)}"><div class="t-dot">1</div>Terkirim</div>
+      <div class="t-step ${cls(1)}"><div class="t-dot">2</div>Diproses</div>
+      <div class="t-step ${cls(2)}"><div class="t-dot">3</div>Diantar</div>
+      <div class="t-step ${cls(3)}"><div class="t-dot">4</div>Selesai</div>
+    </div>
+    <div style="font-size:11.5px;font-weight:700;color:var(--espresso);text-align:center;">${desc}</div>
+  </div>`;
+
   const lines = (data.items || []).map(i => `<div class="order-row"><span>${i.qty}x ${i.name}</span><span>${rp(i.price * i.qty)}</span></div>`).join("");
-  document.getElementById("sheetContent").innerHTML = `<div class="sheet-head"><h2 style="font-size:16px;">Struk Digital</h2><button class="close-btn" onclick="closeModal()">✕</button></div>
+  document.getElementById("sheetContent").innerHTML = `<div class="sheet-head"><h2 style="font-size:16px;">Lacak & Struk Digital</h2><button class="close-btn" onclick="closeModal()">✕</button></div>
+    ${trackerTop}
     <div class="receipt-box" id="printArea"><img src="logo1.jpg" style="width:44px;height:44px;border-radius:50%;object-fit:cover;margin:0 auto 6px;display:block;" />
     <strong style="font-family:'Playfair Display',serif;font-size:16px;">DOUBLE'S COFFEE</strong>
     <div style="font-size:11px;color:var(--muted);">${data.orderId} • ${data.customerName || "Pelanggan"} (${data.table})</div>
@@ -331,7 +350,7 @@ window.renderBuyerReceipt = (data) => {
     <div style="font-size:10px;color:var(--muted);margin-top:10px;">Terima kasih telah memesan di Double's Coffee</div></div>
     <div style="display:flex;gap:8px;margin-top:10px;">
       <button class="btn-primary" style="background:var(--roast);margin-top:0;" onclick="window.print()">Cetak Struk</button>
-      <button class="btn-primary" style="margin-top:0;" onclick="closeModal()">Selesai</button>
+      <button class="btn-primary" style="margin-top:0;" onclick="closeModal()">Tutup</button>
     </div>`;
   document.getElementById("checkoutModal").classList.add("open");
 };
