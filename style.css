@@ -739,3 +739,15 @@ main.menu-scroll {
   overscroll-behavior-y: contain;
   padding: 6px 0 95px !important;
 }
+
+/* Penyesuaian Tinggi Layar Dinamis (100dvh) untuk HP Ukuran Kecil */
+html, body {
+  height: 100dvh !important;
+  max-height: 100dvh !important;
+}
+main.menu-scroll {
+  padding: 6px 0 110px !important;
+}
+.menu-grid {
+  padding: 6px 16px 24px !important;
+}
