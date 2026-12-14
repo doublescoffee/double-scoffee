@@ -313,10 +313,19 @@ function renderBuyerWaiting(data) {
       <button class="btn-primary" style="background:#2E7D32;padding:10px;font-size:12px;" onclick="simulateQrPaid('${data.orderId}')">⚡ Simulasi Scan & Bayar QRIS</button></div>`;
     new QRCode(document.getElementById("qrcode"), { text: `DOUBLES-COFFEE|${data.orderId}|${data.total}`, width: 175, height: 175 });
   } else {
-    sheet.innerHTML = `<div class="sheet-head"><h2 style="font-size:16px;">Bayar Cash di Kasir</h2><button class="close-btn" onclick="closeModal()">✕</button></div>
-      <div class="qris-box"><div style="font-size:12px;color:var(--muted);">A/N ${data.customerName} • ${data.table}</div>
-      <div class="qris-amount">${data.orderId}</div><div style="font-size:14px;font-weight:700;margin-bottom:6px;">Total: ${rp(data.total)}</div>
-      <div style="font-size:11px;color:var(--muted);">Tunjukkan kode ini ke kasir. Struk muncul otomatis setelah lunas.</div></div>`;
+    sheet.innerHTML = `<div class="sheet-head"><h2 style="font-size:16px;">Instruksi Bayar Tunai</h2><button class="close-btn" onclick="closeModal()">✕</button></div>
+      <div class="qris-box" style="margin-bottom:10px;">
+        <div style="font-size:11.5px;color:var(--muted);">Kode Pesanan Anda (${data.table})</div>
+        <div class="qris-amount" style="margin:4px 0;">${data.orderId}</div>
+        <div style="font-size:14px;font-weight:700;color:var(--espresso);">Total Bayar: ${rp(data.total)}</div>
+      </div>
+      <div class="verify-box" style="font-size:12px;line-height:1.5;">
+        <strong style="display:block;margin-bottom:6px;color:var(--roast);">Langkah Pembayaran di Kasir:</strong>
+        <div>1. Silakan menuju ke <strong>Meja Kasir</strong>.</div>
+        <div>2. Sebutkan nama <strong>${data.customerName}</strong> atau tunjukkan kode <strong>${data.orderId}</strong> di atas.</div>
+        <div>3. Lakukan pembayaran tunai sejumlah <strong>${rp(data.total)}</strong>.</div>
+        <div style="margin-top:8px;font-size:11px;color:var(--muted);">Layar ini akan otomatis berubah menjadi Struk Lunas & Pelacak Pesanan begitu kasir mengonfirmasi pembayaran.</div>
+      </div>`;
   }
 }
 
