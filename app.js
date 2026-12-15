@@ -237,7 +237,7 @@ window.openCheckout = () => {
         <h4>Keranjang Anda Masih Kosong</h4>
         <p>Belum ada menu yang dipilih. Silakan pilih kopi atau pastry favorit Anda terlebih dahulu.</p>
         <button class="btn-primary" style="margin-top:14px;padding:10px 18px;font-size:12px;" onclick="closeModal()">Pilih Menu Sekarang</button>
-        ${isAdmUrl() ? `<button class="btn-primary" style="background:var(--surface);color:var(--espresso);border:1.5px solid var(--espresso);margin-top:8px;" onclick="closeModal();openAdminFloat()">Kembali ke Panel Kasir</button>` : ""}
+        ${isAdmUrl() ? `<button class="btn-primary" style="background:var(--surface);color:var(--espresso);border:1.5px solid var(--espresso);margin-top:8px;" onclick="jumpToAdminFromCart()">Kembali ke Panel Kasir</button>` : ""}
       </div>
       ${tr}</div>`;
     showSheetModal(false);
@@ -276,7 +276,7 @@ window.openCheckout = () => {
       <div class="pay-opt ${payMethod === 'QRIS' ? 'selected' : ''}" onclick="selectPayMethod('QRIS', this)">QRIS Otomatis</div>
       <div class="pay-opt ${payMethod === 'TUNAI' ? 'selected' : ''}" onclick="selectPayMethod('TUNAI', this)">Cash / Tunai</div>
     </div>
-    <button class="btn-primary" onclick="triggerVerifyStep()">Pesan Sekarang</button>${isAdmUrl() ? `<button class="btn-primary" style="background:var(--surface);color:var(--espresso);border:1.5px solid var(--espresso);margin-top:8px;" onclick="closeModal();openAdminFloat()">Kembali ke Panel Kasir</button>` : ""}${renderMyOrdersTrackerHtml()}</div>`;
+    <button class="btn-primary" onclick="triggerVerifyStep()">Pesan Sekarang</button>${isAdmUrl() ? `<button class="btn-primary" style="background:var(--surface);color:var(--espresso);border:1.5px solid var(--espresso);margin-top:8px;" onclick="jumpToAdminFromCart()">Kembali ke Panel Kasir</button>` : ""}${renderMyOrdersTrackerHtml()}</div>`;
   showSheetModal(false);
 };
 
@@ -343,7 +343,7 @@ function renderBuyerWaiting(data) {
       <div class="qris-box"><div style="font-size:12px;color:var(--muted);">A/N ${data.customerName} • ${data.table}</div>
       <div class="qris-amount">${rp(data.total)}</div><div id="qrcode" style="display:flex;justify-content:center;margin:14px 0;"></div>
       <div style="font-size:11px;color:var(--muted);margin-bottom:10px;">Struk digital muncul otomatis setelah transfer diterima.</div>
-      <button class="btn-primary" style="background:#2E7D32;padding:10px;font-size:12px;" onclick="simulateQrPaid('${data.orderId}')">⚡ Simulasi Scan & Bayar QRIS</button></div>${isAdmUrl() ? `<button class="btn-primary" style="background:var(--surface);color:var(--espresso);border:1.5px solid var(--espresso);margin-top:8px;" onclick="closeModal();openAdminFloat()">Kembali ke Panel Kasir</button>` : ""}</div>`;
+      <button class="btn-primary" style="background:#2E7D32;padding:10px;font-size:12px;" onclick="simulateQrPaid('${data.orderId}')">⚡ Simulasi Scan & Bayar QRIS</button></div>${isAdmUrl() ? `<button class="btn-primary" style="background:var(--surface);color:var(--espresso);border:1.5px solid var(--espresso);margin-top:8px;" onclick="jumpToAdminFromCart()">Kembali ke Panel Kasir</button>` : ""}</div>`;
     new QRCode(document.getElementById("qrcode"), { text: `DOUBLES-COFFEE|${data.orderId}|${data.total}`, width: 175, height: 175 });
   } else {
     sheet.innerHTML = `<div class="sheet-sticky-head"><div class="sheet-head" style="margin-bottom:0;"><h2 style="font-size:16px;">Instruksi Bayar Tunai</h2><button class="close-btn" onclick="closeModal()">✕</button></div></div><div class="sheet-scroll-body">
@@ -358,7 +358,7 @@ function renderBuyerWaiting(data) {
         <div>2. Sebutkan nama <strong>${data.customerName}</strong> atau tunjukkan kode <strong>${data.orderId}</strong> di atas.</div>
         <div>3. Lakukan pembayaran tunai sejumlah <strong>${rp(data.total)}</strong>.</div>
         <div style="margin-top:8px;font-size:11px;color:var(--muted);">Layar ini akan otomatis berubah menjadi Struk Lunas & Pelacak Pesanan begitu kasir mengonfirmasi pembayaran.</div>
-      </div>${isAdmUrl() ? `<button class="btn-primary" style="background:var(--surface);color:var(--espresso);border:1.5px solid var(--espresso);margin-top:8px;" onclick="closeModal();openAdminFloat()">Kembali ke Panel Kasir</button>` : ""}</div>`;
+      </div>${isAdmUrl() ? `<button class="btn-primary" style="background:var(--surface);color:var(--espresso);border:1.5px solid var(--espresso);margin-top:8px;" onclick="jumpToAdminFromCart()">Kembali ke Panel Kasir</button>` : ""}</div>`;
   }
 }
 
@@ -412,7 +412,7 @@ window.renderBuyerReceipt = (data) => {
     <div style="font-size:10px;color:var(--muted);margin-top:10px;">Terima kasih telah memesan di Double's Coffee</div></div>
     <div style="display:flex;gap:8px;margin-top:10px;">
       <button class="btn-primary" style="background:var(--surface);color:var(--espresso);border:1.5px solid var(--espresso);margin-top:0;font-size:12px;" onclick="window.print()">Cetak Struk</button>
-      ${isAdmUrl() ? `<button class="btn-primary" style="background:var(--espresso);color:var(--bg);margin-top:0;font-size:12px;" onclick="closeModal();openAdminFloat()">Dashboard Kasir</button>` : ""}
+      ${isAdmUrl() ? `<button class="btn-primary" style="background:var(--espresso);color:var(--bg);margin-top:0;font-size:12px;" onclick="jumpToAdminFromCart()">Dashboard Kasir</button>` : ""}
       <button class="btn-primary" style="background:var(--roast);margin-top:0;font-size:12px;" onclick="closeModal()">Tutup</button>
     </div></div>`;
   showSheetModal(false);
@@ -430,9 +430,23 @@ window.showToast = (msg) => {
 };
 
 window.isAdmUrl = () => location.hash === "#admin" || location.search.includes("admin");
+window.returnToCartModal = false;
+window.jumpToAdminFromCart = () => {
+  window.returnToCartModal = true;
+  closeModal();
+  openAdminFloat();
+};
 window.closeFloat = (id) => {
   document.getElementById(id).classList.remove("open");
   if (isAdmUrl()) document.getElementById("reopenAdminBtn").style.display = "block";
+  if (id === "adminFloat" && window.returnToCartModal) {
+    window.returnToCartModal = false;
+    const ids = getMyOrderIds();
+    const latest = ids.length ? allOrdersCache.find(o => o.orderId === ids[0]) : null;
+    if (latest && latest.status !== "PENDING") renderBuyerReceipt(latest);
+    else if (latest && latest.status === "PENDING") renderBuyerWaiting(latest);
+    else openCheckout();
+  }
 };
 
 const svgGear = `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l-.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>`;
