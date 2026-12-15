@@ -674,33 +674,33 @@ window.handleUploadQrisImage = (inp) => {
   reader.onload = (ev) => {
     const img = new Image();
     img.onload = async () => {
-      const c = document.createElement("canvas");
-      const maxS = 900;
-      const sc = Math.min(1, maxS / Math.max(img.width, img.height));
-      c.width = Math.round(img.width * sc);
-      c.height = Math.round(img.height * sc);
-      const ctx = c.getContext("2d");
-      ctx.drawImage(img, 0, 0, c.width, c.height);
-      let qrText = "";
-      if ("BarcodeDetector" in window) {
-        try {
-          const det = new BarcodeDetector({ formats: ["qr_code"] });
-          const res = await det.detect(c);
-          if (res && res.length) qrText = res[0].rawValue || "";
-        } catch (e) {}
-      }
-      if (!qrText && window.jsQR) {
-        const imgData = ctx.getImageData(0, 0, c.width, c.height);
-        const code = jsQR(imgData.data, imgData.width, imgData.height);
-        if (code) qrText = code.data || "";
-      }
-      const code = qrText ? { data: qrText } : null;
-      if (!code || !code.data || !code.data.startsWith("000201")) {
-        showToast("QR tidak terbaca! Pastikan foto QRIS jelas & tidak terpotong.");
+      const scanCanvas = async (sx, sy, sw, sh) => {
+        const c = document.createElement("canvas");
+        const sc = Math.min(1, 900 / Math.max(sw, sh));
+        c.width = Math.round(sw * sc); c.height = Math.round(sh * sc);
+        const ctx = c.getContext("2d");
+        ctx.drawImage(img, sx, sy, sw, sh, 0, 0, c.width, c.height);
+        if ("BarcodeDetector" in window) {
+          try {
+            const res = await new BarcodeDetector({ formats: ["qr_code"] }).detect(c);
+            if (res && res.length && res[0].rawValue) return res[0].rawValue;
+          } catch (err) {}
+        }
+        if (window.jsQR) {
+          const d = ctx.getImageData(0, 0, c.width, c.height);
+          const q = jsQR(d.data, d.width, d.height);
+          if (q && q.data) return q.data;
+        }
+        return "";
+      };
+      let qrText = await scanCanvas(0, 0, img.width, img.height);
+      if (!qrText) qrText = await scanCanvas(img.width * 0.12, img.height * 0.2, img.width * 0.76, img.height * 0.6);
+      if (!qrText || !qrText.startsWith("000201")) {
+        showToast("QR tidak terbaca! Coba potong bagian kotak QR-nya lalu unggah ulang.");
         return;
       }
-      await set(ref(db, "settings/qrisPayload"), code.data);
-      SAVED_QRIS_RAW = code.data;
+      await set(ref(db, "settings/qrisPayload"), qrText);
+      SAVED_QRIS_RAW = qrText;
       renderQrisSettingsBox();
       showToast("QRIS Resmi Double's Coffee berhasil disimpan!");
     };
@@ -1081,7 +1081,7 @@ window.addEventListener("hashchange", () => { if (isAdmUrl()) openAdminFloat(); 
 if (isAdmUrl()) openAdminFloat();
 renderMenu();
 
-const APP_VER = "120";
+const APP_VER = "125";
 async function checkAppUpdate() {
   try {
     const res = await fetch("version.json?t=" + Date.now(), { cache: "no-store" });
