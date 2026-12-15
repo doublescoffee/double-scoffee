@@ -679,3 +679,8 @@ input, textarea, select {
   .sheet-sticky-head, .sheet-scroll-body > *:not(#printArea) { display: none !important; }
   #printArea { border: none !important; padding: 4px !important; width: 58mm !important; margin: 0 !important; }
 }
+
+@media print {
+  #adminFloat, #pinFloat, #reopenAdminBtn, .ss-toast { display: none !important; visibility: hidden !important; }
+  #checkoutModal, #checkoutModal * { visibility: visible !important; }
+}
