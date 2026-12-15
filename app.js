@@ -520,11 +520,14 @@ window.printReceiptClean = (orderId) => {
   if (!w) return window.print();
   w.document.write(`<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Struk ${orderId}</title>
     <style>
-      @page { margin: 3mm; }
-      body { font-family: sans-serif; width: 58mm; margin: 0 auto; padding: 6px 4px; color: #111; text-align: center; }
-      img { display: none; }
-      .badge-lunas { border: 1px solid #111; display: inline-block; padding: 2px 8px; border-radius: 6px; font-weight: bold; font-size: 10px; margin: 6px 0; }
-      .order-row { display: flex; justify-content: space-between; font-size: 11px; padding: 3px 0; border-bottom: 1px dashed #999; text-align: left; }
+      @page { margin: 8mm; }
+      * { box-sizing: border-box; }
+      body { font-family: sans-serif; width: 100%; margin: 0; padding: 12px; color: #111; text-align: center; font-size: 16px; line-height: 1.45; }
+      img { width: 64px !important; height: 64px !important; border-radius: 50%; margin: 0 auto 8px !important; display: block !important; }
+      strong { font-size: 20px !important; }
+      div { font-size: 15px !important; }
+      .badge-lunas { border: 1.5px solid #111; display: inline-block; padding: 4px 14px; border-radius: 8px; font-weight: bold; font-size: 14px !important; margin: 10px 0; }
+      .order-row { display: flex; justify-content: space-between; font-size: 16px !important; padding: 8px 0; border-bottom: 1px dashed #777; text-align: left; }
     </style></head><body>${area.innerHTML}</body></html>`);
   w.document.close();
   w.focus();
