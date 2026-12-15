@@ -320,13 +320,8 @@ window.openCheckout = () => {
     </div>
     <div id="cashCalcBox" class="verify-box" style="display:${payMethod === 'TUNAI' ? 'block' : 'none'};margin-top:10px;">
       <span class="opt-label" style="margin-top:0;">Uang Tunai Diterima</span>
-      <div class="chip-row" style="margin-bottom:8px;">
-        <button type="button" class="chip-btn" onclick="setQuickCash(${sub})">Uang Pas</button>
-        <button type="button" class="chip-btn" onclick="setQuickCash(20000)">20rb</button>
-        <button type="button" class="chip-btn" onclick="setQuickCash(50000)">50rb</button>
-        <button type="button" class="chip-btn" onclick="setQuickCash(100000)">100rb</button>
-      </div>
-      <input type="number" id="cashPaidInp" inputmode="numeric" class="note-input" style="margin-top:0;" value="${window.cashReceivedAmt || ""}" oninput="updateCashChange(${sub})" placeholder="Ketik nominal uang diterima (Rp)..." />
+      <div id="cashQuickRow" class="chip-row" style="margin-bottom:8px;">${buildSmartCashChips(sub, window.cashReceivedAmt)}</div>
+      <input type="text" id="cashPaidInp" inputmode="numeric" pattern="[0-9]*" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-lpignore="true" class="note-input" style="margin-top:0;font-size:15px;font-weight:700;letter-spacing:0.5px;" value="${window.cashReceivedAmt || ""}" oninput="updateCashChange(${sub})" placeholder="Ketik nominal uang (contoh: 50000)..." />
       <div id="cashChangeInfo" style="margin-top:8px;font-size:13px;font-weight:700;color:var(--espresso);"></div>
     </div>
     <button class="btn-primary" onclick="triggerVerifyStep()">Pesan Sekarang</button>${isAdmUrl() ? `<button class="btn-primary" style="background:var(--surface);color:var(--espresso);border:1.5px solid var(--espresso);margin-top:8px;" onclick="jumpToAdminFromCart()">Kembali ke Panel Kasir</button>` : ""}${renderMyOrdersTrackerHtml()}</div>`;
@@ -334,16 +329,40 @@ window.openCheckout = () => {
   if (payMethod === "TUNAI") updateCashChange(sub);
 };
 
-window.setQuickCash = (amt) => {
+function buildSmartCashChips(sub, activeAmt) {
+  const opts = new Set([sub]);
+  const next5k = Math.ceil((sub + 1) / 5000) * 5000;
+  const next10k = Math.ceil((sub + 1) / 10000) * 10000;
+  if (next5k > sub) opts.add(next5k);
+  if (next10k > sub) opts.add(next10k);
+  [10000, 20000, 50000, 100000, 150000, 200000].forEach(n => { if (n > sub) opts.add(n); });
+  return Array.from(opts).sort((a, b) => a - b).slice(0, 5).map(amt => {
+    const lbl = amt === sub ? "Uang Pas" : (amt >= 1000 ? (amt / 1000) + "rb" : rp(amt));
+    const isAct = Number(activeAmt) === amt ? "active" : "";
+    return `<button type="button" class="chip-btn cash-chip ${isAct}" data-amt="${amt}" style="transition:transform .12s ease,background .15s ease;" onclick="setQuickCash(${amt}, this)">${lbl}</button>`;
+  }).join("");
+}
+
+window.setQuickCash = (amt, el) => {
   window.cashReceivedAmt = amt;
   const inp = document.getElementById("cashPaidInp");
-  if (inp) inp.value = amt;
+  if (inp) inp.value = String(amt);
+  if (el) {
+    el.style.transform = "scale(0.94)";
+    setTimeout(() => { el.style.transform = ""; }, 130);
+  }
   const sub = cartItems.reduce((s, c) => s + c.price * c.qty, 0);
   updateCashChange(sub);
 };
 window.updateCashChange = (sub) => {
-  const val = Number(document.getElementById("cashPaidInp")?.value || 0);
+  const inp = document.getElementById("cashPaidInp");
+  const cleanDigits = String(inp?.value || "").replace(/\D/g, "");
+  if (inp && inp.value !== cleanDigits) inp.value = cleanDigits;
+  const val = Number(cleanDigits || 0);
   window.cashReceivedAmt = val;
+  document.querySelectorAll(".cash-chip").forEach(btn => {
+    btn.classList.toggle("active", Number(btn.dataset.amt) === val && val > 0);
+  });
   const info = document.getElementById("cashChangeInfo");
   if (!info) return;
   if (!val) { info.innerHTML = '<span style="color:var(--muted);font-weight:500;">Pilih nominal cepat atau ketik uang diterima</span>'; return; }
@@ -380,7 +399,7 @@ window.triggerVerifyStep = () => {
   if (!rawTbl) { showToast("Mohon isi nomor meja dulu"); return; }
   selectedTable = /^\d+$/.test(rawTbl) ? `Meja ${rawTbl.padStart(2, "0")}` : rawTbl;
   const sub = cartItems.reduce((s, c) => s + c.price * c.qty, 0);
-  const paid = payMethod === "TUNAI" ? Number(document.getElementById("cashPaidInp")?.value || window.cashReceivedAmt || sub) : 0;
+  const paid = payMethod === "TUNAI" ? Number(String(document.getElementById("cashPaidInp")?.value || window.cashReceivedAmt || sub).replace(/\D/g, "")) : 0;
   if (payMethod === "TUNAI" && paid < sub) { showToast("Nominal uang tunai kurang dari total bayar!"); return; }
   const chg = payMethod === "TUNAI" ? Math.max(0, paid - sub) : 0;
   window.cashReceivedAmt = paid;
@@ -1172,7 +1191,7 @@ window.addEventListener("hashchange", () => { if (isAdmUrl()) openAdminFloat(); 
 if (isAdmUrl()) openAdminFloat();
 renderMenu();
 
-const APP_VER = "130";
+const APP_VER = "131";
 async function checkAppUpdate() {
   try {
     const res = await fetch("version.json?t=" + Date.now(), { cache: "no-store" });
