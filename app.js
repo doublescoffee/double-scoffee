@@ -524,11 +524,11 @@ window.printReceiptClean = (orderId) => {
     <style>
       @page { margin: 0; }
       * { box-sizing: border-box; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
-      body { margin: 0; font-family: sans-serif; background: #F7F4EF; color: #2B1B12; height: auto; max-height: 265mm; overflow: hidden; display: block; page-break-inside: avoid; }
+      body { margin: 0; font-family: sans-serif; background: #F7F4EF; color: #2B1B12; height: 268mm; max-height: 268mm; overflow: hidden; display: flex; flex-direction: column; page-break-inside: avoid; }
       .hdr { background: #2B1B12; color: #F7F4EF; text-align: center; padding: 24px 20px 52px; }
       .hdr h1 { margin: 0; font-family: Georgia, serif; font-size: 26px; letter-spacing: 1px; }
       .hdr p { margin: 6px 0 0; font-size: 12px; letter-spacing: 1.5px; opacity: 0.78; }
-      .card { background: #FFFFFF; border: 1.5px solid #E4DCD3; border-radius: 24px; margin: -38px 22px 18px; padding: 26px 24px; display: block; }
+      .card { background: #FFFFFF; border: 1.5px solid #E4DCD3; border-radius: 24px; margin: -38px 22px 16px; padding: 28px 24px 24px; flex: 1; display: flex; flex-direction: column; }
       .chk { width: 54px; height: 54px; border-radius: 50%; background: #E8F5E9; color: #2E7D32; font-size: 28px; font-weight: bold; display: flex; align-items: center; justify-content: center; margin: 0 auto 12px; }
       .ok { text-align: center; color: #2E7D32; font-weight: 700; font-size: 15px; letter-spacing: 0.5px; }
       .amt { text-align: center; font-size: 32px; font-weight: 800; margin: 6px 0 4px; }
@@ -537,7 +537,7 @@ window.printReceiptClean = (orderId) => {
       .row span { color: #7D6B61; }
       .dash { border-top: 2px dashed #D4C9BE; margin: 16px 0; }
       .sec { font-size: 12px; font-weight: 700; color: #8C583A; letter-spacing: 0.8px; margin-bottom: 6px; }
-      .tot { background: #F7F4EF; border-radius: 14px; padding: 14px 16px; display: flex; justify-content: space-between; font-size: 16px; font-weight: 800; margin-top: 24px; }
+      .tot { background: #F7F4EF; border-radius: 14px; padding: 14px 16px; display: flex; justify-content: space-between; font-size: 16px; font-weight: 800; margin-top: auto; }
       .ft { text-align: center; font-size: 11px; color: #7D6B61; padding: 0 20px 22px; }
     </style></head><body>
       <div class="hdr"><h1>DOUBLE'S COFFEE</h1><p>BUKTI TRANSAKSI PEMBAYARAN</p></div>
@@ -989,7 +989,7 @@ window.addEventListener("hashchange", () => { if (isAdmUrl()) openAdminFloat(); 
 if (isAdmUrl()) openAdminFloat();
 renderMenu();
 
-const APP_VER = "118";
+const APP_VER = "119";
 async function checkAppUpdate() {
   try {
     const res = await fetch("version.json?t=" + Date.now(), { cache: "no-store" });
