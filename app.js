@@ -390,7 +390,7 @@ function renderBuyerWaiting(data) {
       <div id="qrcode" style="display:flex;justify-content:center;margin:12px 0;"></div>
       <div style="font-size:11px;color:var(--muted);line-height:1.45;">${dynQris ? "Scan QRIS di atas — nominal <strong>" + rp(data.total) + "</strong> otomatis terisi. Tunjukkan bukti bayar ke kasir untuk konfirmasi." : "QRIS resmi belum diunggah oleh admin di pengaturan kasir."}</div>
       </div>${isAdmUrl() ? `<button class="btn-primary" style="background:var(--surface);color:var(--espresso);border:1.5px solid var(--espresso);margin-top:8px;" onclick="jumpToAdminFromCart()">Kembali ke Panel Kasir</button>` : ""}</div>`;
-    if (dynQris) new QRCode(document.getElementById("qrcode"), { text: dynQris, width: 195, height: 195 });
+    if (dynQris) new QRCode(document.getElementById("qrcode"), { text: dynQris, width: 205, height: 205, correctLevel: QRCode.CorrectLevel.L });
   } else {
     sheet.innerHTML = `<div class="sheet-sticky-head"><div class="sheet-head" style="margin-bottom:0;"><h2 style="font-size:16px;">Instruksi Bayar Tunai</h2><button class="close-btn" onclick="closeModal()">✕</button></div></div><div class="sheet-scroll-body">
       <div class="qris-box" style="margin-bottom:10px;">
@@ -660,7 +660,7 @@ window.renderQrisSettingsBox = () => {
     st.innerHTML = "✅ QRIS Resmi Double's Coffee Aktif (Nominal Otomatis)";
     st.style.color = "#2E7D32";
     pv.innerHTML = "";
-    new QRCode(pv, { text: SAVED_QRIS_RAW, width: 150, height: 150 });
+    new QRCode(pv, { text: SAVED_QRIS_RAW, width: 160, height: 160, correctLevel: QRCode.CorrectLevel.L });
   } else {
     st.innerHTML = "⚠️ Belum ada foto QRIS diunggah. Silakan pilih foto QRIS owner di atas.";
     st.style.color = "#C62828";
@@ -1081,7 +1081,7 @@ window.addEventListener("hashchange", () => { if (isAdmUrl()) openAdminFloat(); 
 if (isAdmUrl()) openAdminFloat();
 renderMenu();
 
-const APP_VER = "125";
+const APP_VER = "126";
 async function checkAppUpdate() {
   try {
     const res = await fetch("version.json?t=" + Date.now(), { cache: "no-store" });
