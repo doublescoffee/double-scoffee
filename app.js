@@ -234,6 +234,13 @@ function saveMyOrderId(id) {
   const list = [id, ...getMyOrderIds().filter(x => x !== id)].slice(0, 10);
   localStorage.setItem("dc_my_orders", JSON.stringify(list));
 }
+function fmtOrdItems(items) {
+  return (items || []).map(i => {
+    const cleanName = String(i.name || "").replace(" (Regular)", "");
+    return `<div style="padding:2px 0;border-bottom:1px dashed rgba(43,27,18,0.08);display:flex;gap:6px;"><strong style="color:var(--roast);min-width:22px;">${i.qty}x</strong><span>${cleanName}</span></div>`;
+  }).join("");
+}
+
 function renderMyOrdersTrackerHtml() {
   const ids = getMyOrderIds();
   const myList = ids.map(id => allOrdersCache.find(o => o.orderId === id)).filter(Boolean);
@@ -1063,13 +1070,7 @@ onValue(ref(db, "orders"), (snap) => {
     else { lbl.textContent = "Pesanan Selesai"; cnt.textContent = String(selesai.length); }
   }
 
-  function fmtOrdItems(items) {
-  return (items || []).map(i => {
-    const cleanName = String(i.name || "").replace(" (Regular)", "");
-    return `<div style="padding:2px 0;border-bottom:1px dashed rgba(43,27,18,0.08);display:flex;gap:6px;"><strong style="color:var(--roast);min-width:22px;">${i.qty}x</strong><span>${cleanName}</span></div>`;
-  }).join("");
-}
-  window.renderKasirOrders = () => {
+    window.renderKasirOrders = () => {
     const masukAll = allOrdersCache.filter(o => o.status === "PENDING");
     const masukFiltered = masukSearchQuery
       ? masukAll.filter(o => (o.orderId || "").toLowerCase().includes(masukSearchQuery) || (o.customerName || "").toLowerCase().includes(masukSearchQuery))
@@ -1201,7 +1202,7 @@ window.addEventListener("hashchange", () => { if (isAdmUrl()) openAdminFloat(); 
 if (isAdmUrl()) openAdminFloat();
 renderMenu();
 
-const APP_VER = "132";
+const APP_VER = "133";
 async function checkAppUpdate() {
   try {
     const res = await fetch("version.json?t=" + Date.now(), { cache: "no-store" });
