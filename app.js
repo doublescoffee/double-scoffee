@@ -379,6 +379,35 @@ window.submitFinalOrder = async (subtotal) => {
   });
 };
 
+window.downloadQrisPNG = (orderId, totalAmt) => {
+  const cv = document.querySelector("#qrcode canvas");
+  const im = document.querySelector("#qrcode img");
+  const src = cv ? cv.toDataURL("image/png") : (im ? im.src : "");
+  if (!src) return showToast("Gambar QRIS belum siap");
+  const out = document.createElement("canvas");
+  out.width = 520; out.height = 640;
+  const ctx = out.getContext("2d");
+  ctx.fillStyle = "#F7F4EF"; ctx.fillRect(0, 0, 520, 640);
+  ctx.fillStyle = "#FFFFFF"; ctx.beginPath(); ctx.roundRect(28, 28, 464, 584, 24); ctx.fill();
+  ctx.fillStyle = "#2B1B12"; ctx.textAlign = "center";
+  ctx.font = "bold 24px Georgia, serif"; ctx.fillText("DOUBLE S COFFEE", 260, 80);
+  ctx.font = "15px sans-serif"; ctx.fillStyle = "#7D6B61"; ctx.fillText(`QRIS Pembayaran • ${orderId}`, 260, 108);
+  ctx.fillStyle = "#8C583A"; ctx.font = "bold 28px sans-serif"; ctx.fillText(rp(totalAmt), 260, 150);
+  const qImg = new Image();
+  qImg.onload = () => {
+    ctx.drawImage(qImg, 95, 175, 330, 330);
+    ctx.fillStyle = "#7D6B61"; ctx.font = "14px sans-serif";
+    ctx.fillText("Scan dengan DANA / GoPay / Mobile Banking", 260, 545);
+    ctx.fillText("Nominal otomatis terisi tanpa biaya tambahan", 260, 568);
+    const a = document.createElement("a");
+    a.href = out.toDataURL("image/png");
+    a.download = `QRIS-${orderId}.png`;
+    a.click();
+    showToast("Gambar QRIS berhasil didownload!");
+  };
+  qImg.src = src;
+};
+
 function renderBuyerWaiting(data) {
   const sheet = document.getElementById("sheetContent");
   if (data.method === "QRIS") {
@@ -388,7 +417,8 @@ function renderBuyerWaiting(data) {
       <div style="font-size:11.5px;color:var(--muted);margin-top:2px;">A/N ${data.customerName} • ${data.table} (${data.orderId})</div>
       <div class="qris-amount">${rp(data.total)}</div>
       <div id="qrcode" style="display:flex;justify-content:center;margin:12px 0;"></div>
-      <div style="font-size:11px;color:var(--muted);line-height:1.45;">${dynQris ? "Scan QRIS di atas — nominal <strong>" + rp(data.total) + "</strong> otomatis terisi. Tunjukkan bukti bayar ke kasir untuk konfirmasi." : "QRIS resmi belum diunggah oleh admin di pengaturan kasir."}</div>
+      <div style="font-size:11px;color:var(--muted);line-height:1.45;margin-bottom:10px;">${dynQris ? "Scan QRIS di atas — nominal <strong>" + rp(data.total) + "</strong> otomatis terisi. Tunjukkan bukti bayar ke kasir untuk konfirmasi." : "QRIS resmi belum diunggah oleh admin di pengaturan kasir."}</div>
+      ${dynQris ? `<button class="btn-primary" style="background:var(--roast);padding:10px;font-size:12px;margin-top:0;" onclick="downloadQrisPNG('${data.orderId}', ${data.total})">⬇ Download Gambar QRIS</button>` : ""}
       </div>${isAdmUrl() ? `<button class="btn-primary" style="background:var(--surface);color:var(--espresso);border:1.5px solid var(--espresso);margin-top:8px;" onclick="jumpToAdminFromCart()">Kembali ke Panel Kasir</button>` : ""}</div>`;
     if (dynQris) new QRCode(document.getElementById("qrcode"), { text: dynQris, width: 205, height: 205, correctLevel: QRCode.CorrectLevel.L });
   } else {
@@ -781,8 +811,9 @@ window.switchAdmTab = (tab, el) => {
   document.querySelectorAll(".adm-tab-btn").forEach(b => b.classList.remove("active"));
   document.getElementById("admPanel-" + tab).classList.add("active");
   el.classList.add("active");
-  const lbl = document.getElementById("topRightLabel");
+  const lbl = document.getElementById("topRightLabel"), cnt = document.getElementById("topCountText");
   if (lbl) lbl.textContent = tab === "masuk" ? "Pesanan Masuk" : (tab === "antrean" ? "Antrean ACC" : (tab === "proses" ? "Pesanan Diproses" : "Pesanan Selesai"));
+  if (cnt && window.tabCounts) cnt.textContent = String(window.tabCounts[tab] ?? 0);
 };
 
 let enteredPin = "", lockTimer = null;
@@ -946,6 +977,7 @@ onValue(ref(db, "orders"), (snap) => {
   });
   if (document.getElementById("topOmzetText")) document.getElementById("topOmzetText").textContent = rp(omzet);
   const lbl = document.getElementById("topRightLabel"), cnt = document.getElementById("topCountText");
+  window.tabCounts = { masuk: masuk.length, antrean: antrean.length, proses: proses.length, selesai: selesai.length };
   if (lbl && cnt) {
     if (activeAdmTab === "masuk") { lbl.textContent = "Pesanan Masuk"; cnt.textContent = String(masuk.length); }
     else if (activeAdmTab === "antrean") { lbl.textContent = "Antrean ACC"; cnt.textContent = String(antrean.length); }
@@ -1085,7 +1117,7 @@ window.addEventListener("hashchange", () => { if (isAdmUrl()) openAdminFloat(); 
 if (isAdmUrl()) openAdminFloat();
 renderMenu();
 
-const APP_VER = "127";
+const APP_VER = "128";
 async function checkAppUpdate() {
   try {
     const res = await fetch("version.json?t=" + Date.now(), { cache: "no-store" });
