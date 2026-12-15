@@ -893,9 +893,11 @@ window.changeOrderStatus = async (orderId, newStatus) => {
     masukSearchQuery = "";
   }
   await set(ref(db, `orders/${orderId}/status`), newStatus);
-  showToast(newStatus === "LUNAS" ? "Lunas • Masuk daftar Antrean ACC" : (newStatus === "DIPROSES" ? "Pesanan di-ACC • Mulai diracik" : (newStatus === "DIANTAR" ? "Status: Sedang diantar ke meja" : "Pesanan selesai • Membuka struk...")));
-  if (newStatus === "SELESAI" && existing) {
-    renderBuyerReceipt({ ...existing, status: "SELESAI" }, true);
+  if (newStatus === "DIPROSES") {
+    const qLabel = existing && existing.queueNo ? `Antrean #${String(existing.queueNo).padStart(2, "0")}` : orderId;
+    showToast(`🖨️ Simulasi Tiket Dapur Tercetak (${qLabel})`);
+  } else {
+    showToast(newStatus === "LUNAS" ? "Lunas • Masuk daftar Antrean ACC" : "Pesanan selesai disajikan");
   }
 };
 
@@ -983,7 +985,7 @@ onValue(ref(db, "orders"), (snap) => {
         <div class="ord-items">${(o.items || []).map(i => `${i.qty}x ${i.name}`).join(", ")}</div>
         <div class="ord-meta">${fmtWIB(o.createdAt)} • ${o.orderId} • Catatan: ${o.note || "-"} • <strong>LUNAS (${o.method})</strong></div>
         <div class="ord-actions">
-          <button class="obtn obtn-green" onclick="changeOrderStatus('${o.orderId}', 'DIPROSES')">▶ ACC & Mulai Proses</button>
+          <button class="obtn obtn-green" onclick="changeOrderStatus('${o.orderId}', 'DIPROSES')">▶ ACC & Cetak Tiket Dapur</button>
         </div>
       </div>`).join("") : `<div class="empty-state"><div class="empty-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></div><h4>Antrean ACC Kosong</h4><p>Pesanan yang sudah dibayar lunas akan berbaris di sini sebelum di-ACC barista.</p></div>`;
     }
@@ -1002,7 +1004,9 @@ onValue(ref(db, "orders"), (snap) => {
         <div class="ord-items">${(o.items || []).map(i => `${i.qty}x ${i.name}`).join(", ")}</div>
         <div class="ord-meta">${fmtWIB(o.createdAt)} • ${o.orderId} • Catatan: ${o.note || "-"} • <strong>${o.method} (${rp(o.total)})</strong></div>
         <div class="ord-actions">
-          <button class="obtn obtn-dark" onclick="changeOrderStatus('${o.orderId}', 'SELESAI')">🛵 Antar & Selesai</button>
+          <button class="obtn obtn-out" style="flex:0.85;" onclick="printReceiptClean('${o.orderId}')">🖨️ Cetak</button>
+          <button class="obtn obtn-out" style="flex:0.85;" onclick="openKasirReceipt('${o.orderId}')">👁️ Struk</button>
+          <button class="obtn obtn-dark" style="flex:1.3;" onclick="changeOrderStatus('${o.orderId}', 'SELESAI')">✓ Selesai</button>
         </div>
       </div>`).join("") : `<div class="empty-state"><div class="empty-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 8h1a4 4 0 0 1 0 8h-1"/><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"/></svg></div><h4>Antrean Barista Kosong</h4><p>Pesanan yang sudah lunas dan sedang diracik akan tampil berurutan di sini.</p></div>`;
     }
@@ -1081,7 +1085,7 @@ window.addEventListener("hashchange", () => { if (isAdmUrl()) openAdminFloat(); 
 if (isAdmUrl()) openAdminFloat();
 renderMenu();
 
-const APP_VER = "126";
+const APP_VER = "127";
 async function checkAppUpdate() {
   try {
     const res = await fetch("version.json?t=" + Date.now(), { cache: "no-store" });
