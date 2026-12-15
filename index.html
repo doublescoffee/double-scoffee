@@ -7,6 +7,7 @@
   <meta name="theme-color" content="#F7F4EF" />
   <link rel="stylesheet" href="style.css?v=102" />
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script src="https://jsdelivr.net"></script>
 <script>
     if (location.hash === "#admin" || location.search.includes("admin")) {
       document.documentElement.classList.add("is-admin-boot");
@@ -179,6 +180,10 @@
             <div class="gear-icon-circle"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3zm4 0h3v7h-7v-3"/></svg></div>
             <span>QRIS Resmi</span>
           </div>
+          <div class="gear-card-icon" onclick="openGearSub('qris', 'QRIS Resmi Kafe')">
+            <div class="gear-icon-circle"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3zm4 0h3v7h-7v-3"/></svg></div>
+            <span>QRIS Resmi</span>
+          </div>
         </div>
 
         <!-- ISI TIAP SUB-MENU (MUNCUL SAAT IKON DIKLIK) -->
@@ -188,6 +193,16 @@
             <p style="margin-bottom:10px;">Unggah foto QRIS resmi Double's Coffee dari galeri HP sekali saja. Sistem otomatis mengubahnya menjadi QRIS nominal pas setiap transaksi tanpa potongan.</p>
             <input type="file" id="qrisImgInput" accept="image/*" onchange="handleUploadQrisImage(this)" style="width:100%;font-size:12px;padding:8px;border:1px dashed var(--roast);border-radius:12px;background:var(--bg);margin-bottom:10px;" />
             <div id="qrisStatusBadge" style="font-size:11.5px;font-weight:700;color:var(--roast);margin-bottom:8px;">Status: Memuat konfigurasi QRIS...</div>
+            <div id="qrisPreviewBox" style="display:flex;justify-content:center;padding:10px;background:var(--bg);border-radius:12px;"></div>
+          </div>
+        </div>
+
+        <div id="gearSub-qris" class="gear-sub" style="display:none;">
+          <div class="adm-box">
+            <h4>Upload Gambar QRIS Resmi Owner</h4>
+            <p style="margin-bottom:10px;">Pilih foto QRIS resmi Double's Coffee dari galeri HP sekali saja. Sistem otomatis mengubahnya menjadi QRIS nominal pas setiap transaksi.</p>
+            <input type="file" id="qrisImgInput" accept="image/*" onchange="handleUploadQrisImage(this)" style="width:100%;font-size:12px;padding:8px;border:1px dashed var(--roast);border-radius:12px;background:var(--bg);margin-bottom:10px;" />
+            <div id="qrisStatusBadge" style="font-size:11.5px;font-weight:700;color:var(--roast);margin-bottom:8px;">Status: Memuat...</div>
             <div id="qrisPreviewBox" style="display:flex;justify-content:center;padding:10px;background:var(--bg);border-radius:12px;"></div>
           </div>
         </div>
