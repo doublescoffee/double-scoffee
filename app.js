@@ -517,46 +517,46 @@ window.printReceiptClean = (orderId) => {
   const d = allOrdersCache.find(x => x.orderId === orderId);
   if (!d) return showToast("Data struk tidak ditemukan");
   const qStr = d.queueNo ? `#${String(d.queueNo).padStart(2, "0")}` : "-";
-  const itemsHtml = (d.items || []).map(i => `<div style="display:flex;justify-content:space-between;padding:5px 0;font-size:14px;font-weight:700;color:#2B1B12;"><span>${i.qty}x ${i.name}</span><span>${rp(i.price * i.qty)}</span></div>`).join("");
-  const w = window.open("", "_blank", "width=420,height=780");
+  const itemsHtml = (d.items || []).map(i => `<div style="display:flex;justify-content:space-between;gap:6px;padding:3px 0;font-size:10.5px;font-weight:700;"><span>${i.qty}x ${i.name}</span><span style="white-space:nowrap;">${rp(i.price * i.qty)}</span></div>`).join("");
+  const w = window.open("", "_blank", "width=260,height=600");
   if (!w) return window.print();
   w.document.write(`<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Struk ${orderId}</title>
     <style>
-      @page { margin: 0; }
+      @page { size: 58mm auto; margin: 0; }
       * { box-sizing: border-box; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
-      body { margin: 0; font-family: sans-serif; background: #F7F4EF; color: #2B1B12; height: 268mm; max-height: 268mm; overflow: hidden; display: flex; flex-direction: column; page-break-inside: avoid; }
-      .hdr { background: #2B1B12; color: #F7F4EF; text-align: center; padding: 24px 20px 52px; }
-      .hdr h1 { margin: 0; font-family: Georgia, serif; font-size: 26px; letter-spacing: 1px; }
-      .hdr p { margin: 6px 0 0; font-size: 12px; letter-spacing: 1.5px; opacity: 0.78; }
-      .card { background: #FFFFFF; border: 1.5px solid #E4DCD3; border-radius: 24px; margin: -38px 22px 16px; padding: 28px 24px 24px; flex: 1; display: flex; flex-direction: column; }
-      .chk { width: 54px; height: 54px; border-radius: 50%; background: #E8F5E9; color: #2E7D32; font-size: 28px; font-weight: bold; display: flex; align-items: center; justify-content: center; margin: 0 auto 12px; }
-      .ok { text-align: center; color: #2E7D32; font-weight: 700; font-size: 15px; letter-spacing: 0.5px; }
-      .amt { text-align: center; font-size: 32px; font-weight: 800; margin: 6px 0 4px; }
-      .dt { text-align: center; font-size: 12px; color: #7D6B61; padding-bottom: 18px; border-bottom: 1px solid #EFEAE4; margin-bottom: 14px; }
-      .row { display: flex; justify-content: space-between; padding: 5px 0; font-size: 13.5px; }
-      .row span { color: #7D6B61; }
-      .dash { border-top: 2px dashed #D4C9BE; margin: 16px 0; }
-      .sec { font-size: 12px; font-weight: 700; color: #8C583A; letter-spacing: 0.8px; margin-bottom: 6px; }
-      .tot { background: #F7F4EF; border-radius: 14px; padding: 14px 16px; display: flex; justify-content: space-between; font-size: 16px; font-weight: 800; margin-top: auto; }
-      .ft { text-align: center; font-size: 11px; color: #7D6B61; padding: 0 20px 22px; }
+      body { width: 58mm; margin: 0; padding: 0 0 6mm; font-family: sans-serif; background: #FFFFFF; color: #111; }
+      .hdr { background: #2B1B12; color: #F7F4EF; text-align: center; padding: 10px 6px 18px; }
+      .hdr h1 { margin: 0; font-family: Georgia, serif; font-size: 14px; letter-spacing: 0.6px; }
+      .hdr p { margin: 2px 0 0; font-size: 8px; letter-spacing: 0.8px; opacity: 0.85; }
+      .card { background: #FFFFFF; border: 1px solid #CCC; border-radius: 10px; margin: -10px 5px 6px; padding: 10px 8px; }
+      .chk { width: 22px; height: 22px; border-radius: 50%; background: #E8F5E9; color: #2E7D32; font-size: 13px; font-weight: bold; display: flex; align-items: center; justify-content: center; margin: 0 auto 4px; border: 1px solid #2E7D32; }
+      .ok { text-align: center; color: #2E7D32; font-weight: 700; font-size: 9.5px; }
+      .amt { text-align: center; font-size: 16px; font-weight: 800; margin: 2px 0; }
+      .dt { text-align: center; font-size: 8.5px; color: #555; padding-bottom: 6px; border-bottom: 1px solid #DDD; margin-bottom: 6px; }
+      .row { display: flex; justify-content: space-between; padding: 2px 0; font-size: 9.5px; }
+      .row span { color: #555; }
+      .dash { border-top: 1px dashed #888; margin: 6px 0; }
+      .sec { font-size: 8.5px; font-weight: 700; color: #2B1B12; margin-bottom: 3px; }
+      .tot { background: #F4EFEA; border: 1px solid #DDD; border-radius: 6px; padding: 6px 8px; display: flex; justify-content: space-between; font-size: 11px; font-weight: 800; margin-top: 6px; }
+      .ft { text-align: center; font-size: 8px; color: #555; padding: 2px 6px 0; }
     </style></head><body>
-      <div class="hdr"><h1>DOUBLE'S COFFEE</h1><p>BUKTI TRANSAKSI PEMBAYARAN</p></div>
+      <div class="hdr"><h1>DOUBLE'S COFFEE</h1><p>BUKTI TRANSAKSI</p></div>
       <div class="card">
         <div class="chk">✓</div>
         <div class="ok">TRANSAKSI BERHASIL</div>
         <div class="amt">${rp(d.total)}</div>
         <div class="dt">${fmtWIB(d.createdAt, true)}</div>
-        <div class="row"><span>No. Referensi</span><strong>${d.orderId}</strong></div>
-        <div class="row"><span>Nomor Antrean</span><strong>${qStr}</strong></div>
-        <div class="row"><span>Nama Pemesan</span><strong>${d.customerName || "Pelanggan"}</strong></div>
-        <div class="row"><span>Nomor Meja</span><strong>${d.table || "-"}</strong></div>
-        <div class="row"><span>Metode Bayar</span><strong>${d.method === "QRIS" ? "QRIS Otomatis (Lunas)" : "Cash / Tunai (Lunas)"}</strong></div>
+        <div class="row"><span>No. Ref</span><strong>${d.orderId}</strong></div>
+        <div class="row"><span>Antrean</span><strong>${qStr}</strong></div>
+        <div class="row"><span>Pemesan</span><strong>${d.customerName || "Pelanggan"}</strong></div>
+        <div class="row"><span>Meja</span><strong>${d.table || "-"}</strong></div>
+        <div class="row"><span>Metode</span><strong>${d.method} (Lunas)</strong></div>
         <div class="dash"></div>
         <div class="sec">RINCIAN PESANAN</div>
         ${itemsHtml}
-        <div class="tot"><span>Total Pembayaran</span><span>${rp(d.total)}</span></div>
+        <div class="tot"><span>Total Bayar</span><span>${rp(d.total)}</span></div>
       </div>
-      <div class="ft">Simpan bukti transaksi ini sebagai referensi pesanan Anda.</div>
+      <div class="ft">Terima kasih telah memesan di Double's Coffee</div>
     </body></html>`);
   w.document.close();
   w.focus();
@@ -989,7 +989,7 @@ window.addEventListener("hashchange", () => { if (isAdmUrl()) openAdminFloat(); 
 if (isAdmUrl()) openAdminFloat();
 renderMenu();
 
-const APP_VER = "119";
+const APP_VER = "120";
 async function checkAppUpdate() {
   try {
     const res = await fetch("version.json?t=" + Date.now(), { cache: "no-store" });
