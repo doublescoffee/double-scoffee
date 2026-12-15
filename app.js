@@ -359,7 +359,7 @@ window.triggerVerifyStep = () => {
 };
 
 window.submitFinalOrder = async (subtotal) => {
-  const uniqueCode = payMethod === "QRIS" ? Math.floor(Math.random() * 89) + 11 : 0;
+  const uniqueCode = 0;
   const total = subtotal + uniqueCode;
   const orderId = "DC-" + Date.now().toString().slice(-6);
   const items = cartItems.map(c => ({ name: `${c.name} (${c.variant})`, qty: c.qty, price: c.price }));
@@ -382,12 +382,15 @@ window.submitFinalOrder = async (subtotal) => {
 function renderBuyerWaiting(data) {
   const sheet = document.getElementById("sheetContent");
   if (data.method === "QRIS") {
+    const dynQris = buildDynamicQRIS(SAVED_QRIS_RAW, data.total);
     sheet.innerHTML = `<div class="sheet-sticky-head"><div class="sheet-head" style="margin-bottom:0;"><h2 style="font-size:16px;">Pembayaran QRIS</h2><button class="close-btn" onclick="closeModal()">✕</button></div></div><div class="sheet-scroll-body">
-      <div class="qris-box"><div style="font-size:12px;color:var(--muted);">A/N ${data.customerName} • ${data.table}</div>
-      <div class="qris-amount">${rp(data.total)}</div><div id="qrcode" style="display:flex;justify-content:center;margin:14px 0;"></div>
-      <div style="font-size:11px;color:var(--muted);margin-bottom:10px;">Struk digital muncul otomatis setelah transfer diterima.</div>
-      <button class="btn-primary" style="background:#2E7D32;padding:10px;font-size:12px;" onclick="simulateQrPaid('${data.orderId}')">⚡ Simulasi Scan & Bayar QRIS</button></div>${isAdmUrl() ? `<button class="btn-primary" style="background:var(--surface);color:var(--espresso);border:1.5px solid var(--espresso);margin-top:8px;" onclick="jumpToAdminFromCart()">Kembali ke Panel Kasir</button>` : ""}</div>`;
-    new QRCode(document.getElementById("qrcode"), { text: `DOUBLES-COFFEE|${data.orderId}|${data.total}`, width: 175, height: 175 });
+      <div class="qris-box"><div style="font-size:11.5px;font-weight:700;color:var(--espresso);">DOUBLE S COFFEE</div>
+      <div style="font-size:11.5px;color:var(--muted);margin-top:2px;">A/N ${data.customerName} • ${data.table} (${data.orderId})</div>
+      <div class="qris-amount">${rp(data.total)}</div>
+      <div id="qrcode" style="display:flex;justify-content:center;margin:12px 0;"></div>
+      <div style="font-size:11px;color:var(--muted);line-height:1.45;">${dynQris ? "Scan QRIS di atas — nominal <strong>" + rp(data.total) + "</strong> otomatis terisi. Tunjukkan bukti bayar ke kasir untuk konfirmasi." : "QRIS resmi belum diunggah oleh admin di pengaturan kasir."}</div>
+      </div>${isAdmUrl() ? `<button class="btn-primary" style="background:var(--surface);color:var(--espresso);border:1.5px solid var(--espresso);margin-top:8px;" onclick="jumpToAdminFromCart()">Kembali ke Panel Kasir</button>` : ""}</div>`;
+    if (dynQris) new QRCode(document.getElementById("qrcode"), { text: dynQris, width: 195, height: 195 });
   } else {
     sheet.innerHTML = `<div class="sheet-sticky-head"><div class="sheet-head" style="margin-bottom:0;"><h2 style="font-size:16px;">Instruksi Bayar Tunai</h2><button class="close-btn" onclick="closeModal()">✕</button></div></div><div class="sheet-scroll-body">
       <div class="qris-box" style="margin-bottom:10px;">
@@ -621,6 +624,83 @@ window.renderBuyerReceipt = (data, isKasir = false) => {
   showSheetModal(false);
 };
 
+
+let SAVED_QRIS_RAW = "";
+function crc16Qris(str) {
+  let crc = 0xFFFF;
+  for (let i = 0; i < str.length; i++) {
+    crc ^= str.charCodeAt(i) << 8;
+    for (let j = 0; j < 8; j++) {
+      crc = (crc & 0x8000) ? ((crc << 1) ^ 0x1021) : (crc << 1);
+      crc &= 0xFFFF;
+    }
+  }
+  return crc.toString(16).toUpperCase().padStart(4, "0");
+}
+function buildDynamicQRIS(raw, amount) {
+  if (!raw || !raw.startsWith("000201")) return "";
+  let s = raw.trim();
+  if (s.includes("6304")) s = s.slice(0, s.indexOf("6304"));
+  s = s.replace("010211", "010212");
+  const amtStr = String(Math.round(Number(amount || 0)));
+  const tag54 = "54" + String(amtStr.length).padStart(2, "0") + amtStr;
+  if (s.includes("5802ID")) {
+    s = s.replace("5802ID", tag54 + "5802ID");
+  } else {
+    s += tag54;
+  }
+  s += "6304";
+  return s + crc16Qris(s);
+}
+window.renderQrisSettingsBox = () => {
+  const st = document.getElementById("qrisStatusBadge");
+  const pv = document.getElementById("qrisPreviewBox");
+  if (!st || !pv) return;
+  if (SAVED_QRIS_RAW) {
+    st.innerHTML = "✅ QRIS Resmi Double's Coffee Aktif (Nominal Otomatis)";
+    st.style.color = "#2E7D32";
+    pv.innerHTML = "";
+    new QRCode(pv, { text: SAVED_QRIS_RAW, width: 150, height: 150 });
+  } else {
+    st.innerHTML = "⚠️ Belum ada foto QRIS diunggah. Silakan pilih foto QRIS owner di atas.";
+    st.style.color = "#C62828";
+    pv.innerHTML = "<span style='font-size:11px;color:var(--muted);'>Pratinjau QRIS akan tampil di sini</span>";
+  }
+};
+window.handleUploadQrisImage = (inp) => {
+  const file = inp.files && inp.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = (ev) => {
+    const img = new Image();
+    img.onload = async () => {
+      const c = document.createElement("canvas");
+      const maxS = 900;
+      const sc = Math.min(1, maxS / Math.max(img.width, img.height));
+      c.width = Math.round(img.width * sc);
+      c.height = Math.round(img.height * sc);
+      const ctx = c.getContext("2d");
+      ctx.drawImage(img, 0, 0, c.width, c.height);
+      const imgData = ctx.getImageData(0, 0, c.width, c.height);
+      const code = window.jsQR ? jsQR(imgData.data, imgData.width, imgData.height) : null;
+      if (!code || !code.data || !code.data.startsWith("000201")) {
+        showToast("QR tidak terbaca! Pastikan foto QRIS jelas & tidak terpotong.");
+        return;
+      }
+      await set(ref(db, "settings/qrisPayload"), code.data);
+      SAVED_QRIS_RAW = code.data;
+      renderQrisSettingsBox();
+      showToast("QRIS Resmi Double's Coffee berhasil disimpan!");
+    };
+    img.src = ev.target.result;
+  };
+  reader.readAsDataURL(file);
+};
+onValue(ref(db, "settings/qrisPayload"), (snap) => {
+  if (snap.val()) SAVED_QRIS_RAW = String(snap.val());
+  renderQrisSettingsBox();
+});
+
 let CURRENT_PIN = "1234";
 onValue(ref(db, "settings/adminPin"), (snap) => { if (snap.val()) CURRENT_PIN = String(snap.val()); });
 
@@ -832,7 +912,7 @@ window.downloadKasirCSV = () => {
 onValue(ref(db, "orders"), (snap) => {
   const val = snap.val() || {};
   allOrdersCache = Object.values(val).sort((a, b) => (b.createdAt || "").localeCompare(a.createdAt || ""));
-  const masuk = allOrdersCache.filter(o => o.status === "PENDING" && o.method === "TUNAI");
+  const masuk = allOrdersCache.filter(o => o.status === "PENDING");
   const antrean = allOrdersCache.filter(o => o.status === "LUNAS");
   const proses = allOrdersCache.filter(o => o.status === "DIPROSES" || o.status === "DIANTAR");
   const todayStr = getTodayDateWIB();
@@ -860,7 +940,7 @@ onValue(ref(db, "orders"), (snap) => {
   }
 
   window.renderKasirOrders = () => {
-    const masukAll = allOrdersCache.filter(o => o.status === "PENDING" && o.method === "TUNAI");
+    const masukAll = allOrdersCache.filter(o => o.status === "PENDING");
     const masukFiltered = masukSearchQuery
       ? masukAll.filter(o => (o.orderId || "").toLowerCase().includes(masukSearchQuery) || (o.customerName || "").toLowerCase().includes(masukSearchQuery))
       : masukAll;
@@ -871,8 +951,8 @@ onValue(ref(db, "orders"), (snap) => {
       const listHtml = masukFiltered.length ? masukFiltered.map(o => `<div class="ord-card">
         <div class="ord-top"><span class="ord-id">${o.customerName || "Pelanggan"} (${o.table})</span><span class="ord-badge b-pending">${o.orderId}</span></div>
         <div class="ord-items">${(o.items || []).map(i => `${i.qty}x ${i.name}`).join(", ")}</div>
-        <div class="ord-meta">${fmtWIB(o.createdAt)} • Catatan: ${o.note || "-"} • <strong>Tunai: ${rp(o.total)}</strong></div>
-        <div class="ord-actions"><button class="obtn obtn-green" onclick="changeOrderStatus('${o.orderId}', 'LUNAS')">✓ Terima Tunai (${rp(o.total)})</button></div>
+        <div class="ord-meta">${fmtWIB(o.createdAt)} • Catatan: ${o.note || "-"} • <strong>${o.method === 'QRIS' ? 'QRIS: ' : 'Tunai: '}${rp(o.total)}</strong></div>
+        <div class="ord-actions"><button class="obtn ${o.method === 'QRIS' ? 'obtn-amber' : 'obtn-green'}" onclick="changeOrderStatus('${o.orderId}', 'LUNAS')">${o.method === 'QRIS' ? `✓ QRIS Masuk / Lunas (${rp(o.total)})` : `✓ Terima Tunai (${rp(o.total)})`}</button></div>
       </div>`).join("") : `<div class="empty-state"><div class="empty-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg></div><h4>${masukSearchQuery ? "Kode Tidak Ditemukan" : "Belum Ada Pesanan Masuk"}</h4><p>${masukSearchQuery ? "Periksa kembali angka kode pesanan di HP pembeli." : "Pesanan bayar tunai dari pelanggan akan muncul otomatis di sini."}</p></div>`;
       pMasuk.innerHTML = searchBox + listHtml;
     }

@@ -175,9 +175,23 @@
             <div class="gear-icon-circle"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></div>
             <span>Ganti Sandi</span>
           </div>
+          <div class="gear-card-icon" onclick="openGearSub('qris', 'QRIS Resmi Kafe')">
+            <div class="gear-icon-circle"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3zm4 0h3v7h-7v-3"/></svg></div>
+            <span>QRIS Resmi</span>
+          </div>
         </div>
 
         <!-- ISI TIAP SUB-MENU (MUNCUL SAAT IKON DIKLIK) -->
+        <div id="gearSub-qris" class="gear-sub" style="display:none;">
+          <div class="adm-box">
+            <h4>Upload Gambar QRIS Resmi Owner</h4>
+            <p style="margin-bottom:10px;">Unggah foto QRIS resmi Double's Coffee dari galeri HP sekali saja. Sistem otomatis mengubahnya menjadi QRIS nominal pas setiap transaksi tanpa potongan.</p>
+            <input type="file" id="qrisImgInput" accept="image/*" onchange="handleUploadQrisImage(this)" style="width:100%;font-size:12px;padding:8px;border:1px dashed var(--roast);border-radius:12px;background:var(--bg);margin-bottom:10px;" />
+            <div id="qrisStatusBadge" style="font-size:11.5px;font-weight:700;color:var(--roast);margin-bottom:8px;">Status: Memuat konfigurasi QRIS...</div>
+            <div id="qrisPreviewBox" style="display:flex;justify-content:center;padding:10px;background:var(--bg);border-radius:12px;"></div>
+          </div>
+        </div>
+
         <div id="gearSub-menu" class="gear-sub" style="display:none;">
           <div class="adm-box"><h4>Kelola Menu & Upload Foto</h4><p>Formulir tambah menu, upload foto galeri HP, dan ubah harga akan diisi di Langkah 2.</p></div>
         </div>
