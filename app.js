@@ -517,15 +517,15 @@ window.printReceiptClean = (orderId) => {
   const d = allOrdersCache.find(x => x.orderId === orderId);
   if (!d) return showToast("Data struk tidak ditemukan");
   const qStr = d.queueNo ? `#${String(d.queueNo).padStart(2, "0")}` : "-";
-  const itemsHtml = (d.items || []).map(i => `<div style="display:flex;justify-content:space-between;padding:8px 0;font-size:15px;font-weight:700;color:#2B1B12;"><span>${i.qty}x ${i.name}</span><span>${rp(i.price * i.qty)}</span></div>`).join("");
+  const itemsHtml = (d.items || []).map(i => `<div style="display:flex;justify-content:space-between;padding:5px 0;font-size:14px;font-weight:700;color:#2B1B12;"><span>${i.qty}x ${i.name}</span><span>${rp(i.price * i.qty)}</span></div>`).join("");
   const w = window.open("", "_blank", "width=420,height=780");
   if (!w) return window.print();
   w.document.write(`<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Struk ${orderId}</title>
     <style>
       @page { margin: 0; }
       * { box-sizing: border-box; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
-      body { margin: 0; font-family: sans-serif; background: #F7F4EF; color: #2B1B12; min-height: 100vh; display: flex; flex-direction: column; }
-      .hdr { background: #2B1B12; color: #F7F4EF; text-align: center; padding: 34px 20px 64px; }
+      body { margin: 0; font-family: sans-serif; background: #F7F4EF; color: #2B1B12; height: 97vh; max-height: 97vh; overflow: hidden; display: flex; flex-direction: column; page-break-inside: avoid; }
+      .hdr { background: #2B1B12; color: #F7F4EF; text-align: center; padding: 24px 20px 52px; }
       .hdr h1 { margin: 0; font-family: Georgia, serif; font-size: 26px; letter-spacing: 1px; }
       .hdr p { margin: 6px 0 0; font-size: 12px; letter-spacing: 1.5px; opacity: 0.78; }
       .card { background: #FFFFFF; border: 1.5px solid #E4DCD3; border-radius: 24px; margin: -38px 22px 18px; padding: 26px 24px; flex: 1; display: flex; flex-direction: column; }
@@ -533,7 +533,7 @@ window.printReceiptClean = (orderId) => {
       .ok { text-align: center; color: #2E7D32; font-weight: 700; font-size: 15px; letter-spacing: 0.5px; }
       .amt { text-align: center; font-size: 32px; font-weight: 800; margin: 6px 0 4px; }
       .dt { text-align: center; font-size: 12px; color: #7D6B61; padding-bottom: 18px; border-bottom: 1px solid #EFEAE4; margin-bottom: 14px; }
-      .row { display: flex; justify-content: space-between; padding: 8px 0; font-size: 14px; }
+      .row { display: flex; justify-content: space-between; padding: 5px 0; font-size: 13.5px; }
       .row span { color: #7D6B61; }
       .dash { border-top: 2px dashed #D4C9BE; margin: 16px 0; }
       .sec { font-size: 12px; font-weight: 700; color: #8C583A; letter-spacing: 0.8px; margin-bottom: 6px; }
@@ -988,3 +988,19 @@ onValue(ref(db, "orders"), (snap) => {
 window.addEventListener("hashchange", () => { if (isAdmUrl()) openAdminFloat(); });
 if (isAdmUrl()) openAdminFloat();
 renderMenu();
+
+const APP_VER = "117";
+async function checkAppUpdate() {
+  try {
+    const res = await fetch("version.json?t=" + Date.now(), { cache: "no-store" });
+    if (!res.ok) return;
+    const data = await res.json();
+    if (data.v && data.v !== APP_VER && !location.search.includes("v=" + data.v)) {
+      const url = new URL(location.href);
+      url.searchParams.set("v", data.v);
+      location.replace(url.toString());
+    }
+  } catch (e) {}
+}
+checkAppUpdate();
+document.addEventListener("visibilitychange", () => { if (!document.hidden) checkAppUpdate(); });
