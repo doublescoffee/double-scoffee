@@ -360,6 +360,7 @@ function renderBuyerWaiting(data) {
         <div style="margin-top:8px;font-size:11px;color:var(--muted);">Layar ini akan otomatis berubah menjadi Struk Lunas & Pelacak Pesanan begitu kasir mengonfirmasi pembayaran.</div>
       </div>${isAdmUrl() ? `<button class="btn-primary" style="background:var(--surface);color:var(--espresso);border:1.5px solid var(--espresso);margin-top:8px;" onclick="jumpToAdminFromCart()">Kembali ke Panel Kasir</button>` : ""}</div>`;
   }
+  showSheetModal(false);
 }
 
 window.renderBuyerReceipt = (data) => {
