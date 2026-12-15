@@ -721,7 +721,10 @@ window.changeOrderStatus = async (orderId, newStatus) => {
     masukSearchQuery = "";
   }
   await set(ref(db, `orders/${orderId}/status`), newStatus);
-  showToast(newStatus === "LUNAS" ? "Lunas • Masuk daftar Antrean ACC" : (newStatus === "DIPROSES" ? "Pesanan di-ACC • Mulai diracik" : (newStatus === "DIANTAR" ? "Status: Sedang diantar ke meja" : "Pesanan selesai disajikan")));
+  showToast(newStatus === "LUNAS" ? "Lunas • Masuk daftar Antrean ACC" : (newStatus === "DIPROSES" ? "Pesanan di-ACC • Mulai diracik" : (newStatus === "DIANTAR" ? "Status: Sedang diantar ke meja" : "Pesanan selesai • Membuka struk...")));
+  if (newStatus === "SELESAI" && existing) {
+    renderBuyerReceipt({ ...existing, status: "SELESAI" }, true);
+  }
 };
 
 window.openBuyerReceipt = (orderId) => {
