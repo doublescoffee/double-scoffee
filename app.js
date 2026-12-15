@@ -410,8 +410,9 @@ window.renderBuyerReceipt = (data) => {
     <div class="order-row" style="border:none;font-size:14px;margin-top:6px;"><strong>Total Bayar</strong><strong>${rp(data.total)}</strong></div>
     <div style="font-size:10px;color:var(--muted);margin-top:10px;">Terima kasih telah memesan di Double's Coffee</div></div>
     <div style="display:flex;gap:8px;margin-top:10px;">
-      <button class="btn-primary" style="background:var(--roast);margin-top:0;" onclick="window.print()">Cetak Struk</button>
-      <button class="btn-primary" style="margin-top:0;" onclick="closeModal()">Tutup</button>
+      <button class="btn-primary" style="background:var(--surface);color:var(--espresso);border:1.5px solid var(--espresso);margin-top:0;font-size:12px;" onclick="window.print()">Cetak Struk</button>
+      ${isAdmUrl() ? `<button class="btn-primary" style="background:var(--espresso);color:var(--bg);margin-top:0;font-size:12px;" onclick="closeModal();openAdminFloat()">Dashboard Kasir</button>` : ""}
+      <button class="btn-primary" style="background:var(--roast);margin-top:0;font-size:12px;" onclick="closeModal()">Tutup</button>
     </div></div>`;
   showSheetModal(false);
 };
