@@ -217,7 +217,7 @@ function renderMyOrdersTrackerHtml() {
         <div style="font-size:11.5px;font-weight:600;color:var(--espresso);text-align:center;margin-bottom:8px;">${desc}</div>
         ${st === "PENDING"
           ? `<button class="obtn obtn-green" style="width:100%;" onclick="reopenPayModal('${o.orderId}')">Lanjutkan Pembayaran</button>`
-          : `<button class="obtn obtn-out" style="width:100%;" onclick="openKasirReceipt('${o.orderId}')">Lihat Struk Digital</button>`}
+          : `<button class="obtn obtn-out" style="width:100%;" onclick="openBuyerReceipt('${o.orderId}')">Lihat & Download Struk</button>`}
       </div>`;
     }).join("")}
   </div>`;
@@ -363,7 +363,54 @@ function renderBuyerWaiting(data) {
   showSheetModal(false);
 }
 
-window.renderBuyerReceipt = (data) => {
+window.downloadReceiptPNG = (orderId) => {
+  const d = allOrdersCache.find(x => x.orderId === orderId);
+  if (!d) return showToast("Data struk tidak ditemukan");
+  const items = d.items || [];
+  const h = 360 + (items.length * 28);
+  const c = document.createElement("canvas");
+  c.width = 560; c.height = h;
+  const ctx = c.getContext("2d");
+  ctx.fillStyle = "#F7F4EF"; ctx.fillRect(0, 0, c.width, h);
+  ctx.fillStyle = "#FFFFFF"; ctx.fillRect(24, 24, 512, h - 48);
+  ctx.strokeStyle = "#D8CFC6"; ctx.lineWidth = 2; ctx.strokeRect(24, 24, 512, h - 48);
+
+  ctx.fillStyle = "#2B1B12"; ctx.textAlign = "center";
+  ctx.font = "bold 28px Georgia, serif"; ctx.fillText("DOUBLE'S COFFEE", 280, 76);
+  ctx.font = "15px sans-serif"; ctx.fillStyle = "#7D6B61";
+  const qStr = d.queueNo ? ` • Antrean #${String(d.queueNo).padStart(2,"0")}` : "";
+  ctx.fillText(`${d.orderId}${qStr} • ${d.customerName || "Pelanggan"} (${d.table})`, 280, 104);
+  ctx.fillText(fmtWIB(d.createdAt, true), 280, 126);
+
+  ctx.fillStyle = "#E8F5E9"; ctx.fillRect(180, 142, 200, 30);
+  ctx.fillStyle = "#2E7D32"; ctx.font = "bold 14px sans-serif";
+  ctx.fillText(`LUNAS (${d.method})`, 280, 162);
+
+  let y = 205;
+  ctx.strokeStyle = "#E6DFD7"; ctx.beginPath(); ctx.moveTo(48, 184); ctx.lineTo(512, 184); ctx.stroke();
+  items.forEach(it => {
+    ctx.fillStyle = "#2B1B12"; ctx.font = "15px sans-serif"; ctx.textAlign = "left";
+    ctx.fillText(`${it.qty}x ${it.name}`.slice(0, 38), 48, y);
+    ctx.textAlign = "right"; ctx.fillText(rp(it.price * it.qty), 512, y);
+    y += 28;
+  });
+
+  ctx.beginPath(); ctx.moveTo(48, y); ctx.lineTo(512, y); ctx.stroke();
+  y += 30;
+  ctx.font = "bold 18px sans-serif"; ctx.textAlign = "left"; ctx.fillText("Total Bayar", 48, y);
+  ctx.textAlign = "right"; ctx.fillText(rp(d.total), 512, y);
+
+  ctx.textAlign = "center"; ctx.fillStyle = "#7D6B61"; ctx.font = "13px sans-serif";
+  ctx.fillText("Terima kasih telah memesan di Double's Coffee", 280, h - 46);
+
+  const a = document.createElement("a");
+  a.href = c.toDataURL("image/png");
+  a.download = `Struk-${d.orderId}.png`;
+  a.click();
+  showToast("Struk berhasil didownload!");
+};
+
+window.renderBuyerReceipt = (data, isKasir = false) => {
   const st = data.status || "LUNAS";
   const stepIdx = st === "PENDING" ? 0 : ((st === "LUNAS" || st === "DIPROSES") ? 1 : (st === "DIANTAR" ? 2 : 3));
   const desc = st === "LUNAS" ? "Barista sedang meracik pesanan Anda (±5-10 mnt)"
@@ -412,7 +459,9 @@ window.renderBuyerReceipt = (data) => {
     <div class="order-row" style="border:none;font-size:14px;margin-top:6px;"><strong>Total Bayar</strong><strong>${rp(data.total)}</strong></div>
     <div style="font-size:10px;color:var(--muted);margin-top:10px;">Terima kasih telah memesan di Double's Coffee</div></div>
     <div style="display:flex;gap:8px;margin-top:10px;">
-      <button class="btn-primary" style="background:var(--surface);color:var(--espresso);border:1.5px solid var(--espresso);margin-top:0;font-size:12px;" onclick="window.print()">Cetak Struk</button>
+      ${isKasir
+        ? `<button class="btn-primary" style="background:var(--surface);color:var(--espresso);border:1.5px solid var(--espresso);margin-top:0;font-size:12px;" onclick="window.print()">Cetak Struk</button>`
+        : `<button class="btn-primary" style="background:var(--surface);color:var(--espresso);border:1.5px solid var(--espresso);margin-top:0;font-size:12px;" onclick="downloadReceiptPNG('${data.orderId}')">Download Struk</button>`}
       ${isAdmUrl() ? `<button class="btn-primary" style="background:var(--espresso);color:var(--bg);margin-top:0;font-size:12px;" onclick="jumpToAdminFromCart()">Dashboard Kasir</button>` : ""}
       <button class="btn-primary" style="background:var(--roast);margin-top:0;font-size:12px;" onclick="closeModal()">Tutup</button>
     </div></div>`;
@@ -602,9 +651,13 @@ window.changeOrderStatus = async (orderId, newStatus) => {
   showToast(newStatus === "LUNAS" ? "Lunas • Masuk daftar Antrean ACC" : (newStatus === "DIPROSES" ? "Pesanan di-ACC • Mulai diracik" : (newStatus === "DIANTAR" ? "Status: Sedang diantar ke meja" : "Pesanan selesai disajikan")));
 };
 
+window.openBuyerReceipt = (orderId) => {
+  const o = allOrdersCache.find(x => x.orderId === orderId);
+  if (o) renderBuyerReceipt(o, false);
+};
 window.openKasirReceipt = (orderId) => {
   const o = allOrdersCache.find(x => x.orderId === orderId);
-  if (o) renderBuyerReceipt(o);
+  if (o) renderBuyerReceipt(o, true);
 };
 
 window.downloadKasirCSV = () => {
