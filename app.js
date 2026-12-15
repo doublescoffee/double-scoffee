@@ -514,24 +514,53 @@ window.downloadReceiptPNG = (orderId) => {
 };
 
 window.printReceiptClean = (orderId) => {
-  const area = document.getElementById("printArea");
-  if (!area) return window.print();
-  const w = window.open("", "_blank", "width=340,height=600");
+  const d = allOrdersCache.find(x => x.orderId === orderId);
+  if (!d) return showToast("Data struk tidak ditemukan");
+  const qStr = d.queueNo ? `#${String(d.queueNo).padStart(2, "0")}` : "-";
+  const itemsHtml = (d.items || []).map(i => `<div style="display:flex;justify-content:space-between;padding:8px 0;font-size:15px;font-weight:700;color:#2B1B12;"><span>${i.qty}x ${i.name}</span><span>${rp(i.price * i.qty)}</span></div>`).join("");
+  const w = window.open("", "_blank", "width=420,height=780");
   if (!w) return window.print();
   w.document.write(`<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Struk ${orderId}</title>
     <style>
-      @page { margin: 8mm; }
-      * { box-sizing: border-box; }
-      body { font-family: sans-serif; width: 100%; margin: 0; padding: 12px; color: #111; text-align: center; font-size: 16px; line-height: 1.45; }
-      img { width: 64px !important; height: 64px !important; border-radius: 50%; margin: 0 auto 8px !important; display: block !important; }
-      strong { font-size: 20px !important; }
-      div { font-size: 15px !important; }
-      .badge-lunas { border: 1.5px solid #111; display: inline-block; padding: 4px 14px; border-radius: 8px; font-weight: bold; font-size: 14px !important; margin: 10px 0; }
-      .order-row { display: flex; justify-content: space-between; font-size: 16px !important; padding: 8px 0; border-bottom: 1px dashed #777; text-align: left; }
-    </style></head><body>${area.innerHTML}</body></html>`);
+      @page { margin: 0; }
+      * { box-sizing: border-box; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+      body { margin: 0; font-family: sans-serif; background: #F7F4EF; color: #2B1B12; min-height: 100vh; display: flex; flex-direction: column; }
+      .hdr { background: #2B1B12; color: #F7F4EF; text-align: center; padding: 34px 20px 64px; }
+      .hdr h1 { margin: 0; font-family: Georgia, serif; font-size: 26px; letter-spacing: 1px; }
+      .hdr p { margin: 6px 0 0; font-size: 12px; letter-spacing: 1.5px; opacity: 0.78; }
+      .card { background: #FFFFFF; border: 1.5px solid #E4DCD3; border-radius: 24px; margin: -38px 22px 18px; padding: 26px 24px; flex: 1; display: flex; flex-direction: column; }
+      .chk { width: 54px; height: 54px; border-radius: 50%; background: #E8F5E9; color: #2E7D32; font-size: 28px; font-weight: bold; display: flex; align-items: center; justify-content: center; margin: 0 auto 12px; }
+      .ok { text-align: center; color: #2E7D32; font-weight: 700; font-size: 15px; letter-spacing: 0.5px; }
+      .amt { text-align: center; font-size: 32px; font-weight: 800; margin: 6px 0 4px; }
+      .dt { text-align: center; font-size: 12px; color: #7D6B61; padding-bottom: 18px; border-bottom: 1px solid #EFEAE4; margin-bottom: 14px; }
+      .row { display: flex; justify-content: space-between; padding: 8px 0; font-size: 14px; }
+      .row span { color: #7D6B61; }
+      .dash { border-top: 2px dashed #D4C9BE; margin: 16px 0; }
+      .sec { font-size: 12px; font-weight: 700; color: #8C583A; letter-spacing: 0.8px; margin-bottom: 6px; }
+      .tot { background: #F7F4EF; border-radius: 14px; padding: 14px 16px; display: flex; justify-content: space-between; font-size: 16px; font-weight: 800; margin-top: auto; }
+      .ft { text-align: center; font-size: 11px; color: #7D6B61; padding: 0 20px 22px; }
+    </style></head><body>
+      <div class="hdr"><h1>DOUBLE'S COFFEE</h1><p>BUKTI TRANSAKSI PEMBAYARAN</p></div>
+      <div class="card">
+        <div class="chk">✓</div>
+        <div class="ok">TRANSAKSI BERHASIL</div>
+        <div class="amt">${rp(d.total)}</div>
+        <div class="dt">${fmtWIB(d.createdAt, true)}</div>
+        <div class="row"><span>No. Referensi</span><strong>${d.orderId}</strong></div>
+        <div class="row"><span>Nomor Antrean</span><strong>${qStr}</strong></div>
+        <div class="row"><span>Nama Pemesan</span><strong>${d.customerName || "Pelanggan"}</strong></div>
+        <div class="row"><span>Nomor Meja</span><strong>${d.table || "-"}</strong></div>
+        <div class="row"><span>Metode Bayar</span><strong>${d.method === "QRIS" ? "QRIS Otomatis (Lunas)" : "Cash / Tunai (Lunas)"}</strong></div>
+        <div class="dash"></div>
+        <div class="sec">RINCIAN PESANAN</div>
+        ${itemsHtml}
+        <div class="tot"><span>Total Pembayaran</span><span>${rp(d.total)}</span></div>
+      </div>
+      <div class="ft">Simpan bukti transaksi ini sebagai referensi pesanan Anda.</div>
+    </body></html>`);
   w.document.close();
   w.focus();
-  setTimeout(() => { w.print(); w.close(); }, 250);
+  setTimeout(() => { w.print(); w.close(); }, 300);
 };
 
 window.renderBuyerReceipt = (data, isKasir = false) => {
