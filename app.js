@@ -13,7 +13,7 @@ const svgThumb = (bg, label) => "data:image/svg+xml;utf8," + encodeURIComponent(
   `<svg xmlns="http://www.w3.org/2000/svg" width="300" height="300"><rect width="100%" height="100%" fill="${bg}"/><text x="50%" y="52%" font-family="Georgia,serif" font-size="18" fill="#2B1B12" text-anchor="middle" opacity="0.75">${label}</text></svg>`
 );
 
-const MENU_ITEMS = [
+const DEFAULT_MENUS = [
   { id: "m1", name: "Double's Aren Latte", price: 22000, cat: "Coffee", img: svgThumb("#E6D8C8", "Aren Latte") },
   { id: "m2", name: "Classic Americano", price: 18000, cat: "Coffee", img: svgThumb("#DFD0BE", "Americano") },
   { id: "m3", name: "Caramel Macchiato", price: 25000, cat: "Coffee", img: svgThumb("#EADBC9", "Macchiato") },
@@ -21,6 +21,19 @@ const MENU_ITEMS = [
   { id: "m5", name: "Belgian Choco", price: 23000, cat: "Non-Coffee", img: svgThumb("#DECFC6", "Choco") },
   { id: "m6", name: "Butter Croissant", price: 19000, cat: "Pastry", img: svgThumb("#EFE2CE", "Croissant") }
 ];
+let MENU_ITEMS = [...DEFAULT_MENUS];
+onValue(ref(db, "menus"), (snap) => {
+  const val = snap.val();
+  if (!val) {
+    const initObj = {};
+    DEFAULT_MENUS.forEach(m => initObj[m.id] = m);
+    set(ref(db, "menus"), initObj);
+    return;
+  }
+  MENU_ITEMS = Object.values(val);
+  renderMenu();
+  if (typeof renderAdminMenuManager === "function") renderAdminMenuManager();
+});
 
 let cartItems = [], activeCat = "All";
 const rp = (n) => "Rp" + Number(n || 0).toLocaleString("id-ID");
