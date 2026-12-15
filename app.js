@@ -250,7 +250,7 @@ function renderMyOrdersTrackerHtml() {
       const cls = (i) => i < stepIdx ? "done" : (i === stepIdx ? "active" : "");
       return `<div class="tracker-card">
         <div class="ord-top"><span class="ord-id">${o.orderId} • ${o.table}</span><strong style="font-size:12px;">${rp(o.total)}</strong></div>
-        <div style="font-size:11.5px;color:var(--muted);">${(o.items || []).map(i => `${i.qty}x ${i.name}`).join(", ")}</div>
+        <div style="font-size:11.5px;color:var(--muted);">${fmtOrdItems(o.items)}</div>
         <div class="tracker-steps">
           <div class="t-step ${cls(0)}"><div class="t-dot">1</div>Terkirim</div>
           <div class="t-step ${cls(1)}"><div class="t-dot">2</div>Diproses</div>
@@ -308,11 +308,11 @@ window.openCheckout = () => {
     ${rows}
     <div class="order-row" style="border:none;font-size:15px;margin-top:6px;"><span>Total Bayar</span><strong>${rp(sub)}</strong></div>
     <span class="opt-label">Nama Pemesan</span>
-    <input type="text" id="custNameInp" class="note-input" style="margin-top:0;" value="${custName}" placeholder="Masukkan nama pemesan..." />
+    <input type="text" id="custNameInp" name="dc_custNameInp_off" autocomplete="new-password" readonly onfocus="this.removeAttribute('readonly')" class="note-input" style="margin-top:0;" value="${custName}" placeholder="Masukkan nama pemesan..." />
     <span class="opt-label">Nomor Meja (Manual)</span>
-    <input type="text" id="custTableInp" class="note-input" style="margin-top:0;" value="${tblVal}" placeholder="Ketik nomor meja (misal: 01, 04, Take Away)..." />
+    <input type="text" id="custTableInp" name="dc_custTableInp_off" autocomplete="new-password" readonly onfocus="this.removeAttribute('readonly')" class="note-input" style="margin-top:0;" value="${tblVal}" placeholder="Ketik nomor meja (misal: 01, 04, Take Away)..." />
     <span class="opt-label">Catatan (Opsional)</span>
-    <input type="text" id="custNoteInp" class="note-input" style="margin-top:0;" value="${custNote}" placeholder="Catatan tambahan..." />
+    <input type="text" id="custNoteInp" name="dc_custNoteInp_off" autocomplete="new-password" readonly onfocus="this.removeAttribute('readonly')" class="note-input" style="margin-top:0;" value="${custNote}" placeholder="Catatan tambahan..." />
     <span class="opt-label">Metode Pembayaran</span>
     <div class="pay-methods" style="margin-top:4px;">
       <div class="pay-opt ${payMethod === 'QRIS' ? 'selected' : ''}" onclick="selectPayMethod('QRIS', this)">QRIS</div>
@@ -321,7 +321,7 @@ window.openCheckout = () => {
     <div id="cashCalcBox" class="verify-box" style="display:${payMethod === 'TUNAI' ? 'block' : 'none'};margin-top:10px;">
       <span class="opt-label" style="margin-top:0;">Uang Tunai Diterima</span>
       <div id="cashQuickRow" class="chip-row" style="margin-bottom:8px;">${buildSmartCashChips(sub, window.cashReceivedAmt)}</div>
-      <input type="text" id="cashPaidInp" inputmode="numeric" pattern="[0-9]*" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-lpignore="true" class="note-input" style="margin-top:0;font-size:15px;font-weight:700;letter-spacing:0.5px;" value="${window.cashReceivedAmt || ""}" oninput="updateCashChange(${sub})" placeholder="Ketik nominal uang (contoh: 50000)..." />
+      <input type="text" id="cashPaidInp" name="dc_cashPaidInp_off" autocomplete="new-password" readonly onfocus="this.removeAttribute('readonly')" inputmode="numeric" pattern="[0-9]*" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-lpignore="true" class="note-input" style="margin-top:0;font-size:15px;font-weight:700;letter-spacing:0.5px;" value="${window.cashReceivedAmt || ""}" oninput="updateCashChange(${sub})" placeholder="Ketik nominal uang (contoh: 50000)..." />
       <div id="cashChangeInfo" style="margin-top:8px;font-size:13px;font-weight:700;color:var(--espresso);"></div>
     </div>
     <button class="btn-primary" onclick="triggerVerifyStep()">Pesan Sekarang</button>${isAdmUrl() ? `<button class="btn-primary" style="background:var(--surface);color:var(--espresso);border:1.5px solid var(--espresso);margin-top:8px;" onclick="jumpToAdminFromCart()">Kembali ke Panel Kasir</button>` : ""}${renderMyOrdersTrackerHtml()}</div>`;
@@ -336,10 +336,10 @@ function buildSmartCashChips(sub, activeAmt) {
   if (next5k > sub) opts.add(next5k);
   if (next10k > sub) opts.add(next10k);
   [10000, 20000, 50000, 100000, 150000, 200000].forEach(n => { if (n > sub) opts.add(n); });
-  return Array.from(opts).sort((a, b) => a - b).slice(0, 5).map(amt => {
+  return Array.from(opts).sort((a, b) => a - b).slice(0, 4).map(amt => {
     const lbl = amt === sub ? "Uang Pas" : (amt >= 1000 ? (amt / 1000) + "rb" : rp(amt));
     const isAct = Number(activeAmt) === amt ? "active" : "";
-    return `<button type="button" class="chip-btn cash-chip ${isAct}" data-amt="${amt}" style="transition:transform .12s ease,background .15s ease;" onclick="setQuickCash(${amt}, this)">${lbl}</button>`;
+    return `<button type="button" class="chip-btn cash-chip ${isAct}" data-amt="${amt}" style="transition:transform .12s ease,background .15s ease;${isAct ? 'background:var(--espresso);color:var(--bg);border-color:var(--espresso);' : ''}" onclick="setQuickCash(${amt}, this)">${lbl}</button>`;
   }).join("");
 }
 
@@ -361,7 +361,11 @@ window.updateCashChange = (sub) => {
   const val = Number(cleanDigits || 0);
   window.cashReceivedAmt = val;
   document.querySelectorAll(".cash-chip").forEach(btn => {
-    btn.classList.toggle("active", Number(btn.dataset.amt) === val && val > 0);
+    const on = Number(btn.dataset.amt) === val && val > 0;
+    btn.classList.toggle("active", on);
+    btn.style.background = on ? "var(--espresso)" : "";
+    btn.style.color = on ? "var(--bg)" : "";
+    btn.style.borderColor = on ? "var(--espresso)" : "";
   });
   const info = document.getElementById("cashChangeInfo");
   if (!info) return;
@@ -1059,6 +1063,12 @@ onValue(ref(db, "orders"), (snap) => {
     else { lbl.textContent = "Pesanan Selesai"; cnt.textContent = String(selesai.length); }
   }
 
+  function fmtOrdItems(items) {
+  return (items || []).map(i => {
+    const cleanName = String(i.name || "").replace(" (Regular)", "");
+    return `<div style="padding:2px 0;border-bottom:1px dashed rgba(43,27,18,0.08);display:flex;gap:6px;"><strong style="color:var(--roast);min-width:22px;">${i.qty}x</strong><span>${cleanName}</span></div>`;
+  }).join("");
+}
   window.renderKasirOrders = () => {
     const masukAll = allOrdersCache.filter(o => o.status === "PENDING");
     const masukFiltered = masukSearchQuery
@@ -1070,7 +1080,7 @@ onValue(ref(db, "orders"), (snap) => {
       const searchBox = `<input type="text" class="note-input" style="margin:0 0 10px;background:var(--surface);" value="${masukSearchQuery}" oninput="filterMasukList(this.value)" placeholder="🔍 Ketik 4 angka kode order atau nama pembeli..." />`;
       const listHtml = masukFiltered.length ? masukFiltered.map(o => `<div class="ord-card">
         <div class="ord-top"><span class="ord-id">${o.customerName || "Pelanggan"} (${o.table})</span><span class="ord-badge b-pending">${o.orderId}</span></div>
-        <div class="ord-items">${(o.items || []).map(i => `${i.qty}x ${i.name}`).join(", ")}</div>
+        <div class="ord-items">${fmtOrdItems(o.items)}</div>
         <div class="ord-meta">${fmtWIB(o.createdAt)} • Catatan: ${o.note || "-"} • <strong>${o.method === 'QRIS' ? 'QRIS: ' : 'Tunai: '}${rp(o.total)}</strong></div>
         <div class="ord-actions"><button class="obtn ${o.method === 'QRIS' ? 'obtn-amber' : 'obtn-green'}" onclick="changeOrderStatus('${o.orderId}', 'LUNAS')">${o.method === 'QRIS' ? `✓ QRIS Masuk / Lunas (${rp(o.total)})` : `✓ Terima Tunai (${rp(o.total)})`}</button></div>
       </div>`).join("") : `<div class="empty-state"><div class="empty-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg></div><h4>${masukSearchQuery ? "Kode Tidak Ditemukan" : "Belum Ada Pesanan Masuk"}</h4><p>${masukSearchQuery ? "Periksa kembali angka kode pesanan di HP pembeli." : "Pesanan bayar tunai dari pelanggan akan muncul otomatis di sini."}</p></div>`;
@@ -1088,7 +1098,7 @@ onValue(ref(db, "orders"), (snap) => {
           <span class="ord-id"><span style="background:var(--roast);color:#FFF;padding:2px 7px;border-radius:6px;margin-right:6px;font-size:11px;">Antrean #${o.queueNo || "-"}</span>${o.customerName || "Pelanggan"} (${o.table})</span>
           <span class="ord-badge b-pending">MENUNGGU ACC</span>
         </div>
-        <div class="ord-items">${(o.items || []).map(i => `${i.qty}x ${i.name}`).join(", ")}</div>
+        <div class="ord-items">${fmtOrdItems(o.items)}</div>
         <div class="ord-meta">${fmtWIB(o.createdAt)} • ${o.orderId} • Catatan: ${o.note || "-"} • <strong>LUNAS (${o.method})</strong></div>
         <div class="ord-actions">
           <button class="obtn obtn-green" onclick="changeOrderStatus('${o.orderId}', 'DIPROSES')">▶ ACC & Cetak Tiket Dapur</button>
@@ -1107,7 +1117,7 @@ onValue(ref(db, "orders"), (snap) => {
           <span class="ord-id"><span style="background:var(--espresso);color:var(--bg);padding:2px 7px;border-radius:6px;margin-right:6px;font-size:11px;">Antrean #${o.queueNo || "-"}</span>${o.customerName || "Pelanggan"} (${o.table})</span>
           <span class="ord-badge b-lunas">${o.status === 'DIANTAR' ? 'DIANTAR' : 'DIRACIK'}</span>
         </div>
-        <div class="ord-items">${(o.items || []).map(i => `${i.qty}x ${i.name}`).join(", ")}</div>
+        <div class="ord-items">${fmtOrdItems(o.items)}</div>
         <div class="ord-meta">${fmtWIB(o.createdAt)} • ${o.orderId} • Catatan: ${o.note || "-"} • <strong>${o.method} (${rp(o.total)})</strong></div>
         <div class="ord-actions">
           <button class="obtn obtn-out" style="flex:0.85;" onclick="printReceiptClean('${o.orderId}')">🖨️ Cetak</button>
@@ -1124,7 +1134,7 @@ onValue(ref(db, "orders"), (snap) => {
   if (pSelesai) {
     pSelesai.innerHTML = selesai.length ? selesai.map(o => `<div class="ord-card">
       <div class="ord-top"><span class="ord-id">${o.customerName || "Pelanggan"} (${o.table})</span><span class="ord-badge b-selesai">SELESAI</span></div>
-      <div class="ord-items">${(o.items || []).map(i => `${i.qty}x ${i.name}`).join(", ")}</div>
+      <div class="ord-items">${fmtOrdItems(o.items)}</div>
       <div class="ord-meta">${fmtWIB(o.createdAt)} • ${o.orderId} • ${o.method} • <strong>${rp(o.total)}</strong></div>
       <div class="ord-actions"><button class="obtn obtn-out" style="width:100%;" onclick="openKasirReceipt('${o.orderId}')">Lihat & Cetak Struk</button></div>
     </div>`).join("") : `<div class="empty-state"><div class="empty-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></div><h4>Belum Ada Transaksi Selesai</h4><p>Riwayat pesanan tuntas dan cetak struk tersimpan di sini.</p></div>`;
@@ -1191,7 +1201,7 @@ window.addEventListener("hashchange", () => { if (isAdmUrl()) openAdminFloat(); 
 if (isAdmUrl()) openAdminFloat();
 renderMenu();
 
-const APP_VER = "131";
+const APP_VER = "132";
 async function checkAppUpdate() {
   try {
     const res = await fetch("version.json?t=" + Date.now(), { cache: "no-store" });
