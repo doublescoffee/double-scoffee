@@ -329,7 +329,7 @@ window.submitFinalOrder = async (subtotal) => {
   showToast("Pesanan terkirim ke kasir!");
   onValue(ref(db, "orders/" + orderId), (snap) => {
     const data = snap.val();
-    if (!data) return;
+    if (!data || document.getElementById("adminFloat")?.classList.contains("open")) return;
     if (["LUNAS", "DIPROSES", "DIANTAR", "SELESAI"].includes(data.status)) renderBuyerReceipt(data);
     else renderBuyerWaiting(data);
   });
