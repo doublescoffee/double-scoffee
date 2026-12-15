@@ -681,8 +681,20 @@ window.handleUploadQrisImage = (inp) => {
       c.height = Math.round(img.height * sc);
       const ctx = c.getContext("2d");
       ctx.drawImage(img, 0, 0, c.width, c.height);
-      const imgData = ctx.getImageData(0, 0, c.width, c.height);
-      const code = window.jsQR ? jsQR(imgData.data, imgData.width, imgData.height) : null;
+      let qrText = "";
+      if ("BarcodeDetector" in window) {
+        try {
+          const det = new BarcodeDetector({ formats: ["qr_code"] });
+          const res = await det.detect(c);
+          if (res && res.length) qrText = res[0].rawValue || "";
+        } catch (e) {}
+      }
+      if (!qrText && window.jsQR) {
+        const imgData = ctx.getImageData(0, 0, c.width, c.height);
+        const code = jsQR(imgData.data, imgData.width, imgData.height);
+        if (code) qrText = code.data || "";
+      }
+      const code = qrText ? { data: qrText } : null;
       if (!code || !code.data || !code.data.startsWith("000201")) {
         showToast("QR tidak terbaca! Pastikan foto QRIS jelas & tidak terpotong.");
         return;
