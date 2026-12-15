@@ -301,56 +301,104 @@ window.openCheckout = () => {
     </div>`;
   }).join("");
 
-  const tables = ["Meja 01", "Meja 02", "Meja 03", "Meja 04", "Meja 05", "Take Away"];
-  const tblHtml = tables.map(t => `<div class="tbl-chip ${selectedTable === t ? 'active' : ''}" onclick="pickTable('${t}', this)">${t}</div>`).join("");
-
+  window.cashReceivedAmt = window.cashReceivedAmt || 0;
+  const tblVal = selectedTable && selectedTable !== "Meja 01" ? selectedTable : "";
   document.getElementById("sheetContent").innerHTML = `
     <div class="sheet-sticky-head"><div class="sheet-head" style="margin-bottom:0;"><h2 style="font-size:16px;">Keranjang & Detail</h2><button class="close-btn" onclick="closeModal()">✕</button></div></div><div class="sheet-scroll-body">
     ${rows}
     <div class="order-row" style="border:none;font-size:15px;margin-top:6px;"><span>Total Bayar</span><strong>${rp(sub)}</strong></div>
     <span class="opt-label">Nama Pemesan</span>
-    <input type="text" id="custNameInp" class="note-input" style="margin-top:0;" value="${custName}" placeholder="Masukkan nama Anda..." />
-    <span class="opt-label">Pilih Nomor Meja</span>
-    <div class="table-grid">${tblHtml}</div>
+    <input type="text" id="custNameInp" class="note-input" style="margin-top:0;" value="${custName}" placeholder="Masukkan nama pemesan..." />
+    <span class="opt-label">Nomor Meja (Manual)</span>
+    <input type="text" id="custTableInp" class="note-input" style="margin-top:0;" value="${tblVal}" placeholder="Ketik nomor meja (misal: 01, 04, Take Away)..." />
     <span class="opt-label">Catatan (Opsional)</span>
     <input type="text" id="custNoteInp" class="note-input" style="margin-top:0;" value="${custNote}" placeholder="Catatan tambahan..." />
     <span class="opt-label">Metode Pembayaran</span>
     <div class="pay-methods" style="margin-top:4px;">
-      <div class="pay-opt ${payMethod === 'QRIS' ? 'selected' : ''}" onclick="selectPayMethod('QRIS', this)">QRIS Otomatis</div>
+      <div class="pay-opt ${payMethod === 'QRIS' ? 'selected' : ''}" onclick="selectPayMethod('QRIS', this)">QRIS</div>
       <div class="pay-opt ${payMethod === 'TUNAI' ? 'selected' : ''}" onclick="selectPayMethod('TUNAI', this)">Cash / Tunai</div>
+    </div>
+    <div id="cashCalcBox" class="verify-box" style="display:${payMethod === 'TUNAI' ? 'block' : 'none'};margin-top:10px;">
+      <span class="opt-label" style="margin-top:0;">Uang Tunai Diterima</span>
+      <div class="chip-row" style="margin-bottom:8px;">
+        <button type="button" class="chip-btn" onclick="setQuickCash(${sub})">Uang Pas</button>
+        <button type="button" class="chip-btn" onclick="setQuickCash(20000)">20rb</button>
+        <button type="button" class="chip-btn" onclick="setQuickCash(50000)">50rb</button>
+        <button type="button" class="chip-btn" onclick="setQuickCash(100000)">100rb</button>
+      </div>
+      <input type="number" id="cashPaidInp" inputmode="numeric" class="note-input" style="margin-top:0;" value="${window.cashReceivedAmt || ""}" oninput="updateCashChange(${sub})" placeholder="Ketik nominal uang diterima (Rp)..." />
+      <div id="cashChangeInfo" style="margin-top:8px;font-size:13px;font-weight:700;color:var(--espresso);"></div>
     </div>
     <button class="btn-primary" onclick="triggerVerifyStep()">Pesan Sekarang</button>${isAdmUrl() ? `<button class="btn-primary" style="background:var(--surface);color:var(--espresso);border:1.5px solid var(--espresso);margin-top:8px;" onclick="jumpToAdminFromCart()">Kembali ke Panel Kasir</button>` : ""}${renderMyOrdersTrackerHtml()}</div>`;
   showSheetModal(false);
+  if (payMethod === "TUNAI") updateCashChange(sub);
+};
+
+window.setQuickCash = (amt) => {
+  window.cashReceivedAmt = amt;
+  const inp = document.getElementById("cashPaidInp");
+  if (inp) inp.value = amt;
+  const sub = cartItems.reduce((s, c) => s + c.price * c.qty, 0);
+  updateCashChange(sub);
+};
+window.updateCashChange = (sub) => {
+  const val = Number(document.getElementById("cashPaidInp")?.value || 0);
+  window.cashReceivedAmt = val;
+  const info = document.getElementById("cashChangeInfo");
+  if (!info) return;
+  if (!val) { info.innerHTML = '<span style="color:var(--muted);font-weight:500;">Pilih nominal cepat atau ketik uang diterima</span>'; return; }
+  if (val < sub) { info.innerHTML = `<span style="color:#C62828;">Uang kurang ${rp(sub - val)}</span>`; return; }
+  info.innerHTML = `<span style="color:#2E7D32;">Kembalian: ${rp(val - sub)}</span>`;
 };
 
 window.modCartIdx = (idx, d) => {
   custName = (document.getElementById("custNameInp")?.value || custName);
+  selectedTable = (document.getElementById("custTableInp")?.value || selectedTable);
   custNote = (document.getElementById("custNoteInp")?.value || custNote);
   cartItems[idx].qty += d;
   if (cartItems[idx].qty <= 0) cartItems.splice(idx, 1);
   updateCartUI();
   openCheckout();
 };
-window.pickTable = (t, el) => { selectedTable = t; document.querySelectorAll(".tbl-chip").forEach(x => x.classList.remove("active")); el.classList.add("active"); };
-window.selectPayMethod = (m, el) => { payMethod = m; document.querySelectorAll(".pay-opt").forEach(o => o.classList.remove("selected")); el.classList.add("selected"); };
+window.selectPayMethod = (m, el) => {
+  payMethod = m;
+  document.querySelectorAll(".pay-opt").forEach(o => o.classList.remove("selected"));
+  el.classList.add("selected");
+  const box = document.getElementById("cashCalcBox");
+  if (box) box.style.display = m === "TUNAI" ? "block" : "none";
+  if (m === "TUNAI") {
+    const sub = cartItems.reduce((s, c) => s + c.price * c.qty, 0);
+    updateCashChange(sub);
+  }
+};
 
 window.triggerVerifyStep = () => {
   custName = document.getElementById("custNameInp").value.trim();
+  const rawTbl = document.getElementById("custTableInp").value.trim();
   custNote = document.getElementById("custNoteInp").value.trim();
   if (!custName) { showToast("Mohon isi nama pemesan dulu"); return; }
+  if (!rawTbl) { showToast("Mohon isi nomor meja dulu"); return; }
+  selectedTable = /^\d+$/.test(rawTbl) ? `Meja ${rawTbl.padStart(2, "0")}` : rawTbl;
   const sub = cartItems.reduce((s, c) => s + c.price * c.qty, 0);
+  const paid = payMethod === "TUNAI" ? Number(document.getElementById("cashPaidInp")?.value || window.cashReceivedAmt || sub) : 0;
+  if (payMethod === "TUNAI" && paid < sub) { showToast("Nominal uang tunai kurang dari total bayar!"); return; }
+  const chg = payMethod === "TUNAI" ? Math.max(0, paid - sub) : 0;
+  window.cashReceivedAmt = paid;
+
   const itemsHtml = cartItems.map(c => `<div class="order-row"><span>${c.qty}x ${c.name} <span class="var-pill">${c.variant}</span></span><strong>${rp(c.price * c.qty)}</strong></div>`).join("");
+  const cashVerifyRows = payMethod === "TUNAI" ? `<div class="order-row"><span>Tunai Diterima</span><strong>${rp(paid)}</strong></div><div class="order-row" style="border:none;"><span>Kembalian</span><strong style="color:#2E7D32;">${rp(chg)}</strong></div>` : "";
   document.getElementById("sheetContent").innerHTML = `
     <div class="sheet-sticky-head"><div class="sheet-head" style="margin-bottom:0;"><h2 style="font-size:16px;">Verifikasi Pesanan</h2><button class="close-btn" onclick="openCheckout()">←</button></div></div><div class="sheet-scroll-body">
-    <p style="font-size:11.5px;color:var(--muted);margin-bottom:10px;">Cek ulang nama, meja, dan rincian pesanan Anda:</p>
+    <p style="font-size:11.5px;color:var(--muted);margin-bottom:10px;">Cek ulang nama, meja, dan rincian pembayaran:</p>
     <div class="verify-box">
       <div class="order-row"><span>Nama Pemesan</span><strong>${custName}</strong></div>
       <div class="order-row"><span>Nomor Meja</span><strong>${selectedTable}</strong></div>
-      <div class="order-row"><span>Pembayaran</span><strong>${payMethod === 'QRIS' ? 'QRIS Otomatis' : 'Cash / Tunai'}</strong></div>
+      <div class="order-row"><span>Pembayaran</span><strong>${payMethod === 'QRIS' ? 'QRIS' : 'Cash / Tunai'}</strong></div>
       <div class="order-row" style="border:none;"><span>Catatan</span><span>${custNote || "-"}</span></div>
     </div>
     <div class="verify-box">${itemsHtml}
-      <div class="order-row" style="border:none;font-size:14.5px;margin-top:4px;"><strong>Total Bayar</strong><strong>${rp(sub)}</strong></div>
+      <div class="order-row" style="font-size:14.5px;margin-top:4px;${payMethod !== 'TUNAI' ? 'border:none;' : ''}"><strong>Total Bayar</strong><strong>${rp(sub)}</strong></div>
+      ${cashVerifyRows}
     </div>
     <div style="display:flex;gap:8px;">
       <button class="btn-primary" style="background:var(--surface);color:var(--espresso);border:1px solid var(--line);" onclick="openCheckout()">Ubah</button>
@@ -360,15 +408,19 @@ window.triggerVerifyStep = () => {
 
 window.submitFinalOrder = async (subtotal) => {
   const uniqueCode = 0;
-  const total = subtotal + uniqueCode;
+  const total = subtotal;
+  const cashPaid = payMethod === "TUNAI" ? Number(window.cashReceivedAmt || total) : 0;
+  const cashChange = payMethod === "TUNAI" ? Math.max(0, cashPaid - total) : 0;
   const orderId = "DC-" + Date.now().toString().slice(-6);
   const items = cartItems.map(c => ({ name: `${c.name} (${c.variant})`, qty: c.qty, price: c.price }));
   saveMyOrderId(orderId);
   await set(ref(db, "orders/" + orderId), {
     orderId, customerName: custName, table: selectedTable, items,
     note: custNote || "-", method: payMethod, subtotal, uniqueCode, total,
+    cashPaid, cashChange,
     status: "PENDING", createdAt: new Date().toISOString()
   });
+  window.cashReceivedAmt = 0;
   cartItems = []; updateCartUI();
   showToast("Pesanan terkirim ke kasir!");
   onValue(ref(db, "orders/" + orderId), (snap) => {
@@ -535,6 +587,12 @@ window.downloadReceiptPNG = (orderId) => {
   ctx.fillStyle = "#2B1B12"; ctx.font = "bold 30px sans-serif";
   ctx.textAlign = "left"; ctx.fillText("Total Pembayaran", 124, footY + 6);
   ctx.textAlign = "right"; ctx.fillText(rp(d.total), W - 124, footY + 6);
+  if (d.method === "TUNAI" && Number(d.cashPaid || 0) > 0) {
+    ctx.font = "22px sans-serif"; ctx.fillStyle = "#7D6B61";
+    ctx.textAlign = "left"; ctx.fillText("Tunai: " + rp(d.cashPaid), 124, footY - 64);
+    ctx.textAlign = "right"; ctx.fillStyle = "#2E7D32"; ctx.font = "bold 22px sans-serif";
+    ctx.fillText("Kembalian: " + rp(d.cashChange || 0), W - 124, footY - 64);
+  }
 
   ctx.textAlign = "center"; ctx.fillStyle = "#7D6B61"; ctx.font = "23px sans-serif";
   ctx.fillText("Simpan bukti transaksi ini sebagai referensi pesanan Anda.", W / 2, H - 54);
@@ -587,7 +645,7 @@ window.printReceiptClean = (orderId) => {
         <div class="dash"></div>
         <div class="sec">RINCIAN PESANAN</div>
         ${itemsHtml}
-        <div class="tot"><span>Total Bayar</span><span>${rp(d.total)}</span></div>
+        <div class="tot"><span>Total Bayar</span><span>${rp(d.total)}</span></div>${d.method === "TUNAI" && Number(d.cashPaid || 0) > 0 ? `<div class="row" style="margin-top:4px;"><span>Tunai Diterima</span><strong>${rp(d.cashPaid)}</strong></div><div class="row"><span>Kembalian</span><strong>${rp(d.cashChange || 0)}</strong></div>` : ""}
       </div>
       <div class="ft">Terima kasih telah memesan di Double's Coffee</div>
     </body></html>`);
@@ -642,7 +700,7 @@ window.renderBuyerReceipt = (data, isKasir = false) => {
     <strong style="font-family:'Playfair Display',serif;font-size:16px;">DOUBLE'S COFFEE</strong>
     <div style="font-size:11px;color:var(--muted);">${data.orderId} • Antrean #${myQ} • ${data.customerName || "Pelanggan"} (${data.table})<div style="font-size:10px;margin-top:2px;">${fmtWIB(data.createdAt, true)}</div></div>
     <div class="badge-lunas">LUNAS (${data.method})</div><div style="text-align:left;margin-top:10px;">${lines}</div>
-    <div class="order-row" style="border:none;font-size:14px;margin-top:6px;"><strong>Total Bayar</strong><strong>${rp(data.total)}</strong></div>
+    <div class="order-row" style="font-size:14px;margin-top:6px;${data.method !== 'TUNAI' ? 'border:none;' : ''}"><strong>Total Bayar</strong><strong>${rp(data.total)}</strong></div>${data.method === "TUNAI" && Number(data.cashPaid || 0) > 0 ? `<div class="order-row" style="font-size:12px;"><span>Tunai Diterima</span><strong>${rp(data.cashPaid)}</strong></div><div class="order-row" style="border:none;font-size:12px;"><span>Kembalian</span><strong style="color:#2E7D32;">${rp(data.cashChange || 0)}</strong></div>` : ""}
     <div style="font-size:10px;color:var(--muted);margin-top:10px;">Terima kasih telah memesan di Double's Coffee</div></div>
     <div style="display:flex;gap:8px;margin-top:10px;">
       ${isKasir
@@ -1117,7 +1175,7 @@ window.addEventListener("hashchange", () => { if (isAdmUrl()) openAdminFloat(); 
 if (isAdmUrl()) openAdminFloat();
 renderMenu();
 
-const APP_VER = "128";
+const APP_VER = "129";
 async function checkAppUpdate() {
   try {
     const res = await fetch("version.json?t=" + Date.now(), { cache: "no-store" });
