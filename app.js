@@ -237,6 +237,7 @@ window.openCheckout = () => {
         <h4>Keranjang Anda Masih Kosong</h4>
         <p>Belum ada menu yang dipilih. Silakan pilih kopi atau pastry favorit Anda terlebih dahulu.</p>
         <button class="btn-primary" style="margin-top:14px;padding:10px 18px;font-size:12px;" onclick="closeModal()">Pilih Menu Sekarang</button>
+        ${isAdmUrl() ? `<button class="btn-primary" style="background:var(--surface);color:var(--espresso);border:1.5px solid var(--espresso);margin-top:8px;" onclick="closeModal();openAdminFloat()">Kembali ke Panel Kasir</button>` : ""}
       </div>
       ${tr}</div>`;
     showSheetModal(false);
@@ -275,7 +276,7 @@ window.openCheckout = () => {
       <div class="pay-opt ${payMethod === 'QRIS' ? 'selected' : ''}" onclick="selectPayMethod('QRIS', this)">QRIS Otomatis</div>
       <div class="pay-opt ${payMethod === 'TUNAI' ? 'selected' : ''}" onclick="selectPayMethod('TUNAI', this)">Cash / Tunai</div>
     </div>
-    <button class="btn-primary" onclick="triggerVerifyStep()">Pesan Sekarang</button>${renderMyOrdersTrackerHtml()}</div>`;
+    <button class="btn-primary" onclick="triggerVerifyStep()">Pesan Sekarang</button>${isAdmUrl() ? `<button class="btn-primary" style="background:var(--surface);color:var(--espresso);border:1.5px solid var(--espresso);margin-top:8px;" onclick="closeModal();openAdminFloat()">Kembali ke Panel Kasir</button>` : ""}${renderMyOrdersTrackerHtml()}</div>`;
   showSheetModal(false);
 };
 
@@ -342,7 +343,7 @@ function renderBuyerWaiting(data) {
       <div class="qris-box"><div style="font-size:12px;color:var(--muted);">A/N ${data.customerName} • ${data.table}</div>
       <div class="qris-amount">${rp(data.total)}</div><div id="qrcode" style="display:flex;justify-content:center;margin:14px 0;"></div>
       <div style="font-size:11px;color:var(--muted);margin-bottom:10px;">Struk digital muncul otomatis setelah transfer diterima.</div>
-      <button class="btn-primary" style="background:#2E7D32;padding:10px;font-size:12px;" onclick="simulateQrPaid('${data.orderId}')">⚡ Simulasi Scan & Bayar QRIS</button></div></div>`;
+      <button class="btn-primary" style="background:#2E7D32;padding:10px;font-size:12px;" onclick="simulateQrPaid('${data.orderId}')">⚡ Simulasi Scan & Bayar QRIS</button></div>${isAdmUrl() ? `<button class="btn-primary" style="background:var(--surface);color:var(--espresso);border:1.5px solid var(--espresso);margin-top:8px;" onclick="closeModal();openAdminFloat()">Kembali ke Panel Kasir</button>` : ""}</div>`;
     new QRCode(document.getElementById("qrcode"), { text: `DOUBLES-COFFEE|${data.orderId}|${data.total}`, width: 175, height: 175 });
   } else {
     sheet.innerHTML = `<div class="sheet-sticky-head"><div class="sheet-head" style="margin-bottom:0;"><h2 style="font-size:16px;">Instruksi Bayar Tunai</h2><button class="close-btn" onclick="closeModal()">✕</button></div></div><div class="sheet-scroll-body">
@@ -357,7 +358,7 @@ function renderBuyerWaiting(data) {
         <div>2. Sebutkan nama <strong>${data.customerName}</strong> atau tunjukkan kode <strong>${data.orderId}</strong> di atas.</div>
         <div>3. Lakukan pembayaran tunai sejumlah <strong>${rp(data.total)}</strong>.</div>
         <div style="margin-top:8px;font-size:11px;color:var(--muted);">Layar ini akan otomatis berubah menjadi Struk Lunas & Pelacak Pesanan begitu kasir mengonfirmasi pembayaran.</div>
-      </div></div>`;
+      </div>${isAdmUrl() ? `<button class="btn-primary" style="background:var(--surface);color:var(--espresso);border:1.5px solid var(--espresso);margin-top:8px;" onclick="closeModal();openAdminFloat()">Kembali ke Panel Kasir</button>` : ""}</div>`;
   }
 }
 
