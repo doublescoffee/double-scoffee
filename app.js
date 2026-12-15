@@ -14,17 +14,44 @@ const svgThumb = (bg, label) => "data:image/svg+xml;utf8," + encodeURIComponent(
 );
 
 const DEFAULT_MENUS = [
-  { id: "m1", name: "Double's Aren Latte", price: 22000, cat: "Coffee", img: svgThumb("#E6D8C8", "Aren Latte") },
-  { id: "m2", name: "Classic Americano", price: 18000, cat: "Coffee", img: svgThumb("#DFD0BE", "Americano") },
-  { id: "m3", name: "Caramel Macchiato", price: 25000, cat: "Coffee", img: svgThumb("#EADBC9", "Macchiato") },
-  { id: "m4", name: "Kyoto Matcha Latte", price: 24000, cat: "Non-Coffee", img: svgThumb("#DCE3D3", "Matcha") },
-  { id: "m5", name: "Belgian Choco", price: 23000, cat: "Non-Coffee", img: svgThumb("#DECFC6", "Choco") },
-  { id: "m6", name: "Butter Croissant", price: 19000, cat: "Pastry", img: svgThumb("#EFE2CE", "Croissant") }
+  // COFFEE (Hot & Ice)
+  { id: "c01", name: "Tubruk", price: 6000, cat: "Coffee", defTemp: "Hot", img: svgThumb("#DECBB7", "Tubruk") },
+  { id: "c02", name: "Vietnam Drip", price: 8000, cat: "Coffee", defTemp: "Hot", img: svgThumb("#D8C2AC", "Vietnam Drip") },
+  { id: "c03", name: "Americano", price: 8000, cat: "Coffee", defTemp: "Ice", img: svgThumb("#E2D2C0", "Americano") },
+  { id: "c04", name: "Coffee Latte", price: 10000, cat: "Coffee", defTemp: "Ice", img: svgThumb("#E8D8C8", "Coffee Latte") },
+  { id: "c05", name: "Spanish Coffee Latte", price: 12000, cat: "Coffee", defTemp: "Ice", img: svgThumb("#E5D1BD", "Spanish Latte") },
+  { id: "c06", name: "Palm Sugar Coffee", price: 12000, cat: "Coffee", defTemp: "Ice", img: svgThumb("#DFC7AF", "Palm Sugar") },
+  { id: "c07", name: "Vanilla Coffee Latte", price: 15000, cat: "Coffee", defTemp: "Ice", img: svgThumb("#ECE0D1", "Vanilla Latte") },
+  { id: "c08", name: "Hazelnut Coffee Latte", price: 15000, cat: "Coffee", defTemp: "Ice", img: svgThumb("#E3CEB8", "Hazelnut Latte") },
+  { id: "c09", name: "Caramel Coffee Latte", price: 15000, cat: "Coffee", defTemp: "Ice", img: svgThumb("#E6CEB4", "Caramel Latte") },
+  { id: "c10", name: "Butterscotch Coffee Latte", price: 15000, cat: "Coffee", defTemp: "Ice", img: svgThumb("#EAD3B8", "Butterscotch") },
+  // NON-COFFEE
+  { id: "n01", name: "Air Mineral", price: 5000, cat: "Non-Coffee", noOpt: true, img: svgThumb("#DCE7EC", "Air Mineral") },
+  { id: "n02", name: "Choco Latte", price: 8000, cat: "Non-Coffee", defTemp: "Ice", img: svgThumb("#DECFC6", "Choco Latte") },
+  { id: "n03", name: "Vanilla", price: 12000, cat: "Non-Coffee", defTemp: "Ice", img: svgThumb("#EFE7DA", "Vanilla") },
+  { id: "n04", name: "Hazelnut", price: 12000, cat: "Non-Coffee", defTemp: "Ice", img: svgThumb("#E5D5C5", "Hazelnut") },
+  { id: "n05", name: "Caramel", price: 12000, cat: "Non-Coffee", defTemp: "Ice", img: svgThumb("#E8D4BE", "Caramel") },
+  { id: "n06", name: "Matcha Latte", price: 15000, cat: "Non-Coffee", defTemp: "Ice", img: svgThumb("#DCE3D3", "Matcha Latte") },
+  // FOOD
+  { id: "f01", name: "French Fries", price: 10000, cat: "Food", noOpt: true, img: svgThumb("#F2E3C6", "French Fries") },
+  { id: "f02", name: "Nugget", price: 10000, cat: "Food", noOpt: true, img: svgThumb("#EFE0C2", "Nugget") },
+  { id: "f03", name: "Sosis", price: 10000, cat: "Food", noOpt: true, img: svgThumb("#EDD8BE", "Sosis") },
+  { id: "f04", name: "Mix Platter", price: 15000, cat: "Food", noOpt: true, img: svgThumb("#EBD6B7", "Mix Platter") },
+  // ANGKRINGAN
+  { id: "a01", name: "Es Teh Jumbo", price: 5000, cat: "Angkringan", noOpt: true, img: svgThumb("#E8D7BE", "Es Teh Jumbo") },
+  { id: "a02", name: "Es Teler", price: 5000, cat: "Angkringan", noOpt: true, img: svgThumb("#E3E7D3", "Es Teler") },
+  { id: "a03", name: "Usus", price: 2000, cat: "Angkringan", noOpt: true, img: svgThumb("#E6D3BE", "Sate Usus") },
+  { id: "a04", name: "Ampela", price: 2000, cat: "Angkringan", noOpt: true, img: svgThumb("#E2CDB8", "Sate Ampela") },
+  { id: "a05", name: "Hati", price: 2000, cat: "Angkringan", noOpt: true, img: svgThumb("#DFC8B4", "Sate Hati") },
+  { id: "a06", name: "Telur Puyuh", price: 3000, cat: "Angkringan", noOpt: true, img: svgThumb("#ECE0CE", "Telur Puyuh") },
+  { id: "a07", name: "Nasi Kucing", price: 3000, cat: "Angkringan", noOpt: true, img: svgThumb("#EAE2D3", "Nasi Kucing") },
+  { id: "a08", name: "Steak Chicken Crispy", price: 20000, cat: "Angkringan", noOpt: true, img: svgThumb("#EBD5BA", "Steak Chicken") },
+  { id: "a09", name: "Pisang Goreng Crispy", price: 5000, cat: "Angkringan", noOpt: true, img: svgThumb("#F0DFC0", "Pisang Goreng") }
 ];
 let MENU_ITEMS = [...DEFAULT_MENUS];
 onValue(ref(db, "menus"), (snap) => {
   const val = snap.val();
-  if (!val) {
+  if (!val || val.m1) {
     const initObj = {};
     DEFAULT_MENUS.forEach(m => initObj[m.id] = m);
     set(ref(db, "menus"), initObj);
@@ -97,14 +124,15 @@ function renderDraftPicks(item) {
 window.openItemSheet = (id) => {
   const item = MENU_ITEMS.find(x => x.id === id);
   if (!item) return;
-  pickTemp = "Ice"; pickSugar = "Normal Sugar";
-  draftPicks = item.cat === "Pastry" ? { "Regular": 1 } : {};
-  const isDrink = item.cat !== "Pastry";
+  pickTemp = item.defTemp || "Ice"; pickSugar = "Normal Sugar";
+  const isFoodOrNoOpt = item.noOpt || item.cat === "Food" || item.cat === "Angkringan";
+  draftPicks = isFoodOrNoOpt ? { "Regular": 1 } : {};
+  const isDrink = !isFoodOrNoOpt;
   const optHtml = isDrink ? `
     <span class="opt-label">1. Penyajian</span>
     <div class="chip-row">
-      <button class="chip-btn active" onclick="setOpt('temp','Ice',this)">Ice</button>
-      <button class="chip-btn" onclick="setOpt('temp','Hot',this)">Hot</button>
+      <button class="chip-btn ${pickTemp === 'Ice' ? 'active' : ''}" onclick="setOpt('temp','Ice',this)">Ice</button>
+      <button class="chip-btn ${pickTemp === 'Hot' ? 'active' : ''}" onclick="setOpt('temp','Hot',this)">Hot</button>
     </div>
     <span class="opt-label">2. Takaran Gula</span>
     <div class="chip-row">
