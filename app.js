@@ -380,72 +380,107 @@ window.downloadReceiptPNG = (orderId) => {
   const d = allOrdersCache.find(x => x.orderId === orderId);
   if (!d) return showToast("Data struk tidak ditemukan");
   const items = d.items || [];
-  const scale = 2, W = 420;
-  const estH = 380 + items.length * 46;
+  const W = 1080, H = Math.max(1920, 1280 + items.length * 115);
   const c = document.createElement("canvas");
-  c.width = W * scale; c.height = estH * scale;
+  c.width = W; c.height = H;
   const ctx = c.getContext("2d");
-  ctx.scale(scale, scale);
 
-  ctx.fillStyle = "#F7F4EF"; ctx.fillRect(0, 0, W, estH);
+  // Background krem hangat full layar HP
+  ctx.fillStyle = "#F7F4EF"; ctx.fillRect(0, 0, W, H);
+
+  // Header Banner Espresso ala Bukti Transaksi Bank
+  ctx.fillStyle = "#2B1B12"; ctx.fillRect(0, 0, W, 330);
+  ctx.fillStyle = "#F7F4EF"; ctx.textAlign = "center";
+  ctx.font = "bold 46px Georgia, serif"; ctx.fillText("DOUBLE'S COFFEE", W / 2, 125);
+  ctx.font = "24px sans-serif"; ctx.fillStyle = "rgba(247,244,239,0.75)";
+  ctx.fillText("BUKTI TRANSAKSI PEMBAYARAN", W / 2, 172);
+
+  // Kartu Putih Utama Melayang
+  const cardTop = 230, cardH = H - 340;
   ctx.fillStyle = "#FFFFFF";
-  ctx.beginPath(); ctx.roundRect(18, 18, W - 36, estH - 36, 18); ctx.fill();
-  ctx.strokeStyle = "#E0D7CE"; ctx.lineWidth = 1.5; ctx.stroke();
+  ctx.beginPath(); ctx.roundRect(54, cardTop, W - 108, cardH, 36); ctx.fill();
+  ctx.strokeStyle = "#E4DCD3"; ctx.lineWidth = 3; ctx.stroke();
 
-  ctx.fillStyle = "#2B1B12"; ctx.textAlign = "center";
-  ctx.font = "bold 22px Georgia, serif"; ctx.fillText("DOUBLE'S COFFEE", W / 2, 62);
-  ctx.font = "11.5px sans-serif"; ctx.fillStyle = "#7D6B61";
-  const qStr = d.queueNo ? ` • Antrean #${String(d.queueNo).padStart(2,"0")}` : "";
-  ctx.fillText(`${d.orderId}${qStr}`, W / 2, 84);
-  ctx.fillText(`${d.customerName || "Pelanggan"} (${d.table})`, W / 2, 102);
-  ctx.fillText(fmtWIB(d.createdAt, true), W / 2, 120);
-
+  // Lingkaran Centang Sukses
   ctx.fillStyle = "#E8F5E9";
-  ctx.beginPath(); ctx.roundRect(W / 2 - 78, 134, 156, 26, 13); ctx.fill();
-  ctx.fillStyle = "#2E7D32"; ctx.font = "bold 11.5px sans-serif";
-  ctx.fillText(`LUNAS (${d.method})`, W / 2, 151);
+  ctx.beginPath(); ctx.arc(W / 2, cardTop + 95, 52, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = "#2E7D32"; ctx.font = "bold 52px sans-serif";
+  ctx.fillText("✓", W / 2, cardTop + 114);
 
-  ctx.setLineDash([4, 4]); ctx.strokeStyle = "#D8CFC6";
-  ctx.beginPath(); ctx.moveTo(36, 176); ctx.lineTo(W - 36, 176); ctx.stroke();
+  ctx.fillStyle = "#2E7D32"; ctx.font = "bold 32px sans-serif";
+  ctx.fillText("TRANSAKSI BERHASIL", W / 2, cardTop + 188);
+  ctx.fillStyle = "#2B1B12"; ctx.font = "bold 62px sans-serif";
+  ctx.fillText(rp(d.total), W / 2, cardTop + 266);
+  ctx.fillStyle = "#7D6B61"; ctx.font = "24px sans-serif";
+  ctx.fillText(fmtWIB(d.createdAt, true), W / 2, cardTop + 312);
+
+  // Garis pemisah
+  ctx.strokeStyle = "#EFEAE4"; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(100, cardTop + 355); ctx.lineTo(W - 100, cardTop + 355); ctx.stroke();
+
+  // Tabel Detail Transaksi ala Bank
+  const qStr = d.queueNo ? `#${String(d.queueNo).padStart(2, "0")}` : "-";
+  const metaRows = [
+    ["No. Referensi", d.orderId],
+    ["Nomor Antrean", qStr],
+    ["Nama Pemesan", d.customerName || "Pelanggan"],
+    ["Nomor Meja", d.table || "-"],
+    ["Metode Bayar", d.method === "QRIS" ? "QRIS Otomatis (Lunas)" : "Cash / Tunai (Lunas)"]
+  ];
+  let y = cardTop + 415;
+  metaRows.forEach(([k, v]) => {
+    ctx.textAlign = "left"; ctx.fillStyle = "#7D6B61"; ctx.font = "26px sans-serif";
+    ctx.fillText(k, 100, y);
+    ctx.textAlign = "right"; ctx.fillStyle = "#2B1B12"; ctx.font = "bold 26px sans-serif";
+    ctx.fillText(String(v), W - 100, y);
+    y += 58;
+  });
+
+  // Garis putus-putus
+  y += 12;
+  ctx.setLineDash([12, 10]); ctx.strokeStyle = "#D4C9BE";
+  ctx.beginPath(); ctx.moveTo(100, y); ctx.lineTo(W - 100, y); ctx.stroke();
   ctx.setLineDash([]);
+  y += 54;
 
-  let y = 202;
+  ctx.textAlign = "left"; ctx.fillStyle = "#8C583A"; ctx.font = "bold 24px sans-serif";
+  ctx.fillText("RINCIAN PESANAN", 100, y);
+  y += 52;
+
   items.forEach(it => {
     const label = `${it.qty}x ${it.name}`;
-    const priceStr = rp(it.price * it.qty);
-    ctx.fillStyle = "#2B1B12"; ctx.font = "600 12.5px sans-serif";
-    ctx.textAlign = "right"; ctx.fillText(priceStr, W - 36, y);
+    ctx.textAlign = "right"; ctx.fillStyle = "#2B1B12"; ctx.font = "bold 27px sans-serif";
+    ctx.fillText(rp(it.price * it.qty), W - 100, y);
     ctx.textAlign = "left";
-    if (label.length > 28) {
-      const cut = label.lastIndexOf(" ", 28) > 10 ? label.lastIndexOf(" ", 28) : 28;
-      ctx.fillText(label.slice(0, cut), 36, y);
-      y += 17;
-      ctx.fillStyle = "#7D6B61"; ctx.font = "11.5px sans-serif";
-      ctx.fillText(label.slice(cut).trim(), 36, y);
-      y += 24;
+    if (label.length > 30) {
+      const cut = label.lastIndexOf(" ", 30) > 10 ? label.lastIndexOf(" ", 30) : 30;
+      ctx.fillText(label.slice(0, cut), 100, y);
+      y += 38;
+      ctx.fillStyle = "#7D6B61"; ctx.font = "24px sans-serif";
+      ctx.fillText(label.slice(cut).trim(), 100, y);
+      y += 56;
     } else {
-      ctx.fillText(label, 36, y);
-      y += 26;
+      ctx.fillText(label, 100, y);
+      y += 62;
     }
   });
 
-  ctx.setLineDash([4, 4]); ctx.strokeStyle = "#D8CFC6";
-  ctx.beginPath(); ctx.moveTo(36, y); ctx.lineTo(W - 36, y); ctx.stroke();
-  ctx.setLineDash([]);
-  y += 28;
+  // Kotak Total Akhir di bagian bawah kartu
+  const footY = cardTop + cardH - 150;
+  ctx.fillStyle = "#F7F4EF";
+  ctx.beginPath(); ctx.roundRect(96, footY - 48, W - 192, 86, 20); ctx.fill();
+  ctx.fillStyle = "#2B1B12"; ctx.font = "bold 30px sans-serif";
+  ctx.textAlign = "left"; ctx.fillText("Total Pembayaran", 124, footY + 6);
+  ctx.textAlign = "right"; ctx.fillText(rp(d.total), W - 124, footY + 6);
 
-  ctx.fillStyle = "#2B1B12"; ctx.font = "bold 15px sans-serif";
-  ctx.textAlign = "left"; ctx.fillText("Total Bayar", 36, y);
-  ctx.textAlign = "right"; ctx.fillText(rp(d.total), W - 36, y);
-
-  ctx.textAlign = "center"; ctx.fillStyle = "#7D6B61"; ctx.font = "11px sans-serif";
-  ctx.fillText("Terima kasih telah memesan di Double's Coffee", W / 2, estH - 36);
+  ctx.textAlign = "center"; ctx.fillStyle = "#7D6B61"; ctx.font = "23px sans-serif";
+  ctx.fillText("Simpan bukti transaksi ini sebagai referensi pesanan Anda.", W / 2, H - 54);
 
   const a = document.createElement("a");
   a.href = c.toDataURL("image/png");
-  a.download = `Struk-${d.orderId}.png`;
+  a.download = `Bukti-Transaksi-${d.orderId}.png`;
   a.click();
-  showToast("Struk HD berhasil didownload!");
+  showToast("Bukti transaksi full layar HD didownload!");
 };
 
 window.renderBuyerReceipt = (data, isKasir = false) => {
