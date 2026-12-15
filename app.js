@@ -380,47 +380,72 @@ window.downloadReceiptPNG = (orderId) => {
   const d = allOrdersCache.find(x => x.orderId === orderId);
   if (!d) return showToast("Data struk tidak ditemukan");
   const items = d.items || [];
-  const h = 360 + (items.length * 28);
+  const scale = 2, W = 420;
+  const estH = 380 + items.length * 46;
   const c = document.createElement("canvas");
-  c.width = 560; c.height = h;
+  c.width = W * scale; c.height = estH * scale;
   const ctx = c.getContext("2d");
-  ctx.fillStyle = "#F7F4EF"; ctx.fillRect(0, 0, c.width, h);
-  ctx.fillStyle = "#FFFFFF"; ctx.fillRect(24, 24, 512, h - 48);
-  ctx.strokeStyle = "#D8CFC6"; ctx.lineWidth = 2; ctx.strokeRect(24, 24, 512, h - 48);
+  ctx.scale(scale, scale);
+
+  ctx.fillStyle = "#F7F4EF"; ctx.fillRect(0, 0, W, estH);
+  ctx.fillStyle = "#FFFFFF";
+  ctx.beginPath(); ctx.roundRect(18, 18, W - 36, estH - 36, 18); ctx.fill();
+  ctx.strokeStyle = "#E0D7CE"; ctx.lineWidth = 1.5; ctx.stroke();
 
   ctx.fillStyle = "#2B1B12"; ctx.textAlign = "center";
-  ctx.font = "bold 28px Georgia, serif"; ctx.fillText("DOUBLE'S COFFEE", 280, 76);
-  ctx.font = "15px sans-serif"; ctx.fillStyle = "#7D6B61";
+  ctx.font = "bold 22px Georgia, serif"; ctx.fillText("DOUBLE'S COFFEE", W / 2, 62);
+  ctx.font = "11.5px sans-serif"; ctx.fillStyle = "#7D6B61";
   const qStr = d.queueNo ? ` • Antrean #${String(d.queueNo).padStart(2,"0")}` : "";
-  ctx.fillText(`${d.orderId}${qStr} • ${d.customerName || "Pelanggan"} (${d.table})`, 280, 104);
-  ctx.fillText(fmtWIB(d.createdAt, true), 280, 126);
+  ctx.fillText(`${d.orderId}${qStr}`, W / 2, 84);
+  ctx.fillText(`${d.customerName || "Pelanggan"} (${d.table})`, W / 2, 102);
+  ctx.fillText(fmtWIB(d.createdAt, true), W / 2, 120);
 
-  ctx.fillStyle = "#E8F5E9"; ctx.fillRect(180, 142, 200, 30);
-  ctx.fillStyle = "#2E7D32"; ctx.font = "bold 14px sans-serif";
-  ctx.fillText(`LUNAS (${d.method})`, 280, 162);
+  ctx.fillStyle = "#E8F5E9";
+  ctx.beginPath(); ctx.roundRect(W / 2 - 78, 134, 156, 26, 13); ctx.fill();
+  ctx.fillStyle = "#2E7D32"; ctx.font = "bold 11.5px sans-serif";
+  ctx.fillText(`LUNAS (${d.method})`, W / 2, 151);
 
-  let y = 205;
-  ctx.strokeStyle = "#E6DFD7"; ctx.beginPath(); ctx.moveTo(48, 184); ctx.lineTo(512, 184); ctx.stroke();
+  ctx.setLineDash([4, 4]); ctx.strokeStyle = "#D8CFC6";
+  ctx.beginPath(); ctx.moveTo(36, 176); ctx.lineTo(W - 36, 176); ctx.stroke();
+  ctx.setLineDash([]);
+
+  let y = 202;
   items.forEach(it => {
-    ctx.fillStyle = "#2B1B12"; ctx.font = "15px sans-serif"; ctx.textAlign = "left";
-    ctx.fillText(`${it.qty}x ${it.name}`.slice(0, 38), 48, y);
-    ctx.textAlign = "right"; ctx.fillText(rp(it.price * it.qty), 512, y);
-    y += 28;
+    const label = `${it.qty}x ${it.name}`;
+    const priceStr = rp(it.price * it.qty);
+    ctx.fillStyle = "#2B1B12"; ctx.font = "600 12.5px sans-serif";
+    ctx.textAlign = "right"; ctx.fillText(priceStr, W - 36, y);
+    ctx.textAlign = "left";
+    if (label.length > 28) {
+      const cut = label.lastIndexOf(" ", 28) > 10 ? label.lastIndexOf(" ", 28) : 28;
+      ctx.fillText(label.slice(0, cut), 36, y);
+      y += 17;
+      ctx.fillStyle = "#7D6B61"; ctx.font = "11.5px sans-serif";
+      ctx.fillText(label.slice(cut).trim(), 36, y);
+      y += 24;
+    } else {
+      ctx.fillText(label, 36, y);
+      y += 26;
+    }
   });
 
-  ctx.beginPath(); ctx.moveTo(48, y); ctx.lineTo(512, y); ctx.stroke();
-  y += 30;
-  ctx.font = "bold 18px sans-serif"; ctx.textAlign = "left"; ctx.fillText("Total Bayar", 48, y);
-  ctx.textAlign = "right"; ctx.fillText(rp(d.total), 512, y);
+  ctx.setLineDash([4, 4]); ctx.strokeStyle = "#D8CFC6";
+  ctx.beginPath(); ctx.moveTo(36, y); ctx.lineTo(W - 36, y); ctx.stroke();
+  ctx.setLineDash([]);
+  y += 28;
 
-  ctx.textAlign = "center"; ctx.fillStyle = "#7D6B61"; ctx.font = "13px sans-serif";
-  ctx.fillText("Terima kasih telah memesan di Double's Coffee", 280, h - 46);
+  ctx.fillStyle = "#2B1B12"; ctx.font = "bold 15px sans-serif";
+  ctx.textAlign = "left"; ctx.fillText("Total Bayar", 36, y);
+  ctx.textAlign = "right"; ctx.fillText(rp(d.total), W - 36, y);
+
+  ctx.textAlign = "center"; ctx.fillStyle = "#7D6B61"; ctx.font = "11px sans-serif";
+  ctx.fillText("Terima kasih telah memesan di Double's Coffee", W / 2, estH - 36);
 
   const a = document.createElement("a");
   a.href = c.toDataURL("image/png");
   a.download = `Struk-${d.orderId}.png`;
   a.click();
-  showToast("Struk berhasil didownload!");
+  showToast("Struk HD berhasil didownload!");
 };
 
 window.renderBuyerReceipt = (data, isKasir = false) => {
