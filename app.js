@@ -483,6 +483,24 @@ window.downloadReceiptPNG = (orderId) => {
   showToast("Bukti transaksi full layar HD didownload!");
 };
 
+window.printReceiptClean = (orderId) => {
+  const area = document.getElementById("printArea");
+  if (!area) return window.print();
+  const w = window.open("", "_blank", "width=340,height=600");
+  if (!w) return window.print();
+  w.document.write(`<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Struk ${orderId}</title>
+    <style>
+      @page { margin: 3mm; }
+      body { font-family: sans-serif; width: 58mm; margin: 0 auto; padding: 6px 4px; color: #111; text-align: center; }
+      img { display: none; }
+      .badge-lunas { border: 1px solid #111; display: inline-block; padding: 2px 8px; border-radius: 6px; font-weight: bold; font-size: 10px; margin: 6px 0; }
+      .order-row { display: flex; justify-content: space-between; font-size: 11px; padding: 3px 0; border-bottom: 1px dashed #999; text-align: left; }
+    </style></head><body>${area.innerHTML}</body></html>`);
+  w.document.close();
+  w.focus();
+  setTimeout(() => { w.print(); w.close(); }, 250);
+};
+
 window.renderBuyerReceipt = (data, isKasir = false) => {
   const st = data.status || "LUNAS";
   const stepIdx = st === "PENDING" ? 0 : ((st === "LUNAS" || st === "DIPROSES") ? 1 : (st === "DIANTAR" ? 2 : 3));
@@ -533,7 +551,7 @@ window.renderBuyerReceipt = (data, isKasir = false) => {
     <div style="font-size:10px;color:var(--muted);margin-top:10px;">Terima kasih telah memesan di Double's Coffee</div></div>
     <div style="display:flex;gap:8px;margin-top:10px;">
       ${isKasir
-        ? `<button class="btn-primary" style="background:var(--surface);color:var(--espresso);border:1.5px solid var(--espresso);margin-top:0;font-size:12px;" onclick="window.print()">Cetak Struk</button>`
+        ? `<button class="btn-primary" style="background:var(--surface);color:var(--espresso);border:1.5px solid var(--espresso);margin-top:0;font-size:12px;" onclick="printReceiptClean('${data.orderId}')">Cetak Struk</button>`
         : `<button class="btn-primary" style="background:var(--surface);color:var(--espresso);border:1.5px solid var(--espresso);margin-top:0;font-size:12px;" onclick="downloadReceiptPNG('${data.orderId}')">Download Struk</button>`}
       ${isAdmUrl() ? `<button class="btn-primary" style="background:var(--espresso);color:var(--bg);margin-top:0;font-size:12px;" onclick="jumpToAdminFromCart()">Dashboard Kasir</button>` : ""}
       <button class="btn-primary" style="background:var(--roast);margin-top:0;font-size:12px;" onclick="closeModal()">Tutup</button>
