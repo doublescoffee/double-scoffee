@@ -608,45 +608,42 @@ window.printReceiptClean = (orderId) => {
   const d = allOrdersCache.find(x => x.orderId === orderId);
   if (!d) return showToast("Data struk tidak ditemukan");
   const qStr = d.queueNo ? `#${String(d.queueNo).padStart(2, "0")}` : "-";
-  const itemsHtml = (d.items || []).map(i => `<div style="display:flex;justify-content:space-between;gap:6px;padding:3px 0;font-size:10.5px;font-weight:700;"><span>${i.qty}x ${i.name}</span><span style="white-space:nowrap;">${rp(i.price * i.qty)}</span></div>`).join("");
+  const itemsHtml = (d.items || []).map(i => `<div style="display:flex;justify-content:space-between;gap:6px;padding:3px 0;font-size:11px;font-weight:700;color:#000;"><span>${i.qty}x ${i.name}</span><span style="white-space:nowrap;">${rp(i.price * i.qty)}</span></div>`).join("");
+  const cashRows = d.method === "TUNAI" && Number(d.cashPaid || 0) > 0
+    ? `<div class="row"><span>Tunai Diterima</span><strong>${rp(d.cashPaid)}</strong></div><div class="row"><span>Kembalian</span><strong>${rp(d.cashChange || 0)}</strong></div>` : "";
   const w = window.open("", "_blank", "width=260,height=600");
   if (!w) return window.print();
   w.document.write(`<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Struk ${orderId}</title>
     <style>
       @page { size: 58mm auto; margin: 0; }
-      * { box-sizing: border-box; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
-      body { width: 58mm; margin: 0; padding: 0 0 6mm; font-family: sans-serif; background: #FFFFFF; color: #111; }
-      .hdr { background: #2B1B12; color: #F7F4EF; text-align: center; padding: 10px 6px 18px; }
-      .hdr h1 { margin: 0; font-family: Georgia, serif; font-size: 14px; letter-spacing: 0.6px; }
-      .hdr p { margin: 2px 0 0; font-size: 8px; letter-spacing: 0.8px; opacity: 0.85; }
-      .card { background: #FFFFFF; border: 1px solid #CCC; border-radius: 10px; margin: -10px 5px 6px; padding: 10px 8px; }
-      .chk { width: 22px; height: 22px; border-radius: 50%; background: #E8F5E9; color: #2E7D32; font-size: 13px; font-weight: bold; display: flex; align-items: center; justify-content: center; margin: 0 auto 4px; border: 1px solid #2E7D32; }
-      .ok { text-align: center; color: #2E7D32; font-weight: 700; font-size: 9.5px; }
+      * { box-sizing: border-box; color: #000 !important; background: #FFF !important; }
+      body { width: 58mm; margin: 0; padding: 3mm 2.5mm 6mm; font-family: sans-serif; }
+      .hdr { text-align: center; padding-bottom: 6px; border-bottom: 1.5px solid #000; }
+      .hdr h1 { margin: 0; font-family: Georgia, serif; font-size: 15px; letter-spacing: 0.6px; }
+      .hdr p { margin: 2px 0 0; font-size: 8.5px; letter-spacing: 0.8px; }
+      .ok { text-align: center; font-weight: 800; font-size: 10px; margin-top: 6px; }
       .amt { text-align: center; font-size: 16px; font-weight: 800; margin: 2px 0; }
-      .dt { text-align: center; font-size: 8.5px; color: #555; padding-bottom: 6px; border-bottom: 1px solid #DDD; margin-bottom: 6px; }
-      .row { display: flex; justify-content: space-between; padding: 2px 0; font-size: 9.5px; }
-      .row span { color: #555; }
-      .dash { border-top: 1px dashed #888; margin: 6px 0; }
-      .sec { font-size: 8.5px; font-weight: 700; color: #2B1B12; margin-bottom: 3px; }
-      .tot { background: #F4EFEA; border: 1px solid #DDD; border-radius: 6px; padding: 6px 8px; display: flex; justify-content: space-between; font-size: 11px; font-weight: 800; margin-top: 6px; }
-      .ft { text-align: center; font-size: 8px; color: #555; padding: 2px 6px 0; }
+      .dt { text-align: center; font-size: 8.5px; padding-bottom: 6px; border-bottom: 1px dashed #000; margin-bottom: 6px; }
+      .row { display: flex; justify-content: space-between; padding: 2px 0; font-size: 10px; }
+      .dash { border-top: 1px dashed #000; margin: 6px 0; }
+      .sec { font-size: 9px; font-weight: 800; margin-bottom: 3px; }
+      .tot { border-top: 1.5px solid #000; border-bottom: 1.5px solid #000; padding: 5px 0; display: flex; justify-content: space-between; font-size: 11.5px; font-weight: 800; margin-top: 6px; }
+      .ft { text-align: center; font-size: 8.5px; margin-top: 8px; }
     </style></head><body>
       <div class="hdr"><h1>DOUBLE'S COFFEE</h1><p>BUKTI TRANSAKSI</p></div>
-      <div class="card">
-        <div class="chk">✓</div>
-        <div class="ok">TRANSAKSI BERHASIL</div>
-        <div class="amt">${rp(d.total)}</div>
-        <div class="dt">${fmtWIB(d.createdAt, true)}</div>
-        <div class="row"><span>No. Ref</span><strong>${d.orderId}</strong></div>
-        <div class="row"><span>Antrean</span><strong>${qStr}</strong></div>
-        <div class="row"><span>Pemesan</span><strong>${d.customerName || "Pelanggan"}</strong></div>
-        <div class="row"><span>Meja</span><strong>${d.table || "-"}</strong></div>
-        <div class="row"><span>Metode</span><strong>${d.method} (Lunas)</strong></div>
-        <div class="dash"></div>
-        <div class="sec">RINCIAN PESANAN</div>
-        ${itemsHtml}
-        <div class="tot"><span>Total Bayar</span><span>${rp(d.total)}</span></div>${d.method === "TUNAI" && Number(d.cashPaid || 0) > 0 ? `<div class="row" style="margin-top:4px;"><span>Tunai Diterima</span><strong>${rp(d.cashPaid)}</strong></div><div class="row"><span>Kembalian</span><strong>${rp(d.cashChange || 0)}</strong></div>` : ""}
-      </div>
+      <div class="ok">[✓] TRANSAKSI BERHASIL</div>
+      <div class="amt">${rp(d.total)}</div>
+      <div class="dt">${fmtWIB(d.createdAt, true)}</div>
+      <div class="row"><span>No. Ref</span><strong>${d.orderId}</strong></div>
+      <div class="row"><span>Antrean</span><strong>${qStr}</strong></div>
+      <div class="row"><span>Pemesan</span><strong>${d.customerName || "Pelanggan"}</strong></div>
+      <div class="row"><span>Meja</span><strong>${d.table || "-"}</strong></div>
+      <div class="row"><span>Metode</span><strong>${d.method} (LUNAS)</strong></div>
+      <div class="dash"></div>
+      <div class="sec">RINCIAN PESANAN</div>
+      ${itemsHtml}
+      <div class="tot"><span>Total Bayar</span><span>${rp(d.total)}</span></div>
+      ${cashRows}
       <div class="ft">Terima kasih telah memesan di Double's Coffee</div>
     </body></html>`);
   w.document.close();
@@ -1175,7 +1172,7 @@ window.addEventListener("hashchange", () => { if (isAdmUrl()) openAdminFloat(); 
 if (isAdmUrl()) openAdminFloat();
 renderMenu();
 
-const APP_VER = "129";
+const APP_VER = "130";
 async function checkAppUpdate() {
   try {
     const res = await fetch("version.json?t=" + Date.now(), { cache: "no-store" });
