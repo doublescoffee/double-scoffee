@@ -82,7 +82,9 @@ function getSoldCount(menuName) {
 function renderMenu() {
   const grid = document.getElementById("menuGrid");
   if (!grid) return;
-  const list = activeCat === "All" ? MENU_ITEMS : MENU_ITEMS.filter(i => i.cat === activeCat);
+  const catRank = { "Coffee": 1, "Non-Coffee": 2, "Food": 3, "Angkringan": 4 };
+  const sorted = [...MENU_ITEMS].sort((a, b) => (catRank[a.cat] || 9) - (catRank[b.cat] || 9) || (a.id || "").localeCompare(b.id || ""));
+  const list = activeCat === "All" ? sorted : sorted.filter(i => i.cat === activeCat);
   grid.innerHTML = list.map(item => `
     <div class="card" onclick="openItemSheet('${item.id}')" style="cursor:pointer;">
       <img class="card-img" src="${item.img}" />
