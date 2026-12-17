@@ -398,11 +398,11 @@ window.openCheckout = () => {
     ${rows}
     ${(String(PROMO_CFG.voucherCode || "").trim() && Number(PROMO_CFG.voucherPct || 0) > 0) ? '<div style="display:flex;gap:6px;margin-top:8px;"><div id="cartVoucherInp" contenteditable="true" role="textbox" class="note-input ce-input" style="margin-top:0;flex:1;text-transform:uppercase;" data-placeholder="Kode voucher..." onkeydown="if(event.key===\'Enter\'){event.preventDefault();applyCartVoucher();}">' + appliedVoucherCode + '</div><button type="button" onclick="applyCartVoucher()" style="height:43px;padding:0 14px;border-radius:12px;border:1.5px solid var(--espresso);background:var(--surface);color:var(--espresso);font-weight:700;font-size:12px;cursor:pointer;">Pakai</button></div>' : ''}${promoRes.disc > 0 ? '<div class="order-row" style="font-size:12.5px;color:#2E7D32;"><span>' + promoRes.label + '</span><strong>-' + rp(promoRes.disc) + '</strong></div>' : ''}<div class="order-row" style="border:none;font-size:15px;margin-top:4px;"><span>Total Bayar</span><strong>${rp(sub)}</strong></div>
     <span class="opt-label">Nama Pemesan</span>
-    <div id="custNameInp" contenteditable="true" role="textbox" class="note-input ce-input" style="margin-top:0;" data-placeholder="Masukkan nama pemesan..." onkeydown="if(event.key==='Enter'){event.preventDefault();this.blur();}">${custName}</div>
+    <div id="custNameInp" contenteditable="true" role="textbox" class="note-input ce-input" style="margin-top:0;" data-placeholder="Masukkan nama pemesan..." onkeydown="if(event.keyCode===13){event.preventDefault();this.blur();}">${custName}</div>
     <span class="opt-label">Nomor Meja (Manual)</span>
-    <div id="custTableInp" contenteditable="true" role="textbox" class="note-input ce-input" style="margin-top:0;" data-placeholder="Ketik nomor meja (misal: 01, 04, Take Away)..." onkeydown="if(event.key==='Enter'){event.preventDefault();this.blur();}">${tblVal}</div>
+    <div id="custTableInp" contenteditable="true" role="textbox" class="note-input ce-input" style="margin-top:0;" data-placeholder="Ketik nomor meja (misal: 01, 04, Take Away)..." onkeydown="if(event.keyCode===13){event.preventDefault();this.blur();}">${tblVal}</div>
     <span class="opt-label">Catatan (Opsional)</span>
-    <div id="custNoteInp" contenteditable="true" role="textbox" class="note-input ce-input" style="margin-top:0;" data-placeholder="Catatan tambahan..." onkeydown="if(event.key==='Enter'){event.preventDefault();this.blur();}">${custNote}</div>
+    <div id="custNoteInp" contenteditable="true" role="textbox" class="note-input ce-input" style="margin-top:0;" data-placeholder="Catatan tambahan..." onkeydown="if(event.keyCode===13){event.preventDefault();this.blur();}">${custNote}</div>
     <span class="opt-label">Metode Pembayaran</span>
     <div class="pay-methods" style="margin-top:4px;">
       <div class="pay-opt ${payMethod === 'QRIS' ? 'selected' : ''}" onclick="selectPayMethod('QRIS', this)">QRIS</div>
@@ -411,7 +411,7 @@ window.openCheckout = () => {
     <div id="cashCalcBox" class="verify-box" style="display:${payMethod === 'TUNAI' ? 'block' : 'none'};margin-top:10px;">
       <span class="opt-label" style="margin-top:0;">${isAdmUrl() ? 'Masukkan Nilai Uang Pembeli' : 'Masukkan Nilai Uang Anda'}</span>
       <div id="cashQuickRow" class="chip-row" style="margin-bottom:8px;">${buildSmartCashChips(sub, window.cashReceivedAmt)}</div>
-      <div id="cashPaidInp" contenteditable="true" inputmode="numeric" role="textbox" class="note-input ce-input" style="margin-top:0;font-size:13.5px;font-weight:700;" data-placeholder="${isAdmUrl() ? 'Masukkan nilai uang pembeli (contoh: 50000)...' : 'Masukkan nilai uang Anda (contoh: 50000)...'}" oninput="updateCashChange(${sub})" onkeydown="if(event.key==='Enter'){event.preventDefault();this.blur();}">${window.cashReceivedAmt || ""}</div>
+      <div id="cashPaidInp" contenteditable="true" inputmode="numeric" role="textbox" class="note-input ce-input" style="margin-top:0;font-size:13.5px;font-weight:700;" data-placeholder="${isAdmUrl() ? 'Masukkan nilai uang pembeli (contoh: 50000)...' : 'Masukkan nilai uang Anda (contoh: 50000)...'}" oninput="updateCashChange(${sub})" onkeydown="if(event.keyCode===13){event.preventDefault();this.blur();}">${window.cashReceivedAmt || ""}</div>
       <div id="cashChangeInfo" style="margin-top:8px;font-size:13px;font-weight:700;color:var(--espresso);"></div>
     </div>
     <button class="btn-primary" onclick="triggerVerifyStep()">Pesan Sekarang</button>${isAdmUrl() ? `<button class="btn-primary" style="background:var(--surface);color:var(--espresso);border:1.5px solid var(--espresso);margin-top:8px;" onclick="jumpToAdminFromCart()">Kembali ke Panel Kasir</button>` : ""}${renderMyOrdersTrackerHtml()}</div>`;
@@ -1073,6 +1073,95 @@ window.resetAllSalesData = async () => {
   showToast("✅ Semua data transaksi & terjual berhasil di-reset ke 0!");
 };
 
+let backupBannerMode = "", forceBackupTestMode = false;
+function getWibParts() {
+  const d = new Date(new Date().toLocaleString("en-US", { timeZone: "Asia/Jakarta" }));
+  const ym = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0");
+  const ymd = ym + "-" + String(d.getDate()).padStart(2, "0");
+  return { day: d.getDate(), ym, ymd };
+}
+window.testTriggerBackupBanner = () => {
+  forceBackupTestMode = true;
+  backupBannerMode = "prompt";
+  renderBackupReminders();
+  showToast("🧪 Simulasi pengingat bulanan diaktifkan!");
+};
+window.dismissBackupBannerToday = () => {
+  forceBackupTestMode = false;
+  backupBannerMode = "";
+  localStorage.setItem("dc_dismiss_backup_day", getWibParts().ymd);
+  renderBackupReminders();
+};
+window.finishBackupBanner = () => {
+  forceBackupTestMode = false;
+  backupBannerMode = "";
+  renderBackupReminders();
+};
+window.triggerUniversalBackupCSV = () => {
+  const prev = typeof activeBookPeriod !== "undefined" ? activeBookPeriod : "all";
+  if (typeof activeBookPeriod !== "undefined") activeBookPeriod = "all";
+  if (typeof downloadBookCSV === "function") downloadBookCSV();
+  if (typeof activeBookPeriod !== "undefined") activeBookPeriod = prev;
+  localStorage.setItem("dc_last_csv_ym", getWibParts().ym);
+  backupBannerMode = "downloaded";
+  renderBackupReminders();
+};
+window.openQuickResetSheet = () => {
+  document.getElementById("sheetContent").innerHTML =
+    '<div class="sheet-sticky-head"><div class="sheet-head" style="margin-bottom:0;"><h2 style="font-size:16px;">Konfirmasi Reset Data</h2><button class="close-btn" onclick="closeModal()">✕</button></div></div>' +
+    '<div class="sheet-scroll-body"><p style="font-size:12px;color:var(--muted);margin-bottom:10px;">Masukkan <strong>Passcode Kasir</strong> untuk menghapus seluruh riwayat transaksi lama &amp; memulai hitungan dari <strong>0</strong>:</p>' +
+    '<div id="quickResetPinBox" contenteditable="true" inputmode="numeric" role="textbox" class="note-input ce-input" style="margin-top:0;text-align:center;font-size:16px;font-weight:800;letter-spacing:4px;" data-placeholder="Passcode..." onkeydown="if(event.keyCode===13){event.preventDefault();confirmQuickReset();}"></div>' +
+    '<button type="button" class="btn-primary" style="margin-top:12px;background:#C62828;color:#FFF;" onclick="confirmQuickReset()">🗑️ Ya, Reset Semua Data ke 0</button></div>';
+  showSheetModal(false);
+};
+window.confirmQuickReset = async () => {
+  const pin = String(document.getElementById("quickResetPinBox")?.textContent || "").trim();
+  if (!pin || pin !== String(ADMIN_PIN)) return showToast("Passcode kasir salah!");
+  await set(ref(db, "orders"), null);
+  localStorage.removeItem("dc_my_orders");
+  allOrdersCache = [];
+  forceBackupTestMode = false;
+  backupBannerMode = "";
+  closeModal();
+  renderMenu();
+  renderBackupReminders();
+  if (typeof renderBookkeeping === "function") renderBookkeeping();
+  if (typeof renderBestSellerPanel === "function") renderBestSellerPanel();
+  if (typeof renderKasirOrders === "function") renderKasirOrders();
+  showToast("✅ Semua data transaksi & terjual berhasil di-reset ke 0!");
+};
+window.renderBackupReminders = () => {
+  const b1 = document.getElementById("globalBackupBanner");
+  const b2 = document.getElementById("adminBackupBanner");
+  if (!b1 && !b2) return;
+  const { day, ym, ymd } = getWibParts();
+  const alreadyBackedUp = localStorage.getItem("dc_last_csv_ym") === ym;
+  const dismissedToday = localStorage.getItem("dc_dismiss_backup_day") === ymd;
+  const isEndOrStartMonth = (day >= 28 || day <= 3) && !alreadyBackedUp;
+  const isTooManyOrders = (allOrdersCache || []).length >= 2500;
+  if (!backupBannerMode && !dismissedToday && (forceBackupTestMode || isEndOrStartMonth || isTooManyOrders)) {
+    backupBannerMode = "prompt";
+  }
+  let html = "";
+  if (backupBannerMode === "prompt") {
+    html = '<div style="background:#FFF8E1;border:1.5px solid #F59E0B;border-radius:14px;padding:11px 12px;margin-bottom:10px;box-shadow:0 4px 12px rgba(245,158,11,0.12);">' +
+      '<div style="font-size:12px;font-weight:800;color:#92400E;">📅 Pengingat Rekap Laporan Bulanan</div>' +
+      '<div style="font-size:11px;color:#78350F;margin-top:2px;line-height:1.4;">Unduh laporan Excel (.CSV) sekarang agar data penjualan tersimpan aman &amp; database tetap ringan.</div>' +
+      '<div style="display:flex;gap:7px;margin-top:8px;">' +
+      '<button type="button" onclick="triggerUniversalBackupCSV()" style="flex:1;padding:8px 10px;border-radius:10px;border:none;background:#B45309;color:#FFF;font-size:11.5px;font-weight:700;cursor:pointer;">📥 Unduh Excel</button>' +
+      '<button type="button" onclick="dismissBackupBannerToday()" style="padding:8px 12px;border-radius:10px;border:1px solid #FCD34D;background:#FFF;color:#92400E;font-size:11.5px;font-weight:700;cursor:pointer;">Nanti</button></div></div>';
+  } else if (backupBannerMode === "downloaded") {
+    html = '<div style="background:#ECFDF5;border:1.5px solid #10B981;border-radius:14px;padding:11px 12px;margin-bottom:10px;">' +
+      '<div style="font-size:12px;font-weight:800;color:#065F46;">✅ Laporan Excel (.CSV) Sudah Diunduh!</div>' +
+      '<div style="font-size:11px;color:#047857;margin-top:2px;">Ingin mereset data transaksi lama agar hitungan kembali bersih dari 0?</div>' +
+      '<div style="display:flex;gap:7px;margin-top:8px;">' +
+      '<button type="button" onclick="openQuickResetSheet()" style="flex:1;padding:8px 10px;border-radius:10px;border:none;background:#C62828;color:#FFF;font-size:11.5px;font-weight:700;cursor:pointer;">🗑️ Reset Data Sekarang</button>' +
+      '<button type="button" onclick="finishBackupBanner()" style="padding:8px 12px;border-radius:10px;border:1px solid #A7F3D0;background:#FFF;color:#065F46;font-size:11.5px;font-weight:700;cursor:pointer;">Selesai</button></div></div>';
+  }
+  if (b1) b1.innerHTML = html;
+  if (b2) b2.innerHTML = html;
+};
+
 let activeBookPeriod = "today";
 window.setBookPeriod = (per, el) => {
   activeBookPeriod = per;
@@ -1546,7 +1635,7 @@ onValue(ref(db, "orders"), (snap) => {
       if (!document.getElementById("masukSearchWrap")) {
         pMasuk.innerHTML = `<div id="masukSearchWrap" style="display:flex;gap:6px;align-items:center;margin-bottom:10px;">
           <div style="position:relative;flex:1;min-width:0;">
-            <div id="masukSearchBox" contenteditable="true" role="textbox" class="note-input ce-input" style="margin-top:0;padding-right:32px;" data-placeholder="Ketik kode order / nama..." oninput="filterMasukList(this.textContent)" onkeydown="if(event.key==='Enter'){event.preventDefault();filterMasukList(this.textContent,true);}">${masukSearchQuery}</div>
+            <div id="masukSearchBox" contenteditable="true" role="textbox" class="note-input ce-input" style="margin-top:0;padding-right:32px;" data-placeholder="Ketik kode order / nama..." oninput="filterMasukList(this.textContent)" onkeydown="if(event.keyCode===13){event.preventDefault();filterMasukList(this.textContent,true);}">${masukSearchQuery}</div>
             <button type="button" id="masukClearBtn" onclick="clearMasukSearch()" style="display:${masukSearchQuery ? 'flex' : 'none'};position:absolute;right:8px;top:50%;transform:translateY(-50%);width:22px;height:22px;border-radius:50%;border:none;background:rgba(43,27,18,0.12);color:var(--espresso);font-size:11px;font-weight:700;align-items:center;justify-content:center;cursor:pointer;">✕</button>
           </div>
           <button type="button" onclick="filterMasukList(document.getElementById('masukSearchBox')?.textContent || '', true)" style="height:43px;padding:0 15px;border-radius:12px;border:none;background:var(--espresso);color:var(--bg);font-weight:700;font-size:12.5px;cursor:pointer;flex-shrink:0;">Cari</button>
@@ -1604,6 +1693,7 @@ onValue(ref(db, "orders"), (snap) => {
   };
   renderKasirOrders();
   renderMenu();
+  if (typeof renderBackupReminders === "function") renderBackupReminders();
 
   const pSelesai = document.getElementById("admPanel-selesai");
   if (pSelesai) {
@@ -1676,7 +1766,7 @@ window.addEventListener("hashchange", () => { if (isAdmUrl()) openAdminFloat(); 
 if (isAdmUrl()) openAdminFloat();
 renderMenu();
 
-const APP_VER = "153";
+const APP_VER = "154";
 async function checkAppUpdate() {
   try {
     const res = await fetch("version.json?t=" + Date.now(), { cache: "no-store" });

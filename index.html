@@ -100,6 +100,8 @@
     </div>
   </div>
 
+  <div id="globalBackupBanner" style="max-width:480px;margin:0 auto;padding:0 16px;"></div>
+
   <main class="menu-grid" id="menuGrid"></main>
 
   <footer style="text-align:center;color:var(--muted);">
@@ -177,6 +179,8 @@
             <div class="omzet-col"><span>Omzet Hari Ini</span><strong id="topOmzetText">Rp 0</strong></div>
             <div class="omzet-col"><span id="topRightLabel">Pesanan Masuk</span><strong id="topCountText">0</strong></div>
           </div>
+
+          <div id="adminBackupBanner"></div>
 
           <div id="admPanel-masuk" class="adm-panel active">
             <div class="empty-state">
@@ -385,6 +389,7 @@
               <button type="button" class="btn-primary" style="margin-top:0;background:var(--surface);color:var(--espresso);border:1.5px solid var(--espresso);font-size:12px;padding:10px;" onclick="downloadBookCSV()">📥 Excel (.CSV)</button>
               <button type="button" class="btn-primary" style="margin-top:0;font-size:12px;padding:10px;" onclick="printBookClosing58mm()">🖨️ Struk 58mm</button>
             </div>
+            <button type="button" class="btn-primary" style="margin-top:8px;background:var(--bg);color:var(--roast);border:1px dashed var(--roast);font-size:11.5px;padding:9px;" onclick="testTriggerBackupBanner()">🧪 Tes Munculkan Pengingat Bulanan</button>
           </div>
 
           <div class="adm-box" style="margin-top:10px;border:1.5px solid #FFCDD2;">
@@ -435,7 +440,7 @@
       document.getElementById("pinFloat").classList.add("open");
     }
   </script>
-  <script type="module" src="app.js?v=153"></script>
+  <script type="module" src="app.js?v=154"></script>
   <div id="aboutPageView">
     <div class="about-topbar">
       <button type="button" class="about-back-btn" onclick="closeAboutPage()" aria-label="Kembali">
