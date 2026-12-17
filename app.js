@@ -385,9 +385,9 @@ window.openCheckout = () => {
       <div class="pay-opt ${payMethod === 'TUNAI' ? 'selected' : ''}" onclick="selectPayMethod('TUNAI', this)">Cash / Tunai</div>
     </div>
     <div id="cashCalcBox" class="verify-box" style="display:${payMethod === 'TUNAI' ? 'block' : 'none'};margin-top:10px;">
-      <span class="opt-label" style="margin-top:0;">Masukkan Nilai Uang Anda</span>
+      <span class="opt-label" style="margin-top:0;">${isAdmUrl() ? 'Masukkan Nilai Uang Pembeli' : 'Masukkan Nilai Uang Anda'}</span>
       <div id="cashQuickRow" class="chip-row" style="margin-bottom:8px;">${buildSmartCashChips(sub, window.cashReceivedAmt)}</div>
-      <div id="cashPaidInp" contenteditable="true" inputmode="numeric" role="textbox" class="note-input ce-input" style="margin-top:0;font-size:13.5px;font-weight:700;" data-placeholder="Masukkan nilai uang Anda (contoh: 50000)..." oninput="updateCashChange(${sub})" onkeydown="if(event.key==='Enter'){event.preventDefault();this.blur();}">${window.cashReceivedAmt || ""}</div>
+      <div id="cashPaidInp" contenteditable="true" inputmode="numeric" role="textbox" class="note-input ce-input" style="margin-top:0;font-size:13.5px;font-weight:700;" data-placeholder="${isAdmUrl() ? 'Masukkan nilai uang pembeli (contoh: 50000)...' : 'Masukkan nilai uang Anda (contoh: 50000)...'}" oninput="updateCashChange(${sub})" onkeydown="if(event.key==='Enter'){event.preventDefault();this.blur();}">${window.cashReceivedAmt || ""}</div>
       <div id="cashChangeInfo" style="margin-top:8px;font-size:13px;font-weight:700;color:var(--espresso);"></div>
     </div>
     <button class="btn-primary" onclick="triggerVerifyStep()">Pesan Sekarang</button>${isAdmUrl() ? `<button class="btn-primary" style="background:var(--surface);color:var(--espresso);border:1.5px solid var(--espresso);margin-top:8px;" onclick="jumpToAdminFromCart()">Kembali ke Panel Kasir</button>` : ""}${renderMyOrdersTrackerHtml()}</div>`;
@@ -1475,7 +1475,7 @@ window.addEventListener("hashchange", () => { if (isAdmUrl()) openAdminFloat(); 
 if (isAdmUrl()) openAdminFloat();
 renderMenu();
 
-const APP_VER = "149";
+const APP_VER = "150";
 async function checkAppUpdate() {
   try {
     const res = await fetch("version.json?t=" + Date.now(), { cache: "no-store" });
