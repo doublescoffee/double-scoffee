@@ -828,62 +828,56 @@ footer {
 
 #flashOverlay {
   position: fixed; inset: 0; z-index: 1002;
-  background: radial-gradient(circle, #FFFFFF 20%, #BAE6FD 70%, #FEF08A 100%);
+  background: radial-gradient(circle, #FFFFFF 35%, #E0F2FE 75%, #FEF9C3 100%);
   opacity: 0; pointer-events: none;
 }
-#flashOverlay.blink { animation: gameSmoothBlink 0.52s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+#flashOverlay.blink { animation: gameSmoothBlink 0.72s cubic-bezier(0.4, 0, 0.2, 1) forwards; }
 @keyframes gameSmoothBlink {
   0% { opacity: 0; }
-  38% { opacity: 0.92; }
+  45% { opacity: 0.88; }
   100% { opacity: 0; }
 }
 #studioLoader {
   position: fixed; inset: 0; z-index: 1000;
-  background: rgba(26, 16, 11, 0.76);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-  display: flex; align-items: center; justify-content: center;
-  padding: 20px;
+  background: #F7F4EF;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  padding: 28px;
   opacity: 0; visibility: hidden; pointer-events: none;
-  transition: opacity 0.55s ease, visibility 0.55s ease;
+  transition: opacity 0.65s ease, visibility 0.65s ease;
 }
 #studioLoader.show { opacity: 1; visibility: visible; pointer-events: auto; }
 #studioLoader.hide { opacity: 0; visibility: hidden; pointer-events: none; }
-.st-card {
-  width: 100%; max-width: 330px;
-  background: #F7F4EF; border-radius: 24px;
-  padding: 22px 20px 20px; text-align: center;
-  box-shadow: 0 20px 48px rgba(0,0,0,0.38), 0 0 0 1.5px rgba(56,189,248,0.35);
-  transform: scale(0.92);
-  transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
-}
-#studioLoader.show .st-card { transform: scale(1); }
 .st-logo-wrap {
-  width: 72px; height: 72px; margin: 0 auto 12px;
-  border-radius: 20px; padding: 3px;
+  width: 96px; height: 96px; margin: 0 auto 16px;
+  border-radius: 26px; padding: 3.5px;
   background: linear-gradient(135deg, #38BDF8, #FACC15);
-  box-shadow: 0 0 20px rgba(56,189,248,0.45), 0 0 28px rgba(250,204,21,0.35);
-  animation: stLogoFloat 1.8s ease-in-out infinite;
+  box-shadow: 0 10px 28px rgba(56,189,248,0.32), 0 6px 22px rgba(250,204,21,0.28);
+  animation: stLogoFloat 2s ease-in-out infinite;
 }
 .st-logo-wrap img {
-  width: 100%; height: 100%; border-radius: 17px;
+  width: 100%; height: 100%; border-radius: 22.5px;
   object-fit: cover; background: #FFF; display: block;
 }
 @keyframes stLogoFloat {
   0%, 100% { transform: translateY(0) scale(1); }
-  50% { transform: translateY(-6px) scale(1.05); }
+  50% { transform: translateY(-7px) scale(1.04); }
 }
+.st-title {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 20px; font-weight: 800; letter-spacing: 3.2px;
+  color: var(--espresso); margin-bottom: 18px;
+}
+.st-bar-wrap { width: 100%; max-width: 240px; }
 .st-bar-bg {
-  width: 100%; height: 11px; border-radius: 999px;
-  background: #E5DDD3; overflow: hidden;
-  border: 1px solid rgba(43,27,18,0.12);
-  position: relative;
+  width: 100%; height: 10px; border-radius: 999px;
+  background: #E6DDD2; overflow: hidden;
+  border: 1px solid rgba(43,27,18,0.1);
 }
 .st-bar-fill {
   height: 100%; width: 0%; border-radius: 999px;
-  background: linear-gradient(90deg, #0EA5E9 0%, #38BDF8 48%, #FACC15 100%);
-  box-shadow: 0 0 12px rgba(56,189,248,0.7), 0 0 14px rgba(250,204,21,0.65);
-  transition: width 0.08s linear;
+  background: linear-gradient(90deg, #0EA5E9 0%, #38BDF8 50%, #FACC15 100%);
+  box-shadow: 0 0 10px rgba(56,189,248,0.6), 0 0 12px rgba(250,204,21,0.55);
+  transition: width 0.06s linear;
 }
-
 #cashPaidInp:empty::before { font-size: 12px; font-weight: 500; letter-spacing: 0; }
