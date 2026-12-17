@@ -14,7 +14,7 @@
     }
   </script>
   <style>
-    html.is-admin-boot body > *:not(#pinFloat):not(#adminFloat):not(#ssToast):not(#ssLoader):not(#studioLoader):not(#flashOverlay) { visibility: hidden; }
+    html.is-admin-boot body > *:not(#pinFloat):not(#adminFloat):not(#ssToast) { visibility: hidden; }
     #adminFloat.open { display: flex !important; visibility: visible !important; }
     html.is-admin-boot #pinFloat { display: flex !important; }
   </style>
@@ -41,35 +41,49 @@
     </div>
   </div>
   <script>
-    setTimeout(() => {
+    window.runDualIntroLoader = function(onDone) {
       const fl = document.getElementById("flashOverlay");
       const l1 = document.getElementById("ssLoader");
       const l2 = document.getElementById("studioLoader");
-      if (fl) fl.classList.add("blink");
+      const bar = document.getElementById("stBarFill");
+      const txt = document.getElementById("stPctText");
+      if (l1) { l1.classList.remove("hide"); l1.style.visibility = "visible"; }
+      if (l2) { l2.classList.remove("show", "hide"); l2.style.visibility = ""; }
+      if (fl) { fl.classList.remove("blink"); fl.style.visibility = "visible"; }
+      if (bar) bar.style.width = "0%";
+      if (txt) txt.textContent = "0%";
       setTimeout(() => {
-        if (l2) l2.classList.add("show");
-        setTimeout(() => { if (l1) l1.classList.add("hide"); }, 850);
+        if (fl) fl.classList.add("blink");
         setTimeout(() => {
-          const bar = document.getElementById("stBarFill");
-          const txt = document.getElementById("stPctText");
-          const dur = 3600;
-          const start = performance.now();
-          function step(now) {
-            const p = Math.min(100, Math.round(((now - start) / dur) * 100));
-            if (bar) bar.style.width = p + "%";
-            if (txt) txt.textContent = p + "%";
-            if (p < 100) {
-              requestAnimationFrame(step);
-            } else {
-              setTimeout(() => {
-                if (l2) { l2.classList.remove("show"); l2.classList.add("hide"); }
-              }, 520);
+          if (l2) { l2.style.visibility = "visible"; l2.classList.add("show"); }
+          setTimeout(() => { if (l1) l1.classList.add("hide"); }, 850);
+          setTimeout(() => {
+            const dur = 3600;
+            const start = performance.now();
+            function step(now) {
+              const p = Math.min(100, Math.round(((now - start) / dur) * 100));
+              if (bar) bar.style.width = p + "%";
+              if (txt) txt.textContent = p + "%";
+              if (p < 100) {
+                requestAnimationFrame(step);
+              } else {
+                setTimeout(() => {
+                  if (l2) { l2.classList.remove("show"); l2.classList.add("hide"); }
+                  if (typeof onDone === "function") onDone();
+                }, 520);
+              }
             }
-          }
-          requestAnimationFrame(step);
-        }, 650);
-      }, 420);
-    }, 2400);
+            requestAnimationFrame(step);
+          }, 650);
+        }, 420);
+      }, 2200);
+    };
+    if (!document.documentElement.classList.contains("is-admin-boot")) {
+      window.runDualIntroLoader();
+    } else {
+      const l1 = document.getElementById("ssLoader");
+      if (l1) l1.classList.add("hide");
+    }
   </script>
 
   <header class="topbar">
@@ -509,7 +523,7 @@
       document.getElementById("pinFloat").classList.add("open");
     }
   </script>
-  <script type="module" src="app.js?v=162"></script>
+  <script type="module" src="app.js?v=163"></script>
   <div id="aboutPageView">
     <div class="about-topbar">
       <button type="button" class="about-back-btn" onclick="closeAboutPage()" aria-label="Kembali">

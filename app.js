@@ -1643,7 +1643,11 @@ window.pressPin = (d) => {
       localStorage.removeItem("dc_pin_fails"); localStorage.removeItem("dc_pin_lock_until");
       sessionStorage.setItem("dc_unlocked", "1"); document.documentElement.classList.remove("is-admin-boot");
       document.getElementById("pinFloat").classList.remove("open"); document.getElementById("adminFloat").classList.add("open");
-      showToast("Selamat datang, Kasir Double's Coffee");
+      if (typeof window.runDualIntroLoader === "function") {
+        window.runDualIntroLoader(() => showToast("Selamat datang, Kasir Double's Coffee"));
+      } else {
+        showToast("Selamat datang, Kasir Double's Coffee");
+      }
     } else {
       const fails = parseInt(localStorage.getItem("dc_pin_fails") || "0", 10) + 1;
       localStorage.setItem("dc_pin_fails", String(fails));
@@ -1932,7 +1936,7 @@ window.addEventListener("hashchange", () => { if (isAdmUrl()) openAdminFloat(); 
 if (isAdmUrl()) openAdminFloat();
 renderMenu();
 
-const APP_VER = "162";
+const APP_VER = "163";
 async function checkAppUpdate() {
   try {
     const res = await fetch("version.json?t=" + Date.now(), { cache: "no-store" });
