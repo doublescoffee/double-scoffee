@@ -265,7 +265,47 @@
         </div>
 
         <div id="gearSub-promo" class="gear-sub" style="display:none;">
-          <div class="adm-box"><h4>Diskon & Promo Harga</h4><p>Pengaturan diskon produk atau promo kafe akan diisi di Langkah 2.</p></div>
+          <div class="adm-box">
+            <h4>1. Diskon Per Produk (Harga Coret)</h4>
+            <p style="margin-bottom:8px;">Pilih menu untuk memasang harga coret di etalase depan.</p>
+            <div style="position:relative;margin-bottom:8px;">
+              <input type="hidden" id="promoMenuIdInp" value="" />
+              <button type="button" onclick="togglePromoMenuDrop()" class="note-input" style="margin-top:0;height:43px;background:var(--surface);color:var(--ink);display:flex;align-items:center;justify-content:space-between;font-size:13px;font-weight:600;cursor:pointer;text-align:left;">
+                <span id="promoMenuLabel">-- Pilih Menu --</span>
+                <span style="font-size:11px;color:var(--roast);">▼</span>
+              </button>
+              <div id="promoMenuDrop" style="display:none;position:absolute;top:47px;left:0;right:0;z-index:55;max-height:200px;overflow-y:auto;background:var(--surface);border:1.5px solid var(--espresso);border-radius:12px;box-shadow:0 8px 20px rgba(43,27,18,0.16);"></div>
+            </div>
+            <div style="display:flex;gap:8px;align-items:center;">
+              <div id="promoPriceInp" contenteditable="true" inputmode="numeric" role="textbox" class="note-input ce-input" style="margin-top:0;flex:1;" data-placeholder="Harga promo (misal: 12000)..." onkeydown="if(event.key==='Enter'){event.preventDefault();this.blur();}"></div>
+              <button type="button" class="btn-primary" style="margin-top:0;width:auto;padding:0 14px;height:43px;font-size:12px;flex-shrink:0;" onclick="saveProductPromo()">Pasang</button>
+            </div>
+            <div id="activeProductPromosList" style="margin-top:10px;"></div>
+          </div>
+
+          <div class="adm-box" style="margin-top:10px;">
+            <h4>2. Diskon Belanja & Kode Voucher</h4>
+            <label style="display:flex;align-items:center;gap:8px;margin-top:8px;padding:9px 11px;border-radius:11px;background:var(--bg);border:1px solid var(--line);font-size:12px;font-weight:600;color:var(--espresso);cursor:pointer;">
+              <input type="checkbox" id="promoMinActive" style="width:17px;height:17px;accent-color:var(--espresso);" />
+              <span>Aktifkan Diskon Otomatis Minimum Belanja</span>
+            </label>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px;">
+              <div>
+                <span class="opt-label" style="margin-top:0;">Min. Belanja (Rp)</span>
+                <div id="promoMinSpend" contenteditable="true" inputmode="numeric" role="textbox" class="note-input ce-input" style="margin-top:0;" data-placeholder="50000" onkeydown="if(event.key==='Enter'){event.preventDefault();this.blur();}"></div>
+              </div>
+              <div>
+                <span class="opt-label" style="margin-top:0;">Diskon (%)</span>
+                <div id="promoMinPct" contenteditable="true" inputmode="numeric" role="textbox" class="note-input ce-input" style="margin-top:0;" data-placeholder="10" onkeydown="if(event.key==='Enter'){event.preventDefault();this.blur();}"></div>
+              </div>
+            </div>
+            <span class="opt-label" style="margin-top:12px;">Kode Voucher Promo (Opsional)</span>
+            <div style="display:grid;grid-template-columns:1.2fr 0.8fr;gap:8px;">
+              <div id="promoVoucherCode" contenteditable="true" role="textbox" class="note-input ce-input" style="margin-top:0;text-transform:uppercase;" data-placeholder="Contoh: OPENING" onkeydown="if(event.key==='Enter'){event.preventDefault();this.blur();}"></div>
+              <div id="promoVoucherPct" contenteditable="true" inputmode="numeric" role="textbox" class="note-input ce-input" style="margin-top:0;" data-placeholder="Diskon %" onkeydown="if(event.key==='Enter'){event.preventDefault();this.blur();}"></div>
+            </div>
+            <button type="button" class="btn-primary" style="margin-top:12px;padding:11px;font-size:12.5px;" onclick="saveGlobalPromoSettings()">Simpan Pengaturan Promo</button>
+          </div>
         </div>
 
         <div id="gearSub-book" class="gear-sub" style="display:none;">
@@ -291,6 +331,6 @@
       document.getElementById("pinFloat").classList.add("open");
     }
   </script>
-  <script type="module" src="app.js?v=139"></script>
+  <script type="module" src="app.js?v=140"></script>
 </body>
 </html>

@@ -79,6 +79,31 @@ function getSoldCount(menuName) {
   return total;
 }
 
+let PROMO_CFG = { minActive: false, minSpend: 50000, minPct: 10, voucherCode: "", voucherPct: 0 };
+let appliedVoucherCode = "";
+function getEffectivePrice(item) {
+  const pp = Number(item?.promoPrice || 0);
+  return (pp > 0 && pp < Number(item.price || 0)) ? pp : Number(item.price || 0);
+}
+function calcCartPromo(sub) {
+  let disc = 0, label = "";
+  if (PROMO_CFG.minActive && sub >= Number(PROMO_CFG.minSpend || 0) && Number(PROMO_CFG.minPct || 0) > 0) {
+    disc = Math.round(sub * Number(PROMO_CFG.minPct) / 100);
+    label = "Diskon Min. Belanja (" + PROMO_CFG.minPct + "%)";
+  }
+  const vCode = String(PROMO_CFG.voucherCode || "").trim().toUpperCase();
+  const vPct = Number(PROMO_CFG.voucherPct || 0);
+  if (appliedVoucherCode && vCode && appliedVoucherCode === vCode && vPct > 0) {
+    const vDisc = Math.round(sub * vPct / 100);
+    if (vDisc >= disc) { disc = vDisc; label = "Voucher " + vCode + " (" + vPct + "%)"; }
+  }
+  return { disc: Math.min(sub, disc), label };
+}
+onValue(ref(db, "settings/promo"), (snap) => {
+  if (snap.val()) PROMO_CFG = { ...PROMO_CFG, ...snap.val() };
+  if (typeof renderPromoManager === "function") renderPromoManager();
+});
+
 let menuSearchQuery = "";
 window.filterMenuSearch = (val) => {
   menuSearchQuery = String(val || "").trim().toLowerCase();
@@ -106,12 +131,12 @@ function renderMenu() {
     return;
   }
   grid.innerHTML = list.map(item => `
-    <div class="card" onclick="openItemSheet('${item.id}', this)" style="cursor:pointer;">
+    <div class="card" onclick="openItemSheet('${item.id}', this)" style="cursor:pointer;position:relative;">${getEffectivePrice(item) < item.price ? '<span style="position:absolute;top:8px;left:8px;background:#C62828;color:#FFF;font-size:9.5px;font-weight:800;padding:3px 7px;border-radius:7px;">PROMO</span>' : ''}
       <img class="card-img" src="${item.img}" />
       <div class="card-body">
         <div class="card-title" style="margin-bottom:2px;">${item.name}</div>
         <div style="font-size:10px;color:var(--muted);margin-bottom:4px;">Terjual ${getSoldCount(item.name)}</div>
-        <div class="card-foot"><span class="price">${rp(item.price)}</span><button class="btn-add" aria-label="Tambah">${plusSvg}</button></div>
+        <div class="card-foot"><div>${getEffectivePrice(item) < item.price ? '<span style="font-size:10px;color:var(--muted);text-decoration:line-through;display:block;line-height:1.1;">' + rp(item.price) + '</span>' : ''}<span class="price">${rp(getEffectivePrice(item))}</span></div><button class="btn-add" aria-label="Tambah">${plusSvg}</button></div>
       </div>
     </div>`).join("");
 }
@@ -153,7 +178,7 @@ window.openItemSheet = (id, cardEl) => {
   if (item.noOpt) {
     const idx = cartItems.findIndex(c => c.id === item.id && c.variant === "Regular");
     if (idx > -1) cartItems[idx].qty += 1;
-    else cartItems.push({ id: item.id, name: item.name, price: item.price, variant: "Regular", qty: 1 });
+    else cartItems.push({ id: item.id, name: item.name, price: getEffectivePrice(item), variant: "Regular", qty: 1 });
     updateCartUI();
     showToast("✓ " + item.name + " masuk keranjang");
     return;
@@ -222,7 +247,7 @@ window.commitDraftToCart = (id) => {
     const key = `${id}|${variant}`;
     const ex = cartItems.find(c => c.key === key);
     if (ex) ex.qty += qty;
-    else cartItems.push({ key, id, name: item.name, price: item.price, variant, qty });
+    else cartItems.push({ key, id, name: item.name, price: getEffectivePrice(item), variant, qty });
   });
   closeModal();
   updateCartUI(true);
@@ -325,7 +350,9 @@ window.openCheckout = () => {
     showSheetModal(false);
     return;
   }
-  const sub = cartItems.reduce((s, c) => s + c.price * c.qty, 0);
+  const rawSub = cartItems.reduce((s, c) => s + c.price * c.qty, 0);
+  const promoRes = calcCartPromo(rawSub);
+  const sub = Math.max(0, rawSub - promoRes.disc);
   const rows = cartItems.map((c, idx) => {
     const isHot = c.variant.startsWith("Hot");
     return `<div class="order-row" style="align-items:center;">
@@ -345,7 +372,7 @@ window.openCheckout = () => {
   document.getElementById("sheetContent").innerHTML = `
     <div class="sheet-sticky-head"><div class="sheet-head" style="margin-bottom:0;"><h2 style="font-size:16px;">Keranjang & Detail</h2><button class="close-btn" onclick="closeModal()">✕</button></div></div><div class="sheet-scroll-body">
     ${rows}
-    <div class="order-row" style="border:none;font-size:15px;margin-top:6px;"><span>Total Bayar</span><strong>${rp(sub)}</strong></div>
+    <div style="display:flex;gap:6px;margin-top:8px;"><div id="cartVoucherInp" contenteditable="true" role="textbox" class="note-input ce-input" style="margin-top:0;flex:1;text-transform:uppercase;" data-placeholder="Kode voucher (opsional)..." onkeydown="if(event.key==='Enter'){event.preventDefault();applyCartVoucher();}">${appliedVoucherCode}</div><button type="button" onclick="applyCartVoucher()" style="height:43px;padding:0 14px;border-radius:12px;border:1.5px solid var(--espresso);background:var(--surface);color:var(--espresso);font-weight:700;font-size:12px;cursor:pointer;">Pakai</button></div>${promoRes.disc > 0 ? '<div class="order-row" style="font-size:12.5px;color:#2E7D32;"><span>' + promoRes.label + '</span><strong>-' + rp(promoRes.disc) + '</strong></div>' : ''}<div class="order-row" style="border:none;font-size:15px;margin-top:4px;"><span>Total Bayar</span><strong>${rp(sub)}</strong></div>
     <span class="opt-label">Nama Pemesan</span>
     <div id="custNameInp" contenteditable="true" role="textbox" class="note-input ce-input" style="margin-top:0;" data-placeholder="Masukkan nama pemesan..." onkeydown="if(event.key==='Enter'){event.preventDefault();this.blur();}">${custName}</div>
     <span class="opt-label">Nomor Meja (Manual)</span>
@@ -390,8 +417,8 @@ window.setQuickCash = (amt, el) => {
     el.style.transform = "scale(0.94)";
     setTimeout(() => { el.style.transform = ""; }, 130);
   }
-  const sub = cartItems.reduce((s, c) => s + c.price * c.qty, 0);
-  updateCashChange(sub);
+  const rS = cartItems.reduce((s, c) => s + c.price * c.qty, 0);
+  updateCashChange(Math.max(0, rS - calcCartPromo(rS).disc));
 };
 window.updateCashChange = (sub) => {
   const inp = document.getElementById("cashPaidInp");
@@ -434,8 +461,8 @@ window.selectPayMethod = (m, el) => {
   const box = document.getElementById("cashCalcBox");
   if (box) box.style.display = m === "TUNAI" ? "block" : "none";
   if (m === "TUNAI") {
-    const sub = cartItems.reduce((s, c) => s + c.price * c.qty, 0);
-    updateCashChange(sub);
+    const rS = cartItems.reduce((s, c) => s + c.price * c.qty, 0);
+    updateCashChange(Math.max(0, rS - calcCartPromo(rS).disc));
   }
 };
 
@@ -446,7 +473,8 @@ window.triggerVerifyStep = () => {
   if (!custName) { showToast("Mohon isi nama pemesan dulu"); return; }
   if (!rawTbl) { showToast("Mohon isi nomor meja dulu"); return; }
   selectedTable = /^\d+$/.test(rawTbl) ? `Meja ${rawTbl.padStart(2, "0")}` : rawTbl;
-  const sub = cartItems.reduce((s, c) => s + c.price * c.qty, 0);
+  const rawS = cartItems.reduce((s, c) => s + c.price * c.qty, 0);
+  const sub = Math.max(0, rawS - calcCartPromo(rawS).disc);
   const paid = payMethod === "TUNAI" ? Number(String(document.getElementById("cashPaidInp")?.textContent || window.cashReceivedAmt || sub).replace(/\D/g, "")) : 0;
   if (payMethod === "TUNAI" && paid < sub) { showToast("Nominal uang tunai kurang dari total bayar!"); return; }
   const chg = payMethod === "TUNAI" ? Math.max(0, paid - sub) : 0;
@@ -487,7 +515,7 @@ window.submitFinalOrder = async (subtotal) => {
     cashPaid, cashChange,
     status: "PENDING", createdAt: new Date().toISOString()
   });
-  window.cashReceivedAmt = 0;
+  window.cashReceivedAmt = 0; appliedVoucherCode = "";
   cartItems = []; updateCartUI();
   showToast("Pesanan terkirim ke kasir!");
   onValue(ref(db, "orders/" + orderId), (snap) => {
@@ -925,6 +953,65 @@ window.openGearSub = (sub, title) => {
   document.getElementById("gearSub-" + sub).style.display = "block";
   document.getElementById("admHeaderTitle").textContent = title;
   document.getElementById("gearToggleBtn").innerHTML = svgBack;
+window.applyCartVoucher = () => {
+  const code = String(document.getElementById("cartVoucherInp")?.textContent || "").trim().toUpperCase();
+  appliedVoucherCode = code;
+  const vCode = String(PROMO_CFG.voucherCode || "").trim().toUpperCase();
+  if (code && !(vCode && code === vCode && Number(PROMO_CFG.voucherPct || 0) > 0)) {
+    appliedVoucherCode = ""; showToast("Kode voucher tidak valid");
+  } else if (code) showToast("Voucher " + code + " aktif!");
+  openCheckout();
+};
+window.togglePromoMenuDrop = () => {
+  const d = document.getElementById("promoMenuDrop");
+  if (d) d.style.display = d.style.display === "block" ? "none" : "block";
+};
+window.pickPromoMenu = (id, name, price) => {
+  document.getElementById("promoMenuIdInp").value = id;
+  document.getElementById("promoMenuLabel").textContent = name + " (" + rp(price) + ")";
+  document.getElementById("promoMenuDrop").style.display = "none";
+};
+window.saveProductPromo = async () => {
+  const id = document.getElementById("promoMenuIdInp")?.value;
+  const pPrice = Number(String(document.getElementById("promoPriceInp")?.textContent || "").replace(/\D/g, ""));
+  const item = MENU_ITEMS.find(x => x.id === id);
+  if (!item) return showToast("Pilih menu dulu");
+  if (!pPrice || pPrice >= item.price) return showToast("Harga promo harus di bawah " + rp(item.price));
+  await set(ref(db, "menus/" + id + "/promoPrice"), pPrice);
+  document.getElementById("promoPriceInp").textContent = "";
+  showToast("Harga promo dipasang!");
+};
+window.removeProductPromo = async (id) => {
+  await set(ref(db, "menus/" + id + "/promoPrice"), null);
+  showToast("Harga promo dihapus");
+};
+window.saveGlobalPromoSettings = async () => {
+  const cfg = {
+    minActive: Boolean(document.getElementById("promoMinActive")?.checked),
+    minSpend: Number(String(document.getElementById("promoMinSpend")?.textContent || "").replace(/\D/g, "")) || 50000,
+    minPct: Number(String(document.getElementById("promoMinPct")?.textContent || "").replace(/\D/g, "")) || 0,
+    voucherCode: String(document.getElementById("promoVoucherCode")?.textContent || "").trim().toUpperCase(),
+    voucherPct: Number(String(document.getElementById("promoVoucherPct")?.textContent || "").replace(/\D/g, "")) || 0
+  };
+  await set(ref(db, "settings/promo"), cfg);
+  PROMO_CFG = cfg; showToast("Pengaturan promo disimpan!");
+};
+window.renderPromoManager = () => {
+  const drop = document.getElementById("promoMenuDrop");
+  if (drop) drop.innerHTML = MENU_ITEMS.map(m => '<div onclick="pickPromoMenu(\'' + m.id + '\',\'' + String(m.name).replace(/'/g, "") + '\',' + m.price + ')" style="padding:9px 12px;font-size:12.5px;border-bottom:1px solid var(--line);cursor:pointer;"><strong>' + m.name + '</strong> (' + rp(m.price) + ')</div>').join("");
+  const al = document.getElementById("activeProductPromosList");
+  if (al) {
+    const ps = MENU_ITEMS.filter(m => getEffectivePrice(m) < m.price);
+    al.innerHTML = ps.length ? ps.map(m => '<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px dashed var(--line);font-size:12px;"><div><strong>' + m.name + '</strong><div><s>' + rp(m.price) + '</s> <strong style="color:#C62828;">' + rp(m.promoPrice) + '</strong></div></div><button type="button" onclick="removeProductPromo(\'' + m.id + '\')" style="padding:5px 9px;border-radius:8px;border:none;background:#FFEBEE;color:#C62828;font-size:11px;font-weight:700;">Hapus</button></div>').join("") : '<div style="font-size:11px;color:var(--muted);">Belum ada produk harga coret.</div>';
+  }
+  if (document.getElementById("promoMinActive")) document.getElementById("promoMinActive").checked = Boolean(PROMO_CFG.minActive);
+  if (document.getElementById("promoMinSpend")) document.getElementById("promoMinSpend").textContent = String(PROMO_CFG.minSpend || "");
+  if (document.getElementById("promoMinPct")) document.getElementById("promoMinPct").textContent = String(PROMO_CFG.minPct || "");
+  if (document.getElementById("promoVoucherCode")) document.getElementById("promoVoucherCode").textContent = String(PROMO_CFG.voucherCode || "");
+  if (document.getElementById("promoVoucherPct")) document.getElementById("promoVoucherPct").textContent = String(PROMO_CFG.voucherPct || "");
+};
+
+  if (sub === "promo" && typeof renderPromoManager === "function") renderPromoManager();
   if (sub === "menu" && typeof renderAdminMenuManager === "function") {
     resetMenuForm();
     renderAdminMenuManager();
@@ -1385,7 +1472,7 @@ window.addEventListener("hashchange", () => { if (isAdmUrl()) openAdminFloat(); 
 if (isAdmUrl()) openAdminFloat();
 renderMenu();
 
-const APP_VER = "139";
+const APP_VER = "140";
 async function checkAppUpdate() {
   try {
     const res = await fetch("version.json?t=" + Date.now(), { cache: "no-store" });
