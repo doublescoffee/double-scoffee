@@ -691,6 +691,8 @@ window.downloadReceiptPNG = (orderId) => {
 
   ctx.textAlign = "center"; ctx.fillStyle = "#7D6B61"; ctx.font = "23px sans-serif";
   ctx.fillText("Simpan bukti transaksi ini sebagai referensi pesanan Anda.", W / 2, H - 54);
+  ctx.font = "16px sans-serif"; ctx.fillStyle = "#9E8E82";
+  ctx.fillText("-Created by G & Designed by M.A.Y-", W / 2, H - 24);
 
   const a = document.createElement("a");
   a.href = c.toDataURL("image/png");
@@ -740,6 +742,7 @@ window.printReceiptClean = (orderId) => {
       <div class="tot"><span>Total Bayar</span><span>${rp(d.total)}</span></div>
       ${cashRows}
       <div class="ft">Terima kasih telah memesan di Double's Coffee</div>
+      <div class="ft" style="font-size:7px;margin-top:3px;">-Created by G &amp; Designed by M.A.Y-</div>
     </body></html>`);
   w.document.close();
   w.focus();
@@ -793,7 +796,7 @@ window.renderBuyerReceipt = (data, isKasir = false) => {
     <div style="font-size:11px;color:var(--muted);">${data.orderId} • Antrean #${myQ} • ${data.customerName || "Pelanggan"} (${data.table})<div style="font-size:10px;margin-top:2px;">${fmtWIB(data.createdAt, true)}</div></div>
     <div class="badge-lunas">LUNAS (${data.method})</div><div style="text-align:left;margin-top:10px;">${lines}</div>
     <div class="order-row" style="font-size:14px;margin-top:6px;${data.method !== 'TUNAI' ? 'border:none;' : ''}"><strong>Total Bayar</strong><strong>${rp(data.total)}</strong></div>${data.method === "TUNAI" && Number(data.cashPaid || 0) > 0 ? `<div class="order-row" style="font-size:12px;"><span>Tunai Diterima</span><strong>${rp(data.cashPaid)}</strong></div><div class="order-row" style="border:none;font-size:12px;"><span>Kembalian</span><strong style="color:#2E7D32;">${rp(data.cashChange || 0)}</strong></div>` : ""}
-    <div style="font-size:10px;color:var(--muted);margin-top:10px;">Terima kasih telah memesan di Double's Coffee</div></div>
+    <div style="font-size:10px;color:var(--muted);margin-top:10px;">Terima kasih telah memesan di Double's Coffee</div><div style="font-size:8.5px;color:var(--muted);margin-top:2px;opacity:0.85;">-Created by G &amp; Designed by M.A.Y-</div></div>
     <div style="display:flex;gap:8px;margin-top:10px;">
       ${isKasir
         ? `<button class="btn-primary" style="background:var(--surface);color:var(--espresso);border:1.5px solid var(--espresso);margin-top:0;font-size:12px;" onclick="printReceiptClean('${data.orderId}')">Cetak Struk</button>`
@@ -1472,7 +1475,7 @@ window.addEventListener("hashchange", () => { if (isAdmUrl()) openAdminFloat(); 
 if (isAdmUrl()) openAdminFloat();
 renderMenu();
 
-const APP_VER = "144";
+const APP_VER = "145";
 async function checkAppUpdate() {
   try {
     const res = await fetch("version.json?t=" + Date.now(), { cache: "no-store" });
