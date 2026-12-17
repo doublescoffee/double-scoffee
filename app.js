@@ -961,10 +961,17 @@ window.saveNewPin = async () => {
 
 
 let allOrdersCache = [], masukSearchQuery = "";
-window.filterMasukList = (val) => {
-  masukSearchQuery = val.trim().toLowerCase();
-  renderKasirOrders();
-  renderMenu();
+window.filterMasukList = (val, blurBox = false) => {
+  masukSearchQuery = String(val || "").trim().toLowerCase();
+  const clr = document.getElementById("masukClearBtn");
+  if (clr) clr.style.display = masukSearchQuery ? "flex" : "none";
+  if (blurBox) document.getElementById("masukSearchBox")?.blur();
+  if (typeof renderKasirOrders === "function") renderKasirOrders();
+};
+window.clearMasukSearch = () => {
+  const box = document.getElementById("masukSearchBox");
+  if (box) box.textContent = "";
+  filterMasukList("", false);
 };
 
 function fmtWIB(iso, full = false) {
@@ -1083,14 +1090,23 @@ onValue(ref(db, "orders"), (snap) => {
 
     const pMasuk = document.getElementById("admPanel-masuk");
     if (pMasuk) {
-      const searchBox = `<input type="text" class="note-input" style="margin:0 0 10px;background:var(--surface);" value="${masukSearchQuery}" oninput="filterMasukList(this.value)" placeholder="🔍 Ketik 4 angka kode order atau nama pembeli..." />`;
+      if (!document.getElementById("masukSearchWrap")) {
+        pMasuk.innerHTML = `<div id="masukSearchWrap" style="display:flex;gap:6px;align-items:center;margin-bottom:10px;">
+          <div style="position:relative;flex:1;min-width:0;">
+            <div id="masukSearchBox" contenteditable="true" role="textbox" class="note-input ce-input" style="margin-top:0;padding-right:32px;" data-placeholder="Ketik kode order / nama..." oninput="filterMasukList(this.textContent)" onkeydown="if(event.key==='Enter'){event.preventDefault();filterMasukList(this.textContent,true);}">${masukSearchQuery}</div>
+            <button type="button" id="masukClearBtn" onclick="clearMasukSearch()" style="display:${masukSearchQuery ? 'flex' : 'none'};position:absolute;right:8px;top:50%;transform:translateY(-50%);width:22px;height:22px;border-radius:50%;border:none;background:rgba(43,27,18,0.12);color:var(--espresso);font-size:11px;font-weight:700;align-items:center;justify-content:center;cursor:pointer;">✕</button>
+          </div>
+          <button type="button" onclick="filterMasukList(document.getElementById('masukSearchBox')?.textContent || '', true)" style="height:43px;padding:0 15px;border-radius:12px;border:none;background:var(--espresso);color:var(--bg);font-weight:700;font-size:12.5px;cursor:pointer;flex-shrink:0;">Cari</button>
+        </div><div id="masukListWrap"></div>`;
+      }
       const listHtml = masukFiltered.length ? masukFiltered.map(o => `<div class="ord-card">
         <div class="ord-top"><span class="ord-id">${o.customerName || "Pelanggan"} (${o.table})</span><span class="ord-badge b-pending">${o.orderId}</span></div>
         <div class="ord-items">${fmtOrdItems(o.items)}</div>
         <div class="ord-meta">${fmtWIB(o.createdAt)} • Catatan: ${o.note || "-"} • <strong>${o.method === 'QRIS' ? 'QRIS: ' : 'Tunai: '}${rp(o.total)}</strong></div>
         <div class="ord-actions"><button class="obtn ${o.method === 'QRIS' ? 'obtn-amber' : 'obtn-green'}" onclick="changeOrderStatus('${o.orderId}', 'LUNAS')">${o.method === 'QRIS' ? `✓ QRIS Masuk / Lunas (${rp(o.total)})` : `✓ Terima Tunai (${rp(o.total)})`}</button></div>
-      </div>`).join("") : `<div class="empty-state"><div class="empty-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg></div><h4>${masukSearchQuery ? "Kode Tidak Ditemukan" : "Belum Ada Pesanan Masuk"}</h4><p>${masukSearchQuery ? "Periksa kembali angka kode pesanan di HP pembeli." : "Pesanan bayar tunai dari pelanggan akan muncul otomatis di sini."}</p></div>`;
-      pMasuk.innerHTML = searchBox + listHtml;
+      </div>`).join("") : `<div class="empty-state"><div class="empty-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg></div><h4>${masukSearchQuery ? "Pesanan Tidak Ditemukan" : "Belum Ada Pesanan Masuk"}</h4><p>${masukSearchQuery ? "Periksa kembali kode pesanan atau nama pembeli, lalu tekan Cari." : "Pesanan baru dari pelanggan akan muncul otomatis di sini."}</p></div>`;
+      const listWrap = document.getElementById("masukListWrap");
+      if (listWrap) listWrap.innerHTML = listHtml;
     }
 
     const antreanSorted = allOrdersCache
@@ -1207,7 +1223,7 @@ window.addEventListener("hashchange", () => { if (isAdmUrl()) openAdminFloat(); 
 if (isAdmUrl()) openAdminFloat();
 renderMenu();
 
-const APP_VER = "134";
+const APP_VER = "135";
 async function checkAppUpdate() {
   try {
     const res = await fetch("version.json?t=" + Date.now(), { cache: "no-store" });
