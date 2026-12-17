@@ -233,12 +233,19 @@
               </div>
               <div>
                 <span class="opt-label" style="margin-top:0;">Kategori</span>
-                <select id="menuCatInp" class="note-input" style="margin-top:0;height:43px;background:var(--surface);color:var(--ink);">
-                  <option value="Coffee">Coffee</option>
-                  <option value="Non-Coffee">Non-Coffee</option>
-                  <option value="Food">Food</option>
-                  <option value="Angkringan">Angkringan</option>
-                </select>
+                <div style="position:relative;">
+                  <input type="hidden" id="menuCatInp" value="Coffee" />
+                  <button type="button" id="menuCatBtn" onclick="toggleMenuCatDrop()" class="note-input" style="margin-top:0;height:43px;background:var(--surface);color:var(--ink);display:flex;align-items:center;justify-content:space-between;font-size:13.5px;font-weight:600;cursor:pointer;text-align:left;">
+                    <span id="menuCatLabel">Coffee</span>
+                    <span style="font-size:11px;color:var(--roast);">▼</span>
+                  </button>
+                  <div id="menuCatDrop" style="display:none;position:absolute;top:47px;left:0;right:0;z-index:50;background:var(--surface);border:1.5px solid var(--espresso);border-radius:12px;box-shadow:0 8px 20px rgba(43,27,18,0.16);overflow:hidden;">
+                    <div class="mcat-opt" data-val="Coffee" onclick="pickMenuCat('Coffee')" style="padding:10px 12px;font-size:13px;font-weight:600;border-bottom:1px solid var(--line);cursor:pointer;">Coffee</div>
+                    <div class="mcat-opt" data-val="Non-Coffee" onclick="pickMenuCat('Non-Coffee')" style="padding:10px 12px;font-size:13px;font-weight:600;border-bottom:1px solid var(--line);cursor:pointer;">Non-Coffee</div>
+                    <div class="mcat-opt" data-val="Food" onclick="pickMenuCat('Food')" style="padding:10px 12px;font-size:13px;font-weight:600;border-bottom:1px solid var(--line);cursor:pointer;">Food</div>
+                    <div class="mcat-opt" data-val="Angkringan" onclick="pickMenuCat('Angkringan')" style="padding:10px 12px;font-size:13px;font-weight:600;cursor:pointer;">Angkringan</div>
+                  </div>
+                </div>
               </div>
             </div>
             <label style="display:flex;align-items:center;gap:8px;margin-top:12px;padding:9px 11px;border-radius:11px;background:var(--bg);border:1px solid var(--line);font-size:12px;font-weight:600;color:var(--espresso);cursor:pointer;">
@@ -284,6 +291,6 @@
       document.getElementById("pinFloat").classList.add("open");
     }
   </script>
-  <script type="module" src="app.js?v=138"></script>
+  <script type="module" src="app.js?v=139"></script>
 </body>
 </html>

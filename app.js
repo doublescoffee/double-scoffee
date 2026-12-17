@@ -964,13 +964,30 @@ window.previewMenuPhoto = (inp) => {
   r.readAsDataURL(file);
 };
 
+window.toggleMenuCatDrop = () => {
+  const d = document.getElementById("menuCatDrop");
+  if (d) d.style.display = d.style.display === "block" ? "none" : "block";
+};
+window.pickMenuCat = (val) => {
+  const inp = document.getElementById("menuCatInp");
+  const lbl = document.getElementById("menuCatLabel");
+  const d = document.getElementById("menuCatDrop");
+  if (inp) inp.value = val;
+  if (lbl) lbl.textContent = val;
+  if (d) d.style.display = "none";
+  document.querySelectorAll(".mcat-opt").forEach(el => {
+    const act = el.dataset.val === val;
+    el.style.background = act ? "var(--espresso)" : "var(--surface)";
+    el.style.color = act ? "var(--bg)" : "var(--ink)";
+  });
+};
 window.resetMenuForm = () => {
   pendingMenuPhotoData = ""; forceResetPhotoToSvg = false;
   if (document.getElementById("editMenuId")) document.getElementById("editMenuId").value = "";
   if (document.getElementById("menuFormTitle")) document.getElementById("menuFormTitle").textContent = "Tambah Menu Baru";
   if (document.getElementById("menuNameInp")) document.getElementById("menuNameInp").textContent = "";
   if (document.getElementById("menuPriceInp")) document.getElementById("menuPriceInp").textContent = "";
-  if (document.getElementById("menuCatInp")) document.getElementById("menuCatInp").value = "Coffee";
+  pickMenuCat("Coffee");
   if (document.getElementById("menuOptToggle")) document.getElementById("menuOptToggle").checked = true;
   if (document.getElementById("menuPhotoInp")) document.getElementById("menuPhotoInp").value = "";
   if (document.getElementById("menuPhotoPreview")) document.getElementById("menuPhotoPreview").src = svgThumb("#E6D8C8", "Foto");
@@ -985,7 +1002,7 @@ window.editMenuItem = (id) => {
   document.getElementById("menuFormTitle").textContent = "Edit Menu: " + m.name;
   document.getElementById("menuNameInp").textContent = m.name;
   document.getElementById("menuPriceInp").textContent = String(m.price);
-  document.getElementById("menuCatInp").value = m.cat || "Coffee";
+  pickMenuCat(m.cat || "Coffee");
   document.getElementById("menuOptToggle").checked = !m.noOpt;
   document.getElementById("menuPhotoPreview").src = m.img || svgThumb("#E6D8C8", m.name);
   document.getElementById("cancelEditMenuBtn").style.display = "block";
@@ -1368,7 +1385,7 @@ window.addEventListener("hashchange", () => { if (isAdmUrl()) openAdminFloat(); 
 if (isAdmUrl()) openAdminFloat();
 renderMenu();
 
-const APP_VER = "138";
+const APP_VER = "139";
 async function checkAppUpdate() {
   try {
     const res = await fetch("version.json?t=" + Date.now(), { cache: "no-store" });
