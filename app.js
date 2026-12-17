@@ -1659,9 +1659,10 @@ window.pressPin = (d) => {
   if (enteredPin.length === 4) setTimeout(() => {
     if (enteredPin === CURRENT_PIN) {
       localStorage.removeItem("dc_pin_fails"); localStorage.removeItem("dc_pin_lock_until");
-      sessionStorage.setItem("dc_unlocked", "1"); document.documentElement.classList.remove("is-admin-boot");
+      sessionStorage.setItem("dc_unlocked", "1");
       if (typeof window.runDualIntroLoader === "function") {
         window.runDualIntroLoader(() => {
+          document.documentElement.classList.remove("is-admin-boot");
           document.getElementById("pinFloat").classList.remove("open");
           document.getElementById("adminFloat").classList.add("open");
           showToast("Selamat datang, Kasir Double's Coffee");
@@ -1959,7 +1960,7 @@ window.addEventListener("hashchange", () => { if (isAdmUrl()) openAdminFloat(); 
 if (isAdmUrl()) openAdminFloat();
 renderMenu();
 
-const APP_VER = "175";
+const APP_VER = "176";
 async function checkAppUpdate() {
   try {
     const res = await fetch("version.json?t=" + Date.now(), { cache: "no-store" });
