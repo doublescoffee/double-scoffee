@@ -1184,15 +1184,23 @@ function getBookOrders() {
     return true;
   });
 }
+window.toggleBookCat = (idx) => {
+  const el = document.getElementById("bookCatBody-" + idx);
+  const ar = document.getElementById("bookCatArr-" + idx);
+  if (!el) return;
+  const isOpen = el.style.display === "block";
+  el.style.display = isOpen ? "none" : "block";
+  if (ar) ar.textContent = isOpen ? "▾" : "▴";
+};
 window.renderBookkeeping = () => {
   const sumEl = document.getElementById("bookSummaryCards");
   const catEl = document.getElementById("bookCatBreakdown");
-  const varEl = document.getElementById("bookVariantTable");
-  if (!sumEl || !catEl || !varEl) return;
+  if (!sumEl || !catEl) return;
   const list = getBookOrders();
   let totUang = 0, totCash = 0, totQris = 0, totQtyAll = 0;
-  const varMap = {};
-  const catMap = { "Coffee": { qty: 0, amt: 0 }, "Non-Coffee": { qty: 0, amt: 0 }, "Food": { qty: 0, amt: 0 }, "Angkringan": { qty: 0, amt: 0 } };
+  const catsOrder = ["Coffee", "Non-Coffee", "Food", "Angkringan"];
+  const catMap = {};
+  catsOrder.forEach(c => { catMap[c] = { qty: 0, amt: 0, vars: {} }; });
   list.forEach(o => {
     const t = Number(o.total || 0);
     totUang += t;
@@ -1202,15 +1210,14 @@ window.renderBookkeeping = () => {
       const lineAmt = Number(it.price || 0) * q;
       totQtyAll += q;
       const cleanLabel = String(it.name || "").replace(" (Regular)", "");
-      if (!varMap[cleanLabel]) varMap[cleanLabel] = { qty: 0, amt: 0 };
-      varMap[cleanLabel].qty += q;
-      varMap[cleanLabel].amt += lineAmt;
       const baseName = cleanLabel.split(" (")[0].trim();
       const found = MENU_ITEMS.find(m => m.name === baseName);
-      const cName = found ? found.cat : "Coffee";
-      if (!catMap[cName]) catMap[cName] = { qty: 0, amt: 0 };
+      const cName = (found && catMap[found.cat]) ? found.cat : "Coffee";
       catMap[cName].qty += q;
       catMap[cName].amt += lineAmt;
+      if (!catMap[cName].vars[cleanLabel]) catMap[cName].vars[cleanLabel] = { qty: 0, amt: 0 };
+      catMap[cName].vars[cleanLabel].qty += q;
+      catMap[cName].vars[cleanLabel].amt += lineAmt;
     });
   });
   const avg = list.length ? Math.round(totUang / list.length) : 0;
@@ -1222,20 +1229,23 @@ window.renderBookkeeping = () => {
     '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">' +
     '<div style="background:var(--bg);padding:10px 12px;border-radius:12px;border:1px solid var(--line);"><div style="font-size:10px;color:var(--muted);font-weight:700;">💵 CASH / TUNAI</div><div style="font-size:14.5px;font-weight:800;color:#2E7D32;margin-top:2px;">' + rp(totCash) + '</div></div>' +
     '<div style="background:var(--bg);padding:10px 12px;border-radius:12px;border:1px solid var(--line);"><div style="font-size:10px;color:var(--muted);font-weight:700;">📱 QRIS MASUK</div><div style="font-size:14.5px;font-weight:800;color:#0284C7;margin-top:2px;">' + rp(totQris) + '</div></div></div>';
-  catEl.innerHTML = Object.entries(catMap).map(([c, v]) =>
-    '<div style="display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px dashed var(--line);font-size:12.5px;">' +
-    '<span><strong>' + c + '</strong> <span style="color:var(--muted);font-size:11px;">(' + v.qty + ' terjual)</span></span>' +
-    '<strong>' + rp(v.amt) + '</strong></div>'
-  ).join("");
-  const sortedVars = Object.entries(varMap).sort((a, b) => b[1].qty - a[1].qty);
-  varEl.innerHTML = sortedVars.length
-    ? sortedVars.map(([nm, v]) =>
-        '<div style="display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px dashed var(--line);font-size:12px;gap:8px;">' +
-        '<span style="flex:1;"><strong>' + v.qty + 'x</strong> ' + nm + '</span>' +
-        '<strong style="white-space:nowrap;color:var(--roast);">' + rp(v.amt) + '</strong></div>'
-      ).join("") +
-      '<div style="display:flex;justify-content:space-between;padding:10px 0 2px;font-size:13.5px;font-weight:800;color:var(--espresso);"><span>TOTAL (' + totQtyAll + ' Item)</span><span>' + rp(totUang) + '</span></div>'
-    : '<div style="font-size:12px;color:var(--muted);padding:10px 0;">Belum ada transaksi lunas pada periode ini.</div>';
+  catEl.innerHTML = catsOrder.map((c, idx) => {
+    const data = catMap[c];
+    const vList = Object.entries(data.vars).sort((a, b) => b[1].qty - a[1].qty);
+    const innerRows = vList.length
+      ? vList.map(([nm, v]) =>
+          '<div style="display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px dashed var(--line);font-size:11.5px;gap:8px;">' +
+          '<span style="flex:1;"><strong>' + v.qty + 'x</strong> ' + nm + '</span>' +
+          '<strong style="white-space:nowrap;color:var(--roast);">' + rp(v.amt) + '</strong></div>'
+        ).join("")
+      : '<div style="font-size:11px;color:var(--muted);padding:4px 0;">Belum ada penjualan di kategori ini.</div>';
+    return '<div style="background:var(--bg);border:1px solid var(--line);border-radius:13px;padding:10px 12px;margin-bottom:8px;">' +
+      '<div onclick="toggleBookCat(' + idx + ')" style="display:flex;justify-content:space-between;align-items:center;cursor:pointer;gap:8px;">' +
+      '<div><strong style="font-size:13px;color:var(--espresso);">' + c + '</strong><div style="font-size:11px;color:var(--muted);margin-top:1px;">' + data.qty + ' item terjual</div></div>' +
+      '<div style="display:flex;align-items:center;gap:8px;"><strong style="font-size:13px;color:var(--espresso);">' + rp(data.amt) + '</strong><span id="bookCatArr-' + idx + '" style="font-size:14px;color:var(--roast);font-weight:800;">▾</span></div></div>' +
+      '<div id="bookCatBody-' + idx + '" style="display:none;margin-top:8px;padding-top:6px;border-top:1px solid var(--line);">' + innerRows + '</div></div>';
+  }).join("") +
+  '<div style="display:flex;justify-content:space-between;padding:8px 2px 2px;font-size:13.5px;font-weight:800;color:var(--espresso);"><span>TOTAL (' + totQtyAll + ' Item)</span><span>' + rp(totUang) + '</span></div>';
 };
 window.downloadBookCSV = () => {
   const list = getBookOrders();
@@ -1949,7 +1959,7 @@ window.addEventListener("hashchange", () => { if (isAdmUrl()) openAdminFloat(); 
 if (isAdmUrl()) openAdminFloat();
 renderMenu();
 
-const APP_VER = "173";
+const APP_VER = "174";
 async function checkAppUpdate() {
   try {
     const res = await fetch("version.json?t=" + Date.now(), { cache: "no-store" });
