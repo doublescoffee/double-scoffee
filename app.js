@@ -992,10 +992,7 @@ window.openHelpPage = () => {
   if (typeof closeModal === "function") closeModal();
   const src = document.getElementById("gearSub-help");
   const dst = document.getElementById("helpPageBody");
-  if (src && dst && src.innerHTML.trim()) {
-    dst.innerHTML = src.innerHTML;
-    src.innerHTML = "";
-  }
+  if (src && dst) dst.innerHTML = src.innerHTML;
   const pg = document.getElementById("helpPageView");
   if (pg) pg.style.display = "flex";
   if (typeof initMayBot === "function") initMayBot();
@@ -1477,7 +1474,7 @@ window.runTestResetAllData = async () => {
   showToast("✅ Semua data penjualan & terjual berhasil di-reset ke 0!");
 };
 
-  if (sub === "help" && typeof openHelpPage === "function") { openHelpPage(); return; }
+  if (sub === "help" && typeof initMayBot === "function") initMayBot();
   if (sub === "test" && typeof renderDevTestPanel === "function") renderDevTestPanel();
   if (sub === "book" && typeof renderBookkeeping === "function") renderBookkeeping();
   if (sub === "bestseller" && typeof renderBestSellerPanel === "function") renderBestSellerPanel();
@@ -1961,7 +1958,7 @@ window.addEventListener("hashchange", () => { if (isAdmUrl()) openAdminFloat(); 
 if (isAdmUrl()) openAdminFloat();
 renderMenu();
 
-const APP_VER = "178";
+const APP_VER = "179";
 async function checkAppUpdate() {
   try {
     const res = await fetch("version.json?t=" + Date.now(), { cache: "no-store" });
@@ -1984,15 +1981,27 @@ window.replayAboutCredits = () => {
   void tr.offsetHeight;
   tr.style.animation = "";
 };
-window.openAboutPage = () => {
+let aboutOpenedFromSettings = false;
+window.openAboutPage = (fromSettings = false) => {
+  aboutOpenedFromSettings = Boolean(fromSettings);
   if (typeof closeModal === "function") closeModal();
-  const af = document.getElementById("adminFloat");
-  if (af) af.classList.remove("open");
   const pg = document.getElementById("aboutPageView");
+  const bar = pg ? pg.querySelector(".about-topbar") : null;
+  if (bar) {
+    bar.style.flexDirection = aboutOpenedFromSettings ? "row-reverse" : "row";
+  }
+  if (!aboutOpenedFromSettings) {
+    const af = document.getElementById("adminFloat");
+    if (af) af.classList.remove("open");
+  }
   if (pg) pg.classList.add("open");
   replayAboutCredits();
 };
 window.closeAboutPage = () => {
   const pg = document.getElementById("aboutPageView");
   if (pg) pg.classList.remove("open");
+  if (aboutOpenedFromSettings) {
+    const af = document.getElementById("adminFloat");
+    if (af) af.classList.add("open");
+  }
 };
