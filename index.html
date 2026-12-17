@@ -357,7 +357,42 @@
         </div>
 
         <div id="gearSub-book" class="gear-sub" style="display:none;">
-          <div class="adm-box"><h4>Pembukuan & Laporan Omzet</h4><p>Rekap pemasukan QRIS vs Tunai serta tombol download laporan Excel (.CSV) akan tampil di sini.</p></div>
+          <div class="adm-box">
+            <h4>Periode Laporan Uang Masuk</h4>
+            <div class="chip-row" style="margin-top:8px;">
+              <button type="button" class="chip-btn book-per-btn active" onclick="setBookPeriod('today', this)">Hari Ini</button>
+              <button type="button" class="chip-btn book-per-btn" onclick="setBookPeriod('7d', this)">7 Hari</button>
+              <button type="button" class="chip-btn book-per-btn" onclick="setBookPeriod('month', this)">Bulan Ini</button>
+              <button type="button" class="chip-btn book-per-btn" onclick="setBookPeriod('all', this)">Semua</button>
+            </div>
+            <div id="bookSummaryCards" style="margin-top:12px;"></div>
+          </div>
+
+          <div class="adm-box" style="margin-top:10px;">
+            <h4>Uang Masuk Per Kategori</h4>
+            <div id="bookCatBreakdown" style="margin-top:6px;"></div>
+          </div>
+
+          <div class="adm-box" style="margin-top:10px;">
+            <h4>Rincian Terjual Per Produk &amp; Varian</h4>
+            <p style="margin-bottom:8px;">Mencatat jumlah porsi/gelas terjual beserta total uang masuk tiap varian.</p>
+            <div id="bookVariantTable"></div>
+          </div>
+
+          <div class="adm-box" style="margin-top:10px;">
+            <h4>Ekspor &amp; Struk Tutup Kasir</h4>
+            <div style="display:flex;gap:8px;margin-top:8px;">
+              <button type="button" class="btn-primary" style="margin-top:0;background:var(--surface);color:var(--espresso);border:1.5px solid var(--espresso);font-size:12px;padding:10px;" onclick="downloadBookCSV()">📥 Excel (.CSV)</button>
+              <button type="button" class="btn-primary" style="margin-top:0;font-size:12px;padding:10px;" onclick="printBookClosing58mm()">🖨️ Struk 58mm</button>
+            </div>
+          </div>
+
+          <div class="adm-box" style="margin-top:10px;border:1.5px solid #FFCDD2;">
+            <h4 style="color:#C62828;">Reset Data Uji Coba</h4>
+            <p style="margin-bottom:8px;">Bersihkan seluruh data transaksi &amp; hitungan terjual ke <strong>0</strong> sebelum diserahkan ke owner.</p>
+            <div id="bookResetPinInp" contenteditable="true" inputmode="numeric" role="textbox" class="note-input ce-input" style="margin-top:0;" data-placeholder="Masukkan passcode kasir..." onkeydown="if(event.key==='Enter'){event.preventDefault();resetBookSalesData();}"></div>
+            <button type="button" class="btn-primary" style="margin-top:8px;background:#C62828;color:#FFF;padding:10px;font-size:12px;" onclick="resetBookSalesData()">🗑️ Reset Semua Data Penjualan</button>
+          </div>
         </div>
 
         <div id="gearSub-bestseller" class="gear-sub" style="display:none;">
@@ -400,7 +435,7 @@
       document.getElementById("pinFloat").classList.add("open");
     }
   </script>
-  <script type="module" src="app.js?v=152"></script>
+  <script type="module" src="app.js?v=153"></script>
   <div id="aboutPageView">
     <div class="about-topbar">
       <button type="button" class="about-back-btn" onclick="closeAboutPage()" aria-label="Kembali">

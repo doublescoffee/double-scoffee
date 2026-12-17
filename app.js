@@ -1073,6 +1073,147 @@ window.resetAllSalesData = async () => {
   showToast("✅ Semua data transaksi & terjual berhasil di-reset ke 0!");
 };
 
+let activeBookPeriod = "today";
+window.setBookPeriod = (per, el) => {
+  activeBookPeriod = per;
+  document.querySelectorAll(".book-per-btn").forEach(b => b.classList.remove("active"));
+  if (el) el.classList.add("active");
+  renderBookkeeping();
+};
+function getBookOrders() {
+  const paid = (allOrdersCache || []).filter(o => ["LUNAS", "DIPROSES", "DIANTAR", "SELESAI"].includes(o.status));
+  if (activeBookPeriod === "all") return paid;
+  const nowWib = new Date(new Date().toLocaleString("en-US", { timeZone: "Asia/Jakarta" }));
+  const y = nowWib.getFullYear(), m = nowWib.getMonth(), d = nowWib.getDate();
+  const startToday = new Date(y, m, d).getTime();
+  return paid.filter(o => {
+    if (!o.createdAt) return false;
+    const oWib = new Date(new Date(o.createdAt).toLocaleString("en-US", { timeZone: "Asia/Jakarta" })).getTime();
+    if (activeBookPeriod === "today") return oWib >= startToday;
+    if (activeBookPeriod === "7d") return oWib >= (startToday - 6 * 86400000);
+    if (activeBookPeriod === "month") return oWib >= new Date(y, m, 1).getTime();
+    return true;
+  });
+}
+window.renderBookkeeping = () => {
+  const sumEl = document.getElementById("bookSummaryCards");
+  const catEl = document.getElementById("bookCatBreakdown");
+  const varEl = document.getElementById("bookVariantTable");
+  if (!sumEl || !catEl || !varEl) return;
+  const list = getBookOrders();
+  let totUang = 0, totCash = 0, totQris = 0, totQtyAll = 0;
+  const varMap = {};
+  const catMap = { "Coffee": { qty: 0, amt: 0 }, "Non-Coffee": { qty: 0, amt: 0 }, "Food": { qty: 0, amt: 0 }, "Angkringan": { qty: 0, amt: 0 } };
+  list.forEach(o => {
+    const t = Number(o.total || 0);
+    totUang += t;
+    if (o.method === "QRIS") totQris += t; else totCash += t;
+    (o.items || []).forEach(it => {
+      const q = Number(it.qty || 0);
+      const lineAmt = Number(it.price || 0) * q;
+      totQtyAll += q;
+      const cleanLabel = String(it.name || "").replace(" (Regular)", "");
+      if (!varMap[cleanLabel]) varMap[cleanLabel] = { qty: 0, amt: 0 };
+      varMap[cleanLabel].qty += q;
+      varMap[cleanLabel].amt += lineAmt;
+      const baseName = cleanLabel.split(" (")[0].trim();
+      const found = MENU_ITEMS.find(m => m.name === baseName);
+      const cName = found ? found.cat : "Coffee";
+      if (!catMap[cName]) catMap[cName] = { qty: 0, amt: 0 };
+      catMap[cName].qty += q;
+      catMap[cName].amt += lineAmt;
+    });
+  });
+  const avg = list.length ? Math.round(totUang / list.length) : 0;
+  sumEl.innerHTML =
+    '<div style="background:var(--espresso);color:var(--bg);padding:14px;border-radius:14px;margin-bottom:8px;">' +
+    '<div style="font-size:10.5px;opacity:0.8;letter-spacing:0.6px;">TOTAL UANG MASUK</div>' +
+    '<div style="font-size:22px;font-weight:800;margin-top:2px;">' + rp(totUang) + '</div>' +
+    '<div style="font-size:11px;opacity:0.85;margin-top:4px;">' + list.length + ' Transaksi Lunas • Rata-rata ' + rp(avg) + '/order</div></div>' +
+    '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">' +
+    '<div style="background:var(--bg);padding:10px 12px;border-radius:12px;border:1px solid var(--line);"><div style="font-size:10px;color:var(--muted);font-weight:700;">💵 CASH / TUNAI</div><div style="font-size:14.5px;font-weight:800;color:#2E7D32;margin-top:2px;">' + rp(totCash) + '</div></div>' +
+    '<div style="background:var(--bg);padding:10px 12px;border-radius:12px;border:1px solid var(--line);"><div style="font-size:10px;color:var(--muted);font-weight:700;">📱 QRIS MASUK</div><div style="font-size:14.5px;font-weight:800;color:#0284C7;margin-top:2px;">' + rp(totQris) + '</div></div></div>';
+  catEl.innerHTML = Object.entries(catMap).map(([c, v]) =>
+    '<div style="display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px dashed var(--line);font-size:12.5px;">' +
+    '<span><strong>' + c + '</strong> <span style="color:var(--muted);font-size:11px;">(' + v.qty + ' terjual)</span></span>' +
+    '<strong>' + rp(v.amt) + '</strong></div>'
+  ).join("");
+  const sortedVars = Object.entries(varMap).sort((a, b) => b[1].qty - a[1].qty);
+  varEl.innerHTML = sortedVars.length
+    ? sortedVars.map(([nm, v]) =>
+        '<div style="display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px dashed var(--line);font-size:12px;gap:8px;">' +
+        '<span style="flex:1;"><strong>' + v.qty + 'x</strong> ' + nm + '</span>' +
+        '<strong style="white-space:nowrap;color:var(--roast);">' + rp(v.amt) + '</strong></div>'
+      ).join("") +
+      '<div style="display:flex;justify-content:space-between;padding:10px 0 2px;font-size:13.5px;font-weight:800;color:var(--espresso);"><span>TOTAL (' + totQtyAll + ' Item)</span><span>' + rp(totUang) + '</span></div>'
+    : '<div style="font-size:12px;color:var(--muted);padding:10px 0;">Belum ada transaksi lunas pada periode ini.</div>';
+};
+window.downloadBookCSV = () => {
+  const list = getBookOrders();
+  if (!list.length) return showToast("Belum ada data untuk diunduh");
+  let csv = "REKAP PER PRODUK & VARIAN\nProduk / Varian,Jumlah Terjual,Total Uang\n";
+  const vm = {};
+  list.forEach(o => (o.items || []).forEach(it => {
+    const k = String(it.name || "").replace(" (Regular)", "");
+    if (!vm[k]) vm[k] = { q: 0, a: 0 };
+    vm[k].q += Number(it.qty || 0);
+    vm[k].a += Number(it.price || 0) * Number(it.qty || 0);
+  }));
+  Object.entries(vm).sort((a, b) => b[1].q - a[1].q).forEach(([k, v]) => { csv += '"' + k + '",' + v.q + ',' + v.a + "\n"; });
+  csv += "\nRINCIAN TRANSAKSI MASUK\nOrderID,Waktu,Pemesan,Meja,Metode,Total\n";
+  list.forEach(o => { csv += o.orderId + ',"' + fmtWIB(o.createdAt, true) + '","' + (o.customerName || "Pelanggan") + '",' + o.table + ',' + o.method + ',' + o.total + "\n"; });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8;" }));
+  a.download = "Pembukuan-DoublesCoffee-" + activeBookPeriod + ".csv";
+  a.click();
+  showToast("Laporan Pembukuan (.CSV) berhasil diunduh!");
+};
+window.printBookClosing58mm = () => {
+  const list = getBookOrders();
+  let tot = 0, cash = 0, qris = 0, qtyAll = 0;
+  const vm = {};
+  list.forEach(o => {
+    tot += Number(o.total || 0);
+    if (o.method === "QRIS") qris += Number(o.total || 0); else cash += Number(o.total || 0);
+    (o.items || []).forEach(it => {
+      const k = String(it.name || "").replace(" (Regular)", "");
+      const q = Number(it.qty || 0);
+      qtyAll += q;
+      if (!vm[k]) vm[k] = { q: 0, a: 0 };
+      vm[k].q += q; vm[k].a += Number(it.price || 0) * q;
+    });
+  });
+  const rows = Object.entries(vm).sort((a, b) => b[1].q - a[1].q).map(([k, v]) =>
+    '<div style="display:flex;justify-content:space-between;font-size:10px;padding:2px 0;"><span>' + v.q + 'x ' + k + '</span><strong>' + rp(v.a) + '</strong></div>'
+  ).join("");
+  const w = window.open("", "_blank", "width=260,height=600");
+  if (!w) return window.print();
+  w.document.write('<!DOCTYPE html><html><head><meta charset="UTF-8"><style>@page{size:58mm auto;margin:0;}*{box-sizing:border-box;color:#000!important;background:#FFF!important;}body{width:58mm;margin:0;padding:3mm 2.5mm 6mm;font-family:sans-serif;}.h{text-align:center;border-bottom:1.5px solid #000;padding-bottom:5px;margin-bottom:6px;}.r{display:flex;justify-content:space-between;font-size:10px;padding:2px 0;}.t{border-top:1.5px solid #000;border-bottom:1.5px solid #000;padding:5px 0;margin-top:6px;display:flex;justify-content:space-between;font-size:11.5px;font-weight:800;}</style></head><body>' +
+    '<div class="h"><strong style="font-size:14px;">DOUBLE&apos;S COFFEE</strong><div style="font-size:9px;">REKAP TUTUP KASIR (' + activeBookPeriod.toUpperCase() + ')</div></div>' +
+    '<div class="r"><span>Waktu Cetak</span><strong>' + fmtWIB(new Date().toISOString(), true) + '</strong></div>' +
+    '<div class="r"><span>Transaksi Lunas</span><strong>' + list.length + ' Struk</strong></div>' +
+    '<div class="r"><span>Uang Tunai</span><strong>' + rp(cash) + '</strong></div>' +
+    '<div class="r"><span>Uang QRIS</span><strong>' + rp(qris) + '</strong></div>' +
+    '<div style="border-top:1px dashed #000;margin:6px 0;"></div><div style="font-size:9px;font-weight:800;margin-bottom:3px;">RINCIAN TERJUAL PER VARIAN</div>' +
+    (rows || '<div style="font-size:10px;">Belum ada penjualan</div>') +
+    '<div class="t"><span>TOTAL (' + qtyAll + 'x)</span><span>' + rp(tot) + '</span></div>' +
+    '<div style="text-align:center;font-size:7px;margin-top:8px;">-Created by G &amp; Designed by M.A.Y-</div></body></html>');
+  w.document.close(); w.focus(); setTimeout(() => { w.print(); w.close(); }, 300);
+};
+window.resetBookSalesData = async () => {
+  const pin = String(document.getElementById("bookResetPinInp")?.textContent || "").trim();
+  if (!pin || pin !== String(ADMIN_PIN)) return showToast("Passcode kasir salah!");
+  await set(ref(db, "orders"), null);
+  localStorage.removeItem("dc_my_orders");
+  allOrdersCache = [];
+  document.getElementById("bookResetPinInp").textContent = "";
+  renderMenu(); renderBookkeeping();
+  if (typeof renderBestSellerPanel === "function") renderBestSellerPanel();
+  if (typeof renderKasirOrders === "function") renderKasirOrders();
+  showToast("✅ Semua data penjualan berhasil di-reset ke 0!");
+};
+
+  if (sub === "book" && typeof renderBookkeeping === "function") renderBookkeeping();
   if (sub === "bestseller" && typeof renderBestSellerPanel === "function") renderBestSellerPanel();
   if (sub === "promo" && typeof renderPromoManager === "function") renderPromoManager();
   if (sub === "menu" && typeof renderAdminMenuManager === "function") {
@@ -1535,7 +1676,7 @@ window.addEventListener("hashchange", () => { if (isAdmUrl()) openAdminFloat(); 
 if (isAdmUrl()) openAdminFloat();
 renderMenu();
 
-const APP_VER = "152";
+const APP_VER = "153";
 async function checkAppUpdate() {
   try {
     const res = await fetch("version.json?t=" + Date.now(), { cache: "no-store" });
