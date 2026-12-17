@@ -973,6 +973,89 @@ window.toggleGearPage = () => {
   document.getElementById("gearToggleBtn").innerHTML = open ? svgBack : svgGear;
 };
 
+const MAY_KB = [
+  { keys: ["tunai", "cash", "kembalian", "uang"], q: "Bagaimana cara menerima pesanan Cash / Tunai?", a: "1. Saat pembeli/kasir memilih Cash/Tunai di keranjang, masukkan nilai uang yang dibayarkan (atau pilih tombol cepat seperti 20rb/50rb/100rb).\n2. Sistem otomatis menghitung kembalian.\n3. Di Dashboard Kasir tab Masuk, ketuk tombol hijau Terima Tunai untuk meneruskan ke Antrean." },
+  { keys: ["qris", "scan", "barcode", "bayar"], q: "Bagaimana cara verifikasi pembayaran QRIS?", a: "1. Pembeli memindai kode QRIS yang sudah terisi nominal otomatis.\n2. Cek mutasi masuk di HP kasir, lalu buka Dashboard Kasir tab Masuk.\n3. Ketuk tombol QRIS Masuk / Lunas agar pesanan mendapat nomor antrean." },
+  { keys: ["antrean", "urutan", "proses", "barista", "selesai"], q: "Bagaimana urutan status pesanan di Dashboard Kasir?", a: "Alurnya berurutan 4 tahap: Masuk (verifikasi bayar) → Antrean (menunggu ACC) → Diproses (sedang diracik barista & cetak struk) → Selesai (sudah diantar ke meja)." },
+  { keys: ["struk", "cetak", "print", "58mm", "download", "unduh struk"], q: "Apa beda Cetak Struk 58mm dan Download Struk?", a: "• Cetak Struk (58mm): Tampilan hitam-putih murni hemat tinta khusus untuk printer thermal kasir.\n• Download Struk: Gambar bukti transaksi full warna resolusi tinggi untuk pembeli." },
+  { keys: ["foto", "gambar", "upload", "galeri", "hapus foto"], q: "Bagaimana cara mengganti atau menghapus foto produk?", a: "Buka Pengaturan (⚙️) → Menu & Foto → ketuk Edit pada menu yang diinginkan → pilih foto dari galeri HP (atau ketuk Hapus Foto untuk kembali ke ikon bawaan) → ketuk Simpan Menu." },
+  { keys: ["varian", "ice", "hot", "gula", "sugar", "langsung"], q: "Bagaimana cara mematikan pilihan Ice/Hot & Gula?", a: "Buka Pengaturan (⚙️) → Menu & Foto → Edit produk → hilangkan centang pada 'Aktifkan pilihan varian (Ice/Hot & Gula)' → Simpan. Menu tersebut akan langsung masuk keranjang dalam 1 klik." },
+  { keys: ["promo", "diskon", "coret", "voucher"], q: "Bagaimana cara memasang harga coret & kode voucher?", a: "Buka Pengaturan (⚙️) → Diskon. Anda bisa memasang harga coret per produk, diskon otomatis minimum belanja (%), maupun kode voucher khusus." },
+  { keys: ["best", "seller", "terlaris", "juara"], q: "Bagaimana cara kerja badge ★ BEST SELLER?", a: "Sistem otomatis memilih 1 produk paling laris di masing-masing 4 kategori (Coffee, Non-Coffee, Food, Angkringan) jika penjualannya sudah mencapai batas minimal (default 20x, bisa diubah di menu Best Seller)." },
+  { keys: ["pembukuan", "omzet", "excel", "csv", "laporan", "tutup kasir"], q: "Bagaimana cara melihat pembukuan & unduh Excel?", a: "Buka Pengaturan (⚙️) → Pembukuan. Pilih periode (Hari Ini/7 Hari/Bulan Ini/Semua) untuk melihat total uang masuk (Cash vs QRIS) serta jumlah terjual tiap varian, lalu ketuk Excel (.CSV) atau Struk 58mm." },
+  { keys: ["pengingat", "bulanan", "penuh", "firebase"], q: "Mengapa muncul pengingat unduh Excel bulanan?", a: "Setiap akhir/awal bulan sistem mengingatkan owner untuk mengunduh laporan Excel (.CSV) agar arsip keuangan aman dan database Firebase tetap ringan serta cepat." },
+  { keys: ["test", "reset", "simulasi", "uji"], q: "Apa fungsi menu Alat Test & Reset Data?", a: "Menu Alat Test berisi tombol simulasi & reset data uji coba ke 0. Setelah selesai pengetesan, matikan saklar Alat Test menjadi NONAKTIF sebelum digunakan operasional harian." },
+  { keys: ["sandi", "passcode", "pin", "password"], q: "Bagaimana cara mengganti Sandi (Passcode) Kasir?", a: "Buka Pengaturan (⚙️) → Ganti Sandi → masukkan 4 digit passcode lama dan 4 digit passcode baru → ketuk Simpan." }
+];
+let mayChatHistory = [];
+window.openHelpPage = () => {
+  if (typeof closeModal === "function") closeModal();
+  const src = document.getElementById("gearSub-help");
+  const dst = document.getElementById("helpPageBody");
+  if (src && dst && src.innerHTML.trim()) {
+    dst.innerHTML = src.innerHTML;
+    src.innerHTML = "";
+  }
+  const pg = document.getElementById("helpPageView");
+  if (pg) pg.style.display = "flex";
+  if (typeof initMayBot === "function") initMayBot();
+};
+window.closeHelpPage = () => {
+  const pg = document.getElementById("helpPageView");
+  if (pg) pg.style.display = "none";
+};
+window.initMayBot = () => {
+  if (!mayChatHistory.length) {
+    mayChatHistory.push({ from: "bot", text: "Halo! Saya **M.A.Y**, asisten panduan Double's Coffee. Ketik pertanyaan Anda di bawah atau ketuk salah satu topik cepat untuk langsung saya jawab!" });
+  }
+  renderMayChat();
+  const faqEl = document.getElementById("mayFaqList");
+  if (faqEl) {
+    faqEl.innerHTML = MAY_KB.map((item, idx) =>
+      '<div style="border-bottom:1px dashed var(--line);padding:8px 0;">' +
+      '<div onclick="toggleMayFaq(' + idx + ')" style="font-size:12.5px;font-weight:700;color:var(--espresso);cursor:pointer;display:flex;justify-content:space-between;gap:8px;"><span>' + item.q + '</span><span style="color:var(--roast);">+</span></div>' +
+      '<div id="mayFaqAns-' + idx + '" style="display:none;font-size:11.5px;color:var(--muted);margin-top:6px;line-height:1.5;white-space:pre-line;background:var(--bg);padding:8px 10px;border-radius:10px;">' + item.a + '</div></div>'
+    ).join("");
+  }
+};
+window.toggleMayFaq = (idx) => {
+  const el = document.getElementById("mayFaqAns-" + idx);
+  if (el) el.style.display = el.style.display === "block" ? "none" : "block";
+};
+function renderMayChat() {
+  const box = document.getElementById("mayChatLog");
+  if (!box) return;
+  box.innerHTML = mayChatHistory.map(m => {
+    const formatted = m.text.replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>").replace(/\n/g, "<br/>");
+    if (m.from === "user") {
+      return '<div style="align-self:flex-end;background:var(--espresso);color:var(--bg);padding:8px 12px;border-radius:14px 14px 4px 14px;font-size:12px;max-width:84%;">' + formatted + '</div>';
+    }
+    return '<div style="align-self:flex-start;background:var(--bg);border:1px solid var(--line);color:var(--ink);padding:9px 12px;border-radius:14px 14px 14px 4px;font-size:12px;line-height:1.45;max-width:90%;"><div style="font-size:10px;font-weight:800;color:var(--roast);margin-bottom:2px;">M.A.Y</div>' + formatted + '</div>';
+  }).join("");
+  box.scrollTop = box.scrollHeight;
+}
+window.askMayBot = (presetQ) => {
+  const inp = document.getElementById("mayBotInp");
+  const raw = typeof presetQ === "string" ? presetQ : String(inp?.textContent || "");
+  const q = raw.trim();
+  if (!q) return;
+  if (inp && typeof presetQ !== "string") inp.textContent = "";
+  mayChatHistory.push({ from: "user", text: q });
+  const low = q.toLowerCase();
+  let best = null, bestScore = 0;
+  MAY_KB.forEach(item => {
+    let sc = 0;
+    item.keys.forEach(k => { if (low.includes(k)) sc += k.length; });
+    if (sc > bestScore) { bestScore = sc; best = item; }
+  });
+  const reply = best
+    ? "**" + best.q + "**\n" + best.a
+    : "Maaf, saya belum menemukan kata kunci yang pas untuk pertanyaan itu. Coba ketik kata seperti: **QRIS**, **tunai**, **foto menu**, **varian ice/hot**, **promo**, **best seller**, **pembukuan**, **struk**, **alat test**, atau **sandi**.";
+  mayChatHistory.push({ from: "bot", text: reply });
+  renderMayChat();
+};
+
+
 window.openGearSub = (sub, title) => {
   gearState = "sub";
   document.getElementById("gearHomeGrid").style.display = "none";
@@ -1392,88 +1475,6 @@ window.runTestResetAllData = async () => {
   if (typeof renderBestSellerPanel === "function") renderBestSellerPanel();
   if (typeof renderKasirOrders === "function") renderKasirOrders();
   showToast("✅ Semua data penjualan & terjual berhasil di-reset ke 0!");
-};
-
-const MAY_KB = [
-  { keys: ["tunai", "cash", "kembalian", "uang"], q: "Bagaimana cara menerima pesanan Cash / Tunai?", a: "1. Saat pembeli/kasir memilih Cash/Tunai di keranjang, masukkan nilai uang yang dibayarkan (atau pilih tombol cepat seperti 20rb/50rb/100rb).\n2. Sistem otomatis menghitung kembalian.\n3. Di Dashboard Kasir tab Masuk, ketuk tombol hijau Terima Tunai untuk meneruskan ke Antrean." },
-  { keys: ["qris", "scan", "barcode", "bayar"], q: "Bagaimana cara verifikasi pembayaran QRIS?", a: "1. Pembeli memindai kode QRIS yang sudah terisi nominal otomatis.\n2. Cek mutasi masuk di HP kasir, lalu buka Dashboard Kasir tab Masuk.\n3. Ketuk tombol QRIS Masuk / Lunas agar pesanan mendapat nomor antrean." },
-  { keys: ["antrean", "urutan", "proses", "barista", "selesai"], q: "Bagaimana urutan status pesanan di Dashboard Kasir?", a: "Alurnya berurutan 4 tahap: Masuk (verifikasi bayar) → Antrean (menunggu ACC) → Diproses (sedang diracik barista & cetak struk) → Selesai (sudah diantar ke meja)." },
-  { keys: ["struk", "cetak", "print", "58mm", "download", "unduh struk"], q: "Apa beda Cetak Struk 58mm dan Download Struk?", a: "• Cetak Struk (58mm): Tampilan hitam-putih murni hemat tinta khusus untuk printer thermal kasir.\n• Download Struk: Gambar bukti transaksi full warna resolusi tinggi untuk pembeli." },
-  { keys: ["foto", "gambar", "upload", "galeri", "hapus foto"], q: "Bagaimana cara mengganti atau menghapus foto produk?", a: "Buka Pengaturan (⚙️) → Menu & Foto → ketuk Edit pada menu yang diinginkan → pilih foto dari galeri HP (atau ketuk Hapus Foto untuk kembali ke ikon bawaan) → ketuk Simpan Menu." },
-  { keys: ["varian", "ice", "hot", "gula", "sugar", "langsung"], q: "Bagaimana cara mematikan pilihan Ice/Hot & Gula?", a: "Buka Pengaturan (⚙️) → Menu & Foto → Edit produk → hilangkan centang pada 'Aktifkan pilihan varian (Ice/Hot & Gula)' → Simpan. Menu tersebut akan langsung masuk keranjang dalam 1 klik." },
-  { keys: ["promo", "diskon", "coret", "voucher"], q: "Bagaimana cara memasang harga coret & kode voucher?", a: "Buka Pengaturan (⚙️) → Diskon. Anda bisa memasang harga coret per produk, diskon otomatis minimum belanja (%), maupun kode voucher khusus." },
-  { keys: ["best", "seller", "terlaris", "juara"], q: "Bagaimana cara kerja badge ★ BEST SELLER?", a: "Sistem otomatis memilih 1 produk paling laris di masing-masing 4 kategori (Coffee, Non-Coffee, Food, Angkringan) jika penjualannya sudah mencapai batas minimal (default 20x, bisa diubah di menu Best Seller)." },
-  { keys: ["pembukuan", "omzet", "excel", "csv", "laporan", "tutup kasir"], q: "Bagaimana cara melihat pembukuan & unduh Excel?", a: "Buka Pengaturan (⚙️) → Pembukuan. Pilih periode (Hari Ini/7 Hari/Bulan Ini/Semua) untuk melihat total uang masuk (Cash vs QRIS) serta jumlah terjual tiap varian, lalu ketuk Excel (.CSV) atau Struk 58mm." },
-  { keys: ["pengingat", "bulanan", "penuh", "firebase"], q: "Mengapa muncul pengingat unduh Excel bulanan?", a: "Setiap akhir/awal bulan sistem mengingatkan owner untuk mengunduh laporan Excel (.CSV) agar arsip keuangan aman dan database Firebase tetap ringan serta cepat." },
-  { keys: ["test", "reset", "simulasi", "uji"], q: "Apa fungsi menu Alat Test & Reset Data?", a: "Menu Alat Test berisi tombol simulasi & reset data uji coba ke 0. Setelah selesai pengetesan, matikan saklar Alat Test menjadi NONAKTIF sebelum digunakan operasional harian." },
-  { keys: ["sandi", "passcode", "pin", "password"], q: "Bagaimana cara mengganti Sandi (Passcode) Kasir?", a: "Buka Pengaturan (⚙️) → Ganti Sandi → masukkan 4 digit passcode lama dan 4 digit passcode baru → ketuk Simpan." }
-];
-let mayChatHistory = [];
-window.openHelpPage = () => {
-  if (typeof closeModal === "function") closeModal();
-  const src = document.getElementById("gearSub-help");
-  const dst = document.getElementById("helpPageBody");
-  if (src && dst && src.innerHTML.trim()) {
-    dst.innerHTML = src.innerHTML;
-    src.innerHTML = "";
-  }
-  const pg = document.getElementById("helpPageView");
-  if (pg) pg.style.display = "flex";
-  if (typeof initMayBot === "function") initMayBot();
-};
-window.closeHelpPage = () => {
-  const pg = document.getElementById("helpPageView");
-  if (pg) pg.style.display = "none";
-};
-window.initMayBot = () => {
-  if (!mayChatHistory.length) {
-    mayChatHistory.push({ from: "bot", text: "Halo! Saya **M.A.Y**, asisten panduan Double's Coffee. Ketik pertanyaan Anda di bawah atau ketuk salah satu topik cepat untuk langsung saya jawab!" });
-  }
-  renderMayChat();
-  const faqEl = document.getElementById("mayFaqList");
-  if (faqEl) {
-    faqEl.innerHTML = MAY_KB.map((item, idx) =>
-      '<div style="border-bottom:1px dashed var(--line);padding:8px 0;">' +
-      '<div onclick="toggleMayFaq(' + idx + ')" style="font-size:12.5px;font-weight:700;color:var(--espresso);cursor:pointer;display:flex;justify-content:space-between;gap:8px;"><span>' + item.q + '</span><span style="color:var(--roast);">+</span></div>' +
-      '<div id="mayFaqAns-' + idx + '" style="display:none;font-size:11.5px;color:var(--muted);margin-top:6px;line-height:1.5;white-space:pre-line;background:var(--bg);padding:8px 10px;border-radius:10px;">' + item.a + '</div></div>'
-    ).join("");
-  }
-};
-window.toggleMayFaq = (idx) => {
-  const el = document.getElementById("mayFaqAns-" + idx);
-  if (el) el.style.display = el.style.display === "block" ? "none" : "block";
-};
-function renderMayChat() {
-  const box = document.getElementById("mayChatLog");
-  if (!box) return;
-  box.innerHTML = mayChatHistory.map(m => {
-    const formatted = m.text.replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>").replace(/\n/g, "<br/>");
-    if (m.from === "user") {
-      return '<div style="align-self:flex-end;background:var(--espresso);color:var(--bg);padding:8px 12px;border-radius:14px 14px 4px 14px;font-size:12px;max-width:84%;">' + formatted + '</div>';
-    }
-    return '<div style="align-self:flex-start;background:var(--bg);border:1px solid var(--line);color:var(--ink);padding:9px 12px;border-radius:14px 14px 14px 4px;font-size:12px;line-height:1.45;max-width:90%;"><div style="font-size:10px;font-weight:800;color:var(--roast);margin-bottom:2px;">M.A.Y</div>' + formatted + '</div>';
-  }).join("");
-  box.scrollTop = box.scrollHeight;
-}
-window.askMayBot = (presetQ) => {
-  const inp = document.getElementById("mayBotInp");
-  const raw = typeof presetQ === "string" ? presetQ : String(inp?.textContent || "");
-  const q = raw.trim();
-  if (!q) return;
-  if (inp && typeof presetQ !== "string") inp.textContent = "";
-  mayChatHistory.push({ from: "user", text: q });
-  const low = q.toLowerCase();
-  let best = null, bestScore = 0;
-  MAY_KB.forEach(item => {
-    let sc = 0;
-    item.keys.forEach(k => { if (low.includes(k)) sc += k.length; });
-    if (sc > bestScore) { bestScore = sc; best = item; }
-  });
-  const reply = best
-    ? "**" + best.q + "**\n" + best.a
-    : "Maaf, saya belum menemukan kata kunci yang pas untuk pertanyaan itu. Coba ketik kata seperti: **QRIS**, **tunai**, **foto menu**, **varian ice/hot**, **promo**, **best seller**, **pembukuan**, **struk**, **alat test**, atau **sandi**.";
-  mayChatHistory.push({ from: "bot", text: reply });
-  renderMayChat();
 };
 
   if (sub === "help" && typeof openHelpPage === "function") { openHelpPage(); return; }
@@ -1960,7 +1961,7 @@ window.addEventListener("hashchange", () => { if (isAdmUrl()) openAdminFloat(); 
 if (isAdmUrl()) openAdminFloat();
 renderMenu();
 
-const APP_VER = "177";
+const APP_VER = "178";
 async function checkAppUpdate() {
   try {
     const res = await fetch("version.json?t=" + Date.now(), { cache: "no-store" });
