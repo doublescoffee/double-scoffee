@@ -1403,7 +1403,8 @@ window.renderBookkeeping = () => {
       : '<div style="font-size:11.5px;color:var(--muted);padding:8px 0;">Tidak ada riwayat transaksi yang cocok pada filter ini.</div>';
   }
 };
-window.downloadBookCSV = () => {
+window.executeBookCSVDownload = () => {
+  closeModal();
   const list = getBookOrders();
   if (!list.length) return showToast("Belum ada data untuk diunduh");
   let csv = "REKAP PER PRODUK & VARIAN\nProduk / Varian,Jumlah Terjual,Total Uang\n";
@@ -1421,9 +1422,28 @@ window.downloadBookCSV = () => {
   a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8;" }));
   a.download = "Pembukuan-DoublesCoffee-" + activeBookPeriod + ".csv";
   a.click();
-  showToast("Laporan Pembukuan (.CSV) berhasil diunduh!");
+  showToast("✅ File Excel (.CSV) sedang diunduh!");
 };
-window.printBookClosing58mm = () => {
+window.downloadBookCSV = () => {
+  const list = getBookOrders();
+  if (!list.length) return showToast("Belum ada data transaksi pada periode ini");
+  const tot = list.reduce((sum, o) => sum + Number(o.total || 0), 0);
+  const fName = "Pembukuan-DoublesCoffee-" + activeBookPeriod + ".csv";
+  document.getElementById("sheetContent").innerHTML =
+    '<div class="sheet-sticky-head"><div class="sheet-head" style="margin-bottom:0;"><h2 style="font-size:16px;">Download Laporan Excel</h2><button class="close-btn" onclick="closeModal()">✕</button></div></div>' +
+    '<div class="sheet-scroll-body">' +
+    '<div style="background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:12px;">' +
+    '<div style="font-size:11px;color:var(--muted);font-weight:700;">NAMA FILE</div>' +
+    '<div style="font-size:12.5px;font-weight:800;color:var(--espresso);margin-top:2px;word-break:break-all;">📄 ' + fName + '</div>' +
+    '<div style="display:flex;justify-content:space-between;margin-top:10px;padding-top:8px;border-top:1px dashed var(--line);font-size:12px;"><span>Jumlah Transaksi</span><strong>' + list.length + ' Struk</strong></div>' +
+    '<div style="display:flex;justify-content:space-between;margin-top:4px;font-size:12.5px;"><span>Total Uang Masuk</span><strong style="color:#2E7D32;">' + rp(tot) + '</strong></div></div>' +
+    '<div style="display:flex;gap:8px;">' +
+    '<button type="button" onclick="closeModal()" style="flex:1;padding:12px;border-radius:12px;border:1.5px solid var(--line);background:var(--surface);color:var(--muted);font-weight:700;font-size:13px;cursor:pointer;">Batal</button>' +
+    '<button type="button" onclick="executeBookCSVDownload()" style="flex:1.4;padding:12px;border-radius:12px;border:none;background:var(--espresso);color:var(--bg);font-weight:700;font-size:13px;cursor:pointer;">⬇️ Download</button></div></div>';
+  showSheetModal(false);
+};
+window.executePrintBook58mm = () => {
+  closeModal();
   const list = getBookOrders();
   let tot = 0, cash = 0, qris = 0, qtyAll = 0;
   const vm = {};
@@ -1454,6 +1474,26 @@ window.printBookClosing58mm = () => {
     '<div class="t"><span>TOTAL (' + qtyAll + 'x)</span><span>' + rp(tot) + '</span></div>' +
     '<div style="text-align:center;font-size:7px;margin-top:8px;">-Created by G &amp; Designed by M.A.Y-</div></body></html>');
   w.document.close(); w.focus(); setTimeout(() => { w.print(); w.close(); }, 300);
+};
+window.printBookClosing58mm = () => {
+  const list = getBookOrders();
+  let tot = 0, cash = 0, qris = 0;
+  list.forEach(o => {
+    tot += Number(o.total || 0);
+    if (o.method === "QRIS") qris += Number(o.total || 0); else cash += Number(o.total || 0);
+  });
+  document.getElementById("sheetContent").innerHTML =
+    '<div class="sheet-sticky-head"><div class="sheet-head" style="margin-bottom:0;"><h2 style="font-size:16px;">Cetak Struk Tutup Kasir</h2><button class="close-btn" onclick="closeModal()">✕</button></div></div>' +
+    '<div class="sheet-scroll-body">' +
+    '<div style="background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:12px;font-size:12px;">' +
+    '<div style="display:flex;justify-content:space-between;padding:3px 0;"><span>Periode Rekap</span><strong>' + activeBookPeriod.toUpperCase() + '</strong></div>' +
+    '<div style="display:flex;justify-content:space-between;padding:3px 0;"><span>Uang Tunai</span><strong>' + rp(cash) + '</strong></div>' +
+    '<div style="display:flex;justify-content:space-between;padding:3px 0;"><span>Uang QRIS</span><strong>' + rp(qris) + '</strong></div>' +
+    '<div style="display:flex;justify-content:space-between;padding:6px 0 2px;margin-top:4px;border-top:1px dashed var(--line);font-size:13.5px;"><span>Total Omzet</span><strong>' + rp(tot) + '</strong></div></div>' +
+    '<div style="display:flex;gap:8px;">' +
+    '<button type="button" onclick="closeModal()" style="flex:1;padding:12px;border-radius:12px;border:1.5px solid var(--line);background:var(--surface);color:var(--muted);font-weight:700;font-size:13px;cursor:pointer;">Batal</button>' +
+    '<button type="button" onclick="executePrintBook58mm()" style="flex:1.4;padding:12px;border-radius:12px;border:none;background:var(--espresso);color:var(--bg);font-weight:700;font-size:13px;cursor:pointer;">🖨️ Cetak 58mm</button></div></div>';
+  showSheetModal(false);
 };
 window.resetBookSalesData = async () => {
   const pin = String(document.getElementById("bookResetPinInp")?.textContent || "").trim();
@@ -2034,7 +2074,7 @@ window.addEventListener("hashchange", () => { if (isAdmUrl()) openAdminFloat(); 
 if (isAdmUrl()) openAdminFloat();
 renderMenu();
 
-const APP_VER = "182";
+const APP_VER = "183";
 async function checkAppUpdate() {
   try {
     const res = await fetch("version.json?t=" + Date.now(), { cache: "no-store" });
