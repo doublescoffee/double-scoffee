@@ -992,12 +992,19 @@ window.openHelpPage = () => {
   if (typeof closeModal === "function") closeModal();
   const src = document.getElementById("gearSub-help");
   const dst = document.getElementById("helpPageBody");
-  if (src && dst) dst.innerHTML = src.innerHTML;
+  if (src && dst && src.firstChild) {
+    while (src.firstChild) dst.appendChild(src.firstChild);
+  }
   const pg = document.getElementById("helpPageView");
   if (pg) pg.style.display = "flex";
   if (typeof initMayBot === "function") initMayBot();
 };
 window.closeHelpPage = () => {
+  const src = document.getElementById("gearSub-help");
+  const dst = document.getElementById("helpPageBody");
+  if (src && dst && dst.firstChild) {
+    while (dst.firstChild) src.appendChild(dst.firstChild);
+  }
   const pg = document.getElementById("helpPageView");
   if (pg) pg.style.display = "none";
 };
@@ -1958,7 +1965,7 @@ window.addEventListener("hashchange", () => { if (isAdmUrl()) openAdminFloat(); 
 if (isAdmUrl()) openAdminFloat();
 renderMenu();
 
-const APP_VER = "179";
+const APP_VER = "180";
 async function checkAppUpdate() {
   try {
     const res = await fetch("version.json?t=" + Date.now(), { cache: "no-store" });
