@@ -777,10 +777,11 @@ input, textarea, select {
 @keyframes slideFromRight { from { opacity: 0; transform: translateX(45px); } to { opacity: 1; transform: translateX(0); } }
 
 body {
-  min-height: 100dvh;
-  display: flex;
-  flex-direction: column;
+  display: block;
   padding-bottom: 0 !important;
+}
+#menuGrid {
+  min-height: calc(100dvh - 230px);
 }
 footer {
   margin-top: auto;
