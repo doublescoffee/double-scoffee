@@ -789,3 +789,39 @@ footer {
   border-top: 1px solid var(--line);
   padding: 14px 16px 20px !important;
 }
+
+.about-logo-pin {
+  position: relative;
+  z-index: 6;
+  background: #FFFFFF;
+  padding: 14px 18px 12px;
+  border-bottom: 1px solid var(--line);
+  box-shadow: 0 10px 22px rgba(255,255,255,0.96);
+  flex-shrink: 0;
+}
+.about-stage {
+  flex: 1;
+  position: relative;
+  overflow: hidden;
+  display: block;
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 10%, #000 90%, transparent 100%);
+  mask-image: linear-gradient(to bottom, transparent 0%, #000 10%, #000 90%, transparent 100%);
+}
+.about-track {
+  position: relative;
+  left: 0;
+  top: 0;
+  width: 100%;
+  max-width: 440px;
+  margin: 0 auto;
+  padding: 0 22px;
+  text-align: center;
+  transform: translate3d(0, 0, 0);
+  animation: seamlessRoll 52s linear infinite;
+}
+.about-stage:active .about-track { animation-play-state: paused; }
+.cr-set { padding-bottom: 42px; }
+@keyframes seamlessRoll {
+  0% { transform: translate3d(0, 0, 0); }
+  100% { transform: translate3d(0, -50%, 0); }
+}
