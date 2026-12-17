@@ -412,6 +412,24 @@
               <button type="button" class="chip-btn book-per-btn" onclick="setBookPeriod('7d', this)">7 Hari</button>
               <button type="button" class="chip-btn book-per-btn" onclick="setBookPeriod('month', this)">Bulan Ini</button>
               <button type="button" class="chip-btn book-per-btn" onclick="setBookPeriod('all', this)">Semua</button>
+              <button type="button" class="chip-btn book-per-btn" id="bookCustomBtn" onclick="setBookPeriod('custom', this)">📅 Tanggal</button>
+            </div>
+            <div id="bookCustomDateRow" style="display:none;margin-top:8px;padding:10px;background:var(--bg);border-radius:12px;border:1px solid var(--line);">
+              <span class="opt-label" style="margin-top:0;">Pilih Tanggal</span>
+              <input type="date" id="bookDateInp" onchange="renderBookkeeping()" style="width:100%;height:38px;padding:0 10px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--espresso);font-family:inherit;font-size:12.5px;font-weight:700;" />
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px;">
+                <div>
+                  <span class="opt-label" style="margin-top:0;">Dari Jam (Opsional)</span>
+                  <input type="time" id="bookTimeStart" onchange="renderBookkeeping()" style="width:100%;height:36px;padding:0 8px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--espresso);font-family:inherit;font-size:12px;font-weight:700;" />
+                </div>
+                <div>
+                  <span class="opt-label" style="margin-top:0;">Sampai Jam</span>
+                  <input type="time" id="bookTimeEnd" onchange="renderBookkeeping()" style="width:100%;height:36px;padding:0 8px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--espresso);font-family:inherit;font-size:12px;font-weight:700;" />
+                </div>
+              </div>
+              <div style="text-align:right;margin-top:5px;">
+                <button type="button" onclick="clearBookTimeFilter()" style="background:none;border:none;color:var(--roast);font-size:11px;font-weight:700;cursor:pointer;text-decoration:underline;">Reset Jam</button>
+              </div>
             </div>
             <div id="bookSummaryCards" style="margin-top:12px;"></div>
           </div>
@@ -420,6 +438,13 @@
             <h4>Rincian Terjual Per Kategori &amp; Varian</h4>
             <p style="margin-bottom:8px;">Ketuk kategori (<strong>Coffee, Non-Coffee, Food, Angkringan</strong>) untuk membuka rincian tiap varian.</p>
             <div id="bookCatBreakdown"></div>
+          </div>
+
+          <div class="adm-box" style="margin-top:10px;">
+            <h4>Riwayat Transaksi &amp; Cek Struk</h4>
+            <p style="margin-bottom:8px;">Ketuk <strong>Cek Struk</strong> untuk melihat rincian bukti bayar atau mencetak ulang struk 58mm. (Ikut bersih otomatis saat Reset Data).</p>
+            <div id="bookHistSearch" contenteditable="true" role="textbox" class="note-input ce-input" style="margin-top:0;margin-bottom:8px;" data-placeholder="Cari nama pemesan, kode order, atau meja..." oninput="renderBookkeeping()" onkeydown="if(event.keyCode===13){event.preventDefault();this.blur();}"></div>
+            <div id="bookHistoryList"></div>
           </div>
 
           <div class="adm-box" style="margin-top:10px;">
@@ -531,7 +556,7 @@
       document.getElementById("pinFloat").classList.add("open");
     }
   </script>
-  <script type="module" src="app.js?v=181"></script>
+  <script type="module" src="app.js?v=182"></script>
   <div id="aboutPageView">
     <div class="about-topbar">
       <button type="button" class="about-back-btn" onclick="closeAboutPage()" aria-label="Kembali">

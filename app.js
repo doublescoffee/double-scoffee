@@ -1261,11 +1261,32 @@ window.renderBackupReminders = () => {
   if (b2) b2.innerHTML = html;
 };
 
-let activeBookPeriod = "today";
+let activeBookPeriod = "today", showAllBookHist = false;
 window.setBookPeriod = (per, el) => {
   activeBookPeriod = per;
+  showAllBookHist = false;
   document.querySelectorAll(".book-per-btn").forEach(b => b.classList.remove("active"));
   if (el) el.classList.add("active");
+  const row = document.getElementById("bookCustomDateRow");
+  if (row) {
+    row.style.display = per === "custom" ? "block" : "none";
+    const dInp = document.getElementById("bookDateInp");
+    if (per === "custom" && dInp && !dInp.value) {
+      const nowWib = new Date(new Date().toLocaleString("en-US", { timeZone: "Asia/Jakarta" }));
+      dInp.value = nowWib.getFullYear() + "-" + String(nowWib.getMonth() + 1).padStart(2, "0") + "-" + String(nowWib.getDate()).padStart(2, "0");
+    }
+  }
+  renderBookkeeping();
+};
+window.clearBookTimeFilter = () => {
+  const ts = document.getElementById("bookTimeStart");
+  const te = document.getElementById("bookTimeEnd");
+  if (ts) ts.value = "";
+  if (te) te.value = "";
+  renderBookkeeping();
+};
+window.toggleAllBookHistory = () => {
+  showAllBookHist = !showAllBookHist;
   renderBookkeeping();
 };
 function getBookOrders() {
@@ -1274,12 +1295,24 @@ function getBookOrders() {
   const nowWib = new Date(new Date().toLocaleString("en-US", { timeZone: "Asia/Jakarta" }));
   const y = nowWib.getFullYear(), m = nowWib.getMonth(), d = nowWib.getDate();
   const startToday = new Date(y, m, d).getTime();
+  const pickDate = document.getElementById("bookDateInp")?.value || "";
+  const tStart = document.getElementById("bookTimeStart")?.value || "";
+  const tEnd = document.getElementById("bookTimeEnd")?.value || "";
   return paid.filter(o => {
     if (!o.createdAt) return false;
-    const oWib = new Date(new Date(o.createdAt).toLocaleString("en-US", { timeZone: "Asia/Jakarta" })).getTime();
+    const oDate = new Date(new Date(o.createdAt).toLocaleString("en-US", { timeZone: "Asia/Jakarta" }));
+    const oWib = oDate.getTime();
     if (activeBookPeriod === "today") return oWib >= startToday;
     if (activeBookPeriod === "7d") return oWib >= (startToday - 6 * 86400000);
     if (activeBookPeriod === "month") return oWib >= new Date(y, m, 1).getTime();
+    if (activeBookPeriod === "custom") {
+      const oYmd = oDate.getFullYear() + "-" + String(oDate.getMonth() + 1).padStart(2, "0") + "-" + String(oDate.getDate()).padStart(2, "0");
+      if (pickDate && oYmd !== pickDate) return false;
+      const oHm = String(oDate.getHours()).padStart(2, "0") + ":" + String(oDate.getMinutes()).padStart(2, "0");
+      if (tStart && oHm < tStart) return false;
+      if (tEnd && oHm > tEnd) return false;
+      return true;
+    }
     return true;
   });
 }
@@ -1345,6 +1378,30 @@ window.renderBookkeeping = () => {
       '<div id="bookCatBody-' + idx + '" style="display:none;margin-top:8px;padding-top:6px;border-top:1px solid var(--line);">' + innerRows + '</div></div>';
   }).join("") +
   '<div style="display:flex;justify-content:space-between;padding:8px 2px 2px;font-size:13.5px;font-weight:800;color:var(--espresso);"><span>TOTAL (' + totQtyAll + ' Item)</span><span>' + rp(totUang) + '</span></div>';
+  const histEl = document.getElementById("bookHistoryList");
+  if (histEl) {
+    const q = String(document.getElementById("bookHistSearch")?.textContent || "").trim().toLowerCase();
+    const sortedHist = [...list].sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0)).filter(o => {
+      if (!q) return true;
+      return String(o.orderId || "").toLowerCase().includes(q) ||
+             String(o.customerName || "").toLowerCase().includes(q) ||
+             String(o.table || "").toLowerCase().includes(q);
+    });
+    const shown = showAllBookHist ? sortedHist : sortedHist.slice(0, 10);
+    histEl.innerHTML = shown.length
+      ? shown.map(o =>
+          '<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 10px;background:var(--bg);border:1px solid var(--line);border-radius:12px;margin-bottom:6px;gap:8px;">' +
+          '<div style="flex:1;min-width:0;">' +
+          '<div style="font-size:12px;font-weight:800;color:var(--espresso);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">#' + o.orderId + ' • ' + (o.customerName || 'Pelanggan') + '</div>' +
+          '<div style="font-size:10.5px;color:var(--muted);margin-top:2px;">' + o.table + ' • ' + fmtWIB(o.createdAt, true) + ' • <strong>' + (o.method === 'QRIS' ? 'QRIS' : 'Tunai') + '</strong></div>' +
+          '<div style="font-size:12px;font-weight:800;color:var(--roast);margin-top:2px;">' + rp(o.total) + '</div></div>' +
+          '<button type="button" data-oid="' + o.orderId + '" onclick="openBuyerReceipt(this.dataset.oid)" style="padding:7px 11px;border-radius:10px;border:1.5px solid var(--espresso);background:var(--surface);color:var(--espresso);font-size:11px;font-weight:700;cursor:pointer;white-space:nowrap;flex-shrink:0;">🧾 Cek Struk</button></div>'
+        ).join("") +
+        (sortedHist.length > 10
+          ? '<button type="button" onclick="toggleAllBookHistory()" style="width:100%;margin-top:4px;padding:8px;border-radius:10px;border:1px dashed var(--roast);background:var(--bg);color:var(--roast);font-size:11.5px;font-weight:700;cursor:pointer;">' + (showAllBookHist ? 'Tampilkan Lebih Sedikit' : 'Lihat Semua Transaksi (' + sortedHist.length + ')') + '</button>'
+          : '')
+      : '<div style="font-size:11.5px;color:var(--muted);padding:8px 0;">Tidak ada riwayat transaksi yang cocok pada filter ini.</div>';
+  }
 };
 window.downloadBookCSV = () => {
   const list = getBookOrders();
@@ -1484,7 +1541,7 @@ window.runTestResetAllData = async () => {
   allOrdersCache = [];
   forceBackupTestMode = false;
   backupBannerMode = "";
-  document.getElementById("testResetPinInp").textContent = "";
+  document.getElementById("testResetPinInp").textContent = ""; showAllBookHist = false; const hs = document.getElementById("bookHistSearch"); if (hs) hs.textContent = "";
   renderMenu();
   if (typeof renderBackupReminders === "function") renderBackupReminders();
   if (typeof renderBookkeeping === "function") renderBookkeeping();
@@ -1977,7 +2034,7 @@ window.addEventListener("hashchange", () => { if (isAdmUrl()) openAdminFloat(); 
 if (isAdmUrl()) openAdminFloat();
 renderMenu();
 
-const APP_VER = "181";
+const APP_VER = "182";
 async function checkAppUpdate() {
   try {
     const res = await fetch("version.json?t=" + Date.now(), { cache: "no-store" });
