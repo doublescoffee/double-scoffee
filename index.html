@@ -57,6 +57,14 @@
     <button class="cat-btn" data-cat="Angkringan">Angkringan</button>
   </nav>
 
+  <div style="padding:0 16px 12px;max-width:480px;margin:0 auto;">
+    <div style="position:relative;">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="position:absolute;left:13px;top:50%;transform:translateY(-50%);color:var(--muted);pointer-events:none;"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <div id="menuSearchBox" contenteditable="true" role="textbox" class="note-input ce-input" style="margin-top:0;padding-left:38px;padding-right:34px;" data-placeholder="Cari menu cepat (Aren, Usus, Matcha)..." oninput="filterMenuSearch(this.textContent)" onkeydown="if(event.key==='Enter'){event.preventDefault();this.blur();}"></div>
+      <button type="button" id="menuClearBtn" onclick="clearMenuSearch()" style="display:none;position:absolute;right:8px;top:50%;transform:translateY(-50%);width:22px;height:22px;border-radius:50%;border:none;background:rgba(43,27,18,0.12);color:var(--espresso);font-size:11px;font-weight:700;align-items:center;justify-content:center;cursor:pointer;">✕</button>
+    </div>
+  </div>
+
   <main class="menu-grid" id="menuGrid"></main>
 
   <div class="cart-bar" id="cartBar" onclick="openCheckout()">
@@ -235,6 +243,6 @@
       document.getElementById("pinFloat").classList.add("open");
     }
   </script>
-  <script type="module" src="app.js?v=135"></script>
+  <script type="module" src="app.js?v=136"></script>
 </body>
 </html>

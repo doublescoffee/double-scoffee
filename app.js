@@ -79,12 +79,32 @@ function getSoldCount(menuName) {
   return total;
 }
 
+let menuSearchQuery = "";
+window.filterMenuSearch = (val) => {
+  menuSearchQuery = String(val || "").trim().toLowerCase();
+  const clr = document.getElementById("menuClearBtn");
+  if (clr) clr.style.display = menuSearchQuery ? "flex" : "none";
+  renderMenu();
+};
+window.clearMenuSearch = () => {
+  const box = document.getElementById("menuSearchBox");
+  if (box) box.textContent = "";
+  filterMenuSearch("");
+};
+
 function renderMenu() {
   const grid = document.getElementById("menuGrid");
   if (!grid) return;
   const catRank = { "Coffee": 1, "Non-Coffee": 2, "Food": 3, "Angkringan": 4 };
   const sorted = [...MENU_ITEMS].sort((a, b) => (catRank[a.cat] || 9) - (catRank[b.cat] || 9) || (a.id || "").localeCompare(b.id || ""));
-  const list = activeCat === "All" ? sorted : sorted.filter(i => i.cat === activeCat);
+  let list = activeCat === "All" ? sorted : sorted.filter(i => i.cat === activeCat);
+  if (menuSearchQuery) {
+    list = list.filter(i => (i.name || "").toLowerCase().includes(menuSearchQuery) || (i.cat || "").toLowerCase().includes(menuSearchQuery));
+  }
+  if (!list.length) {
+    grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1;padding:28px 16px;"><h4>Menu Tidak Ditemukan</h4><p>Tidak ada menu yang cocok dengan kata "${menuSearchQuery}".</p><button class="btn-primary" style="margin-top:12px;padding:9px 16px;font-size:12px;" onclick="clearMenuSearch()">Tampilkan Semua Menu</button></div>`;
+    return;
+  }
   grid.innerHTML = list.map(item => `
     <div class="card" onclick="openItemSheet('${item.id}')" style="cursor:pointer;">
       <img class="card-img" src="${item.img}" />
@@ -1223,7 +1243,7 @@ window.addEventListener("hashchange", () => { if (isAdmUrl()) openAdminFloat(); 
 if (isAdmUrl()) openAdminFloat();
 renderMenu();
 
-const APP_VER = "135";
+const APP_VER = "136";
 async function checkAppUpdate() {
   try {
     const res = await fetch("version.json?t=" + Date.now(), { cache: "no-store" });
