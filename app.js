@@ -1472,7 +1472,7 @@ window.addEventListener("hashchange", () => { if (isAdmUrl()) openAdminFloat(); 
 if (isAdmUrl()) openAdminFloat();
 renderMenu();
 
-const APP_VER = "140";
+const APP_VER = "141";
 async function checkAppUpdate() {
   try {
     const res = await fetch("version.json?t=" + Date.now(), { cache: "no-store" });
@@ -1487,3 +1487,23 @@ async function checkAppUpdate() {
 }
 checkAppUpdate();
 document.addEventListener("visibilitychange", () => { if (!document.hidden) checkAppUpdate(); });
+
+window.replayAboutCredits = () => {
+  const tr = document.getElementById("aboutTrack");
+  if (!tr) return;
+  tr.style.animation = "none";
+  void tr.offsetHeight;
+  tr.style.animation = "";
+};
+window.openAboutPage = () => {
+  if (typeof closeModal === "function") closeModal();
+  const af = document.getElementById("adminFloat");
+  if (af) af.classList.remove("open");
+  const pg = document.getElementById("aboutPageView");
+  if (pg) pg.classList.add("open");
+  replayAboutCredits();
+};
+window.closeAboutPage = () => {
+  const pg = document.getElementById("aboutPageView");
+  if (pg) pg.classList.remove("open");
+};
