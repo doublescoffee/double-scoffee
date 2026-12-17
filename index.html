@@ -241,6 +241,10 @@
             <div class="gear-icon-circle"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 3h6"/><path d="M10 3v6.5L4.5 19a1.5 1.5 0 0 0 1.3 2.2h12.4a1.5 1.5 0 0 0 1.3-2.2L14 9.5V3"/></svg></div>
             <span>Alat Test</span>
           </div>
+          <div class="gear-card-icon" onclick="openGearSub('help', 'Pusat Bantuan • M.A.Y')">
+            <div class="gear-icon-circle"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></div>
+            <span>Bantuan</span>
+          </div>
           <div class="gear-card-icon" onclick="openAboutPage()">
             <div class="gear-icon-circle"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg></div>
             <span>Tentang Kami</span>
@@ -449,6 +453,37 @@
           </div>
         </div>
 
+        <div id="gearSub-help" class="gear-sub" style="display:none;">
+          <div class="adm-box">
+            <div style="display:flex;align-items:center;gap:10px;padding-bottom:10px;border-bottom:1px solid var(--line);">
+              <div style="width:38px;height:38px;border-radius:12px;background:var(--espresso);color:var(--bg);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;flex-shrink:0;">M.A.Y</div>
+              <div>
+                <h4 style="margin:0;">Asisten Panduan M.A.Y</h4>
+                <div style="font-size:11px;color:#16A34A;font-weight:700;">● Siap membantu owner &amp; kasir</div>
+              </div>
+            </div>
+
+            <div id="mayChatLog" style="max-height:260px;overflow-y:auto;padding:10px 2px;display:flex;flex-direction:column;gap:8px;"></div>
+
+            <div class="chip-row" style="margin:6px 0 8px;">
+              <button type="button" class="chip-btn" style="font-size:11px;padding:5px 10px;" onclick="askMayBot('Cara terima QRIS')">Cara terima QRIS</button>
+              <button type="button" class="chip-btn" style="font-size:11px;padding:5px 10px;" onclick="askMayBot('Cara ganti foto menu')">Ganti foto menu</button>
+              <button type="button" class="chip-btn" style="font-size:11px;padding:5px 10px;" onclick="askMayBot('Cara cetak struk')">Cetak struk 58mm</button>
+              <button type="button" class="chip-btn" style="font-size:11px;padding:5px 10px;" onclick="askMayBot('Cara unduh Excel')">Unduh Excel</button>
+            </div>
+
+            <div style="display:flex;gap:6px;align-items:center;">
+              <div id="mayBotInp" contenteditable="true" role="textbox" class="note-input ce-input" style="margin-top:0;flex:1;" data-placeholder="Tanya M.A.Y (misal: cara ubah harga)..." onkeydown="if(event.keyCode===13){event.preventDefault();askMayBot();}"></div>
+              <button type="button" onclick="askMayBot()" style="height:43px;padding:0 15px;border-radius:12px;border:none;background:var(--espresso);color:var(--bg);font-weight:700;font-size:12.5px;cursor:pointer;flex-shrink:0;">Tanya</button>
+            </div>
+          </div>
+
+          <div class="adm-box" style="margin-top:10px;">
+            <h4>Daftar Panduan Cepat (FAQ)</h4>
+            <div id="mayFaqList" style="margin-top:6px;"></div>
+          </div>
+        </div>
+
         <div id="gearSub-sandi" class="gear-sub" style="display:none;">
           <div class="adm-box">
             <h4>Ganti Passcode Kasir</h4>
@@ -468,7 +503,7 @@
       document.getElementById("pinFloat").classList.add("open");
     }
   </script>
-  <script type="module" src="app.js?v=155"></script>
+  <script type="module" src="app.js?v=156"></script>
   <div id="aboutPageView">
     <div class="about-topbar">
       <button type="button" class="about-back-btn" onclick="closeAboutPage()" aria-label="Kembali">
