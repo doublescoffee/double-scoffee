@@ -1635,6 +1635,14 @@ window.openAdminFloat = () => {
   checkLockState();
   if (!lockTimer) lockTimer = setInterval(() => { if (!checkLockState()) { clearInterval(lockTimer); lockTimer = null; } }, 1000);
 };
+window.tapPin = (el, d) => {
+  if (el) { el.classList.add("key-lit"); setTimeout(() => el.classList.remove("key-lit"), 85); }
+  pressPin(d);
+};
+window.tapDelPin = (el) => {
+  if (el) { el.classList.add("key-lit"); setTimeout(() => el.classList.remove("key-lit"), 85); }
+  delPin();
+};
 window.pressPin = (d) => {
   if (checkLockState() || enteredPin.length >= 4) return;
   enteredPin += d; updateDots();
@@ -1936,7 +1944,7 @@ window.addEventListener("hashchange", () => { if (isAdmUrl()) openAdminFloat(); 
 if (isAdmUrl()) openAdminFloat();
 renderMenu();
 
-const APP_VER = "165";
+const APP_VER = "166";
 async function checkAppUpdate() {
   try {
     const res = await fetch("version.json?t=" + Date.now(), { cache: "no-store" });

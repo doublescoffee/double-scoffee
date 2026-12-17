@@ -398,15 +398,15 @@ body {
   color: var(--espresso); font-family: "Plus Jakarta Sans", sans-serif;
   cursor: pointer; display: flex; flex-direction: column;
   align-items: center; justify-content: center; line-height: 1;
-  transition: background 0.12s ease, transform 0.1s ease;
+  transition: background 0.06s ease, transform 0.06s ease;
   user-select: none;
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
 }
 .ios-key span.num { font-size: 27px; font-weight: 400; }
 .ios-key span.sub { font-size: 9px; letter-spacing: 1.8px; font-weight: 700; color: var(--muted); margin-top: 3px; }
-.ios-key:active { background: var(--espresso); color: var(--bg); transform: scale(0.94); }
-.ios-key:active span.sub { color: rgba(247, 244, 239, 0.75); }
+.ios-key.key-lit { background: var(--espresso); color: var(--bg); transform: scale(0.94); }
+.ios-key.key-lit span.sub { color: rgba(247, 244, 239, 0.75); }
 .ios-key.empty { background: transparent; box-shadow: none; pointer-events: none; }
 .ios-foot-bar {
   width: 100%; max-width: 262px; display: flex;
@@ -934,5 +934,20 @@ html, body {
 #adminFloat .float-window.adm-large {
   width: 100% !important;
   max-width: 100% !important;
+  margin: 0 auto !important;
+}
+
+#adminFloat {
+  position: fixed !important;
+  inset: 0 !important;
+  width: 100% !important;
+  padding: 12px !important;
+  box-sizing: border-box !important;
+  justify-content: center !important;
+  align-items: center !important;
+}
+#adminFloat .float-window.adm-large {
+  width: 100% !important;
+  max-width: 520px !important;
   margin: 0 auto !important;
 }
