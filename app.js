@@ -939,6 +939,18 @@ window.jumpToAdminFromCart = () => {
   openAdminFloat();
 };
 window.closeFloat = (id) => {
+  if (id === "adminFloat" && typeof gearState !== "undefined" && gearState !== "closed") {
+    gearState = "closed";
+    document.querySelectorAll(".gear-sub").forEach(s => s.style.display = "none");
+    document.getElementById("gearHomeGrid").style.display = "grid";
+    document.getElementById("kasirGearView").style.display = "none";
+    document.getElementById("kasirMainView").style.display = "flex";
+    document.getElementById("admHeaderTitle").textContent = "Dashboard Kasir";
+    document.getElementById("gearToggleBtn").innerHTML = svgGear;
+    const firstTab = document.querySelector(".adm-tab-btn");
+    if (firstTab && typeof switchAdmTab === "function") switchAdmTab("masuk", firstTab);
+    return;
+  }
   document.getElementById(id).classList.remove("open");
   if (isAdmUrl()) document.getElementById("reopenAdminBtn").style.display = "block";
   if (id === "adminFloat" && window.returnToCartModal) {
@@ -1965,7 +1977,7 @@ window.addEventListener("hashchange", () => { if (isAdmUrl()) openAdminFloat(); 
 if (isAdmUrl()) openAdminFloat();
 renderMenu();
 
-const APP_VER = "180";
+const APP_VER = "181";
 async function checkAppUpdate() {
   try {
     const res = await fetch("version.json?t=" + Date.now(), { cache: "no-store" });
