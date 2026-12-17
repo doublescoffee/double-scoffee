@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Double's Coffee</title>
   <meta name="theme-color" content="#F7F4EF" />
-  <link rel="stylesheet" href="style.css?v=134" />
+  <link rel="stylesheet" href="style.css?v=138" />
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <script src="https://jsdelivr.netnpm/jsqr@1.4.0/dist/jsQR.min.js"></script>
 <script>
@@ -221,6 +221,7 @@
               <div style="flex:1;min-width:0;">
                 <label style="font-size:11px;font-weight:700;color:var(--roast);display:block;margin-bottom:4px;">Foto Produk (Galeri HP)</label>
                 <input type="file" id="menuPhotoInp" accept="image/*" onchange="previewMenuPhoto(this)" style="width:100%;font-size:11.5px;padding:6px;border:1px dashed var(--roast);border-radius:10px;background:var(--bg);" />
+                <button type="button" onclick="clearMenuPhoto()" style="margin-top:5px;padding:4px 10px;font-size:11px;font-weight:700;border-radius:8px;border:1px solid #FFCDD2;background:#FFEBEE;color:#C62828;cursor:pointer;">🗑️ Hapus Foto (Pakai SVG)</button>
               </div>
             </div>
             <span class="opt-label" style="margin-top:6px;">Nama Menu</span>
@@ -283,6 +284,6 @@
       document.getElementById("pinFloat").classList.add("open");
     }
   </script>
-  <script type="module" src="app.js?v=137"></script>
+  <script type="module" src="app.js?v=138"></script>
 </body>
 </html>

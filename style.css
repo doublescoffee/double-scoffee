@@ -703,3 +703,17 @@ input, textarea, select {
   color: var(--muted);
   pointer-events: none;
 }
+
+.card { transition: transform .13s ease, box-shadow .15s ease; }
+.card:active { transform: scale(0.96); }
+.btn-add { transition: transform .12s ease, background .15s ease, color .15s ease; }
+.btn-add:active, .card:active .btn-add {
+  transform: scale(0.84);
+  background: var(--espresso);
+  color: var(--bg);
+}
+.card.tapped-pop .btn-add {
+  transform: scale(1.18);
+  background: var(--espresso);
+  color: var(--bg);
+}

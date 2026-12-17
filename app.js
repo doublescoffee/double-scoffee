@@ -106,7 +106,7 @@ function renderMenu() {
     return;
   }
   grid.innerHTML = list.map(item => `
-    <div class="card" onclick="openItemSheet('${item.id}')" style="cursor:pointer;">
+    <div class="card" onclick="openItemSheet('${item.id}', this)" style="cursor:pointer;">
       <img class="card-img" src="${item.img}" />
       <div class="card-body">
         <div class="card-title" style="margin-bottom:2px;">${item.name}</div>
@@ -143,7 +143,11 @@ function renderDraftPicks(item) {
   }
 }
 
-window.openItemSheet = (id) => {
+window.openItemSheet = (id, cardEl) => {
+  if (cardEl) {
+    cardEl.classList.add("tapped-pop");
+    setTimeout(() => cardEl.classList.remove("tapped-pop"), 180);
+  }
   const item = MENU_ITEMS.find(x => x.id === id);
   if (!item) return;
   if (item.noOpt) {
@@ -927,7 +931,17 @@ window.openGearSub = (sub, title) => {
   }
 };
 
-let pendingMenuPhotoData = "", admMenuQuery = "";
+let pendingMenuPhotoData = "", admMenuQuery = "", forceResetPhotoToSvg = false;
+window.clearMenuPhoto = () => {
+  pendingMenuPhotoData = "";
+  forceResetPhotoToSvg = true;
+  const fEl = document.getElementById("menuPhotoInp");
+  if (fEl) fEl.value = "";
+  const nm = document.getElementById("menuNameInp")?.textContent.trim() || "Foto";
+  const pv = document.getElementById("menuPhotoPreview");
+  if (pv) pv.src = svgThumb("#E6D8C8", nm.slice(0, 14));
+  showToast("Foto dihapus • Klik Simpan Menu untuk menerapkan");
+};
 window.previewMenuPhoto = (inp) => {
   const file = inp.files && inp.files[0];
   if (!file) return;
@@ -940,7 +954,7 @@ window.previewMenuPhoto = (inp) => {
       const ctx = c.getContext("2d");
       const ms = Math.min(img.width, img.height);
       ctx.drawImage(img, (img.width - ms) / 2, (img.height - ms) / 2, ms, ms, 0, 0, 360, 360);
-      pendingMenuPhotoData = c.toDataURL("image/jpeg", 0.8);
+      pendingMenuPhotoData = c.toDataURL("image/jpeg", 0.8); forceResetPhotoToSvg = false;
       const pv = document.getElementById("menuPhotoPreview");
       if (pv) pv.src = pendingMenuPhotoData;
       showToast("Foto siap disimpan!");
@@ -951,7 +965,7 @@ window.previewMenuPhoto = (inp) => {
 };
 
 window.resetMenuForm = () => {
-  pendingMenuPhotoData = "";
+  pendingMenuPhotoData = ""; forceResetPhotoToSvg = false;
   if (document.getElementById("editMenuId")) document.getElementById("editMenuId").value = "";
   if (document.getElementById("menuFormTitle")) document.getElementById("menuFormTitle").textContent = "Tambah Menu Baru";
   if (document.getElementById("menuNameInp")) document.getElementById("menuNameInp").textContent = "";
@@ -966,7 +980,7 @@ window.resetMenuForm = () => {
 window.editMenuItem = (id) => {
   const m = MENU_ITEMS.find(x => x.id === id);
   if (!m) return;
-  pendingMenuPhotoData = "";
+  pendingMenuPhotoData = ""; forceResetPhotoToSvg = false;
   document.getElementById("editMenuId").value = m.id;
   document.getElementById("menuFormTitle").textContent = "Edit Menu: " + m.name;
   document.getElementById("menuNameInp").textContent = m.name;
@@ -988,7 +1002,7 @@ window.saveMenuItem = async () => {
   if (!price || price < 500) return showToast("Mohon isi harga menu yang valid");
   const existing = editId ? MENU_ITEMS.find(x => x.id === editId) : null;
   const id = editId || ("m_" + Date.now().toString().slice(-6));
-  const img = pendingMenuPhotoData || (existing ? existing.img : svgThumb("#E6D8C8", name.slice(0, 14)));
+  const img = pendingMenuPhotoData || (forceResetPhotoToSvg || !existing ? svgThumb("#E6D8C8", name.slice(0, 14)) : existing.img);
   const payload = { id, name, price, cat, noOpt: !useOpt, img };
   if (existing && existing.defTemp) payload.defTemp = existing.defTemp;
   await set(ref(db, "menus/" + id), payload);
@@ -1354,7 +1368,7 @@ window.addEventListener("hashchange", () => { if (isAdmUrl()) openAdminFloat(); 
 if (isAdmUrl()) openAdminFloat();
 renderMenu();
 
-const APP_VER = "137";
+const APP_VER = "138";
 async function checkAppUpdate() {
   try {
     const res = await fetch("version.json?t=" + Date.now(), { cache: "no-store" });
