@@ -1302,6 +1302,89 @@ window.resetBookSalesData = async () => {
   showToast("✅ Semua data penjualan berhasil di-reset ke 0!");
 };
 
+let DEV_TEST_MODE = true;
+onValue(ref(db, "settings/devTestMode"), (snap) => {
+  if (snap.val() !== null) DEV_TEST_MODE = Boolean(snap.val());
+  if (typeof renderDevTestPanel === "function") renderDevTestPanel();
+});
+window.renderDevTestPanel = () => {
+  const btn = document.getElementById("devTestToggleBtn");
+  const desc = document.getElementById("devTestStatusDesc");
+  const wrap = document.getElementById("devTestToolsWrap");
+  if (btn) {
+    btn.textContent = DEV_TEST_MODE ? "AKTIF" : "NONAKTIF";
+    btn.style.background = DEV_TEST_MODE ? "#16A34A" : "#9E8E82";
+    btn.style.color = "#FFF";
+  }
+  if (desc) {
+    desc.textContent = DEV_TEST_MODE
+      ? "Alat simulasi & reset aktif untuk pengujian."
+      : "Alat uji coba disembunyikan (Mode Operasional Kafe).";
+  }
+  if (wrap) wrap.style.display = DEV_TEST_MODE ? "block" : "none";
+};
+window.toggleDevTestMode = async () => {
+  const next = !DEV_TEST_MODE;
+  await set(ref(db, "settings/devTestMode"), next);
+  DEV_TEST_MODE = next;
+  renderDevTestPanel();
+  showToast(next ? "Mode Alat Test DIAKTIFKAN" : "Mode Alat Test DINONAKTIFKAN");
+};
+window.simApproveLatestQris = async () => {
+  if (!DEV_TEST_MODE) return showToast("Aktifkan Mode Alat Test dulu");
+  const pend = (allOrdersCache || []).find(o => o.status === "PENDING");
+  if (!pend) return showToast("Tidak ada pesanan PENDING untuk disimulasikan");
+  await changeOrderStatus(pend.orderId, "LUNAS");
+};
+window.simGenerateSampleOrders = async () => {
+  if (!DEV_TEST_MODE) return showToast("Aktifkan Mode Alat Test dulu");
+  const cats = ["Coffee", "Non-Coffee", "Food", "Angkringan"];
+  const now = Date.now();
+  let created = 0;
+  for (let cIdx = 0; cIdx < cats.length; cIdx++) {
+    const sampleItem = MENU_ITEMS.find(m => m.cat === cats[cIdx]);
+    if (!sampleItem) continue;
+    const oid = "DC-T" + String(now + cIdx).slice(-5);
+    const qty = 6;
+    const tot = getEffectivePrice(sampleItem) * qty;
+    await set(ref(db, "orders/" + oid), {
+      orderId: oid,
+      customerName: "Tester " + cats[cIdx],
+      table: "Meja 0" + (cIdx + 1),
+      items: [{ name: sampleItem.name + (sampleItem.noOpt ? " (Regular)" : " (Ice, Normal Sugar)"), qty, price: getEffectivePrice(sampleItem) }],
+      note: "Data uji coba",
+      method: cIdx % 2 === 0 ? "TUNAI" : "QRIS",
+      subtotal: tot,
+      uniqueCode: 0,
+      total: tot,
+      cashPaid: tot,
+      cashChange: 0,
+      status: "SELESAI",
+      createdAt: new Date(now - cIdx * 60000).toISOString()
+    });
+    created++;
+  }
+  showToast("✅ " + created + " transaksi contoh (24 item) berhasil dibuat!");
+};
+window.runTestResetAllData = async () => {
+  if (!DEV_TEST_MODE) return showToast("Aktifkan Mode Alat Test dulu");
+  const pin = String(document.getElementById("testResetPinInp")?.textContent || "").trim();
+  if (!pin || pin !== String(ADMIN_PIN)) return showToast("Passcode kasir salah!");
+  await set(ref(db, "orders"), null);
+  localStorage.removeItem("dc_my_orders");
+  allOrdersCache = [];
+  forceBackupTestMode = false;
+  backupBannerMode = "";
+  document.getElementById("testResetPinInp").textContent = "";
+  renderMenu();
+  if (typeof renderBackupReminders === "function") renderBackupReminders();
+  if (typeof renderBookkeeping === "function") renderBookkeeping();
+  if (typeof renderBestSellerPanel === "function") renderBestSellerPanel();
+  if (typeof renderKasirOrders === "function") renderKasirOrders();
+  showToast("✅ Semua data penjualan & terjual berhasil di-reset ke 0!");
+};
+
+  if (sub === "test" && typeof renderDevTestPanel === "function") renderDevTestPanel();
   if (sub === "book" && typeof renderBookkeeping === "function") renderBookkeeping();
   if (sub === "bestseller" && typeof renderBestSellerPanel === "function") renderBestSellerPanel();
   if (sub === "promo" && typeof renderPromoManager === "function") renderPromoManager();
@@ -1766,7 +1849,7 @@ window.addEventListener("hashchange", () => { if (isAdmUrl()) openAdminFloat(); 
 if (isAdmUrl()) openAdminFloat();
 renderMenu();
 
-const APP_VER = "154";
+const APP_VER = "155";
 async function checkAppUpdate() {
   try {
     const res = await fetch("version.json?t=" + Date.now(), { cache: "no-store" });
