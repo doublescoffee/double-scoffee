@@ -15,7 +15,24 @@
   </script>
   <style>
     html.is-admin-boot body > *:not(#pinFloat):not(#adminFloat):not(#ssToast) { visibility: hidden; }
-    #adminFloat.open { display: flex !important; visibility: visible !important; }
+    #adminFloat.open {
+      display: flex !important;
+      visibility: visible !important;
+      position: fixed !important;
+      inset: 0 !important;
+      width: 100% !important;
+      padding: 14px !important;
+      box-sizing: border-box !important;
+      justify-content: center !important;
+      align-items: center !important;
+    }
+    #adminFloat .float-window.adm-large {
+      width: 100% !important;
+      max-width: 680px !important;
+      height: 88vh !important;
+      max-height: 820px !important;
+      margin: 0 auto !important;
+    }
     html.is-admin-boot #pinFloat { display: flex !important; }
   </style>
 </head>
@@ -523,7 +540,7 @@
       document.getElementById("pinFloat").classList.add("open");
     }
   </script>
-  <script type="module" src="app.js?v=166"></script>
+  <script type="module" src="app.js?v=167"></script>
   <div id="aboutPageView">
     <div class="about-topbar">
       <button type="button" class="about-back-btn" onclick="closeAboutPage()" aria-label="Kembali">
