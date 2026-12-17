@@ -787,7 +787,7 @@ footer {
   width: 100%;
   background: var(--surface);
   border-top: 1px solid var(--line);
-  padding: 14px 16px 20px !important;
+  padding: 8px 16px 12px !important;
 }
 
 .about-logo-pin {
