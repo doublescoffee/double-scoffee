@@ -684,3 +684,22 @@ input, textarea, select {
   #adminFloat, #pinFloat, #reopenAdminBtn, .ss-toast { display: none !important; visibility: hidden !important; }
   #checkoutModal, #checkoutModal * { visibility: visible !important; }
 }
+
+.ce-input {
+  min-height: 43px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 13.5px;
+  white-space: nowrap;
+  overflow-x: auto;
+  cursor: text;
+  outline: none;
+  user-select: text;
+  -webkit-user-select: text;
+}
+.ce-input:focus { border-color: var(--espresso); }
+.ce-input:empty::before {
+  content: attr(data-placeholder);
+  color: var(--muted);
+  pointer-events: none;
+}

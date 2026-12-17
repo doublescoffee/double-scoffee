@@ -315,11 +315,11 @@ window.openCheckout = () => {
     ${rows}
     <div class="order-row" style="border:none;font-size:15px;margin-top:6px;"><span>Total Bayar</span><strong>${rp(sub)}</strong></div>
     <span class="opt-label">Nama Pemesan</span>
-    <input type="text" id="custNameInp" name="dc_custNameInp_off" autocomplete="new-password" readonly onfocus="this.removeAttribute('readonly')" class="note-input" style="margin-top:0;" value="${custName}" placeholder="Masukkan nama pemesan..." />
+    <div id="custNameInp" contenteditable="true" role="textbox" class="note-input ce-input" style="margin-top:0;" data-placeholder="Masukkan nama pemesan..." onkeydown="if(event.key==='Enter'){event.preventDefault();this.blur();}">${custName}</div>
     <span class="opt-label">Nomor Meja (Manual)</span>
-    <input type="text" id="custTableInp" name="dc_custTableInp_off" autocomplete="new-password" readonly onfocus="this.removeAttribute('readonly')" class="note-input" style="margin-top:0;" value="${tblVal}" placeholder="Ketik nomor meja (misal: 01, 04, Take Away)..." />
+    <div id="custTableInp" contenteditable="true" role="textbox" class="note-input ce-input" style="margin-top:0;" data-placeholder="Ketik nomor meja (misal: 01, 04, Take Away)..." onkeydown="if(event.key==='Enter'){event.preventDefault();this.blur();}">${tblVal}</div>
     <span class="opt-label">Catatan (Opsional)</span>
-    <input type="text" id="custNoteInp" name="dc_custNoteInp_off" autocomplete="new-password" readonly onfocus="this.removeAttribute('readonly')" class="note-input" style="margin-top:0;" value="${custNote}" placeholder="Catatan tambahan..." />
+    <div id="custNoteInp" contenteditable="true" role="textbox" class="note-input ce-input" style="margin-top:0;" data-placeholder="Catatan tambahan..." onkeydown="if(event.key==='Enter'){event.preventDefault();this.blur();}">${custNote}</div>
     <span class="opt-label">Metode Pembayaran</span>
     <div class="pay-methods" style="margin-top:4px;">
       <div class="pay-opt ${payMethod === 'QRIS' ? 'selected' : ''}" onclick="selectPayMethod('QRIS', this)">QRIS</div>
@@ -328,7 +328,7 @@ window.openCheckout = () => {
     <div id="cashCalcBox" class="verify-box" style="display:${payMethod === 'TUNAI' ? 'block' : 'none'};margin-top:10px;">
       <span class="opt-label" style="margin-top:0;">Uang Tunai Diterima</span>
       <div id="cashQuickRow" class="chip-row" style="margin-bottom:8px;">${buildSmartCashChips(sub, window.cashReceivedAmt)}</div>
-      <input type="text" id="cashPaidInp" name="dc_cashPaidInp_off" autocomplete="new-password" readonly onfocus="this.removeAttribute('readonly')" inputmode="numeric" pattern="[0-9]*" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-lpignore="true" class="note-input" style="margin-top:0;font-size:15px;font-weight:700;letter-spacing:0.5px;" value="${window.cashReceivedAmt || ""}" oninput="updateCashChange(${sub})" placeholder="Ketik nominal uang (contoh: 50000)..." />
+      <div id="cashPaidInp" contenteditable="true" inputmode="numeric" role="textbox" class="note-input ce-input" style="margin-top:0;font-size:15px;font-weight:700;letter-spacing:0.5px;" data-placeholder="Ketik nominal uang (contoh: 50000)..." oninput="updateCashChange(${sub})" onkeydown="if(event.key==='Enter'){event.preventDefault();this.blur();}">${window.cashReceivedAmt || ""}</div>
       <div id="cashChangeInfo" style="margin-top:8px;font-size:13px;font-weight:700;color:var(--espresso);"></div>
     </div>
     <button class="btn-primary" onclick="triggerVerifyStep()">Pesan Sekarang</button>${isAdmUrl() ? `<button class="btn-primary" style="background:var(--surface);color:var(--espresso);border:1.5px solid var(--espresso);margin-top:8px;" onclick="jumpToAdminFromCart()">Kembali ke Panel Kasir</button>` : ""}${renderMyOrdersTrackerHtml()}</div>`;
@@ -353,7 +353,7 @@ function buildSmartCashChips(sub, activeAmt) {
 window.setQuickCash = (amt, el) => {
   window.cashReceivedAmt = amt;
   const inp = document.getElementById("cashPaidInp");
-  if (inp) inp.value = String(amt);
+  if (inp) inp.textContent = String(amt);
   if (el) {
     el.style.transform = "scale(0.94)";
     setTimeout(() => { el.style.transform = ""; }, 130);
@@ -363,8 +363,13 @@ window.setQuickCash = (amt, el) => {
 };
 window.updateCashChange = (sub) => {
   const inp = document.getElementById("cashPaidInp");
-  const cleanDigits = String(inp?.value || "").replace(/\D/g, "");
-  if (inp && inp.value !== cleanDigits) inp.value = cleanDigits;
+  const rawTxt = inp ? inp.textContent : "";
+  const cleanDigits = String(rawTxt || "").replace(/\D/g, "");
+  if (inp && rawTxt !== cleanDigits) {
+    inp.textContent = cleanDigits;
+    const sel = window.getSelection();
+    if (sel && inp.firstChild) { sel.collapse(inp.firstChild, cleanDigits.length); }
+  }
   const val = Number(cleanDigits || 0);
   window.cashReceivedAmt = val;
   document.querySelectorAll(".cash-chip").forEach(btn => {
@@ -382,9 +387,9 @@ window.updateCashChange = (sub) => {
 };
 
 window.modCartIdx = (idx, d) => {
-  custName = (document.getElementById("custNameInp")?.value || custName);
-  selectedTable = (document.getElementById("custTableInp")?.value || selectedTable);
-  custNote = (document.getElementById("custNoteInp")?.value || custNote);
+  custName = (document.getElementById("custNameInp")?.textContent || custName);
+  selectedTable = (document.getElementById("custTableInp")?.textContent || selectedTable);
+  custNote = (document.getElementById("custNoteInp")?.textContent || custNote);
   cartItems[idx].qty += d;
   if (cartItems[idx].qty <= 0) cartItems.splice(idx, 1);
   updateCartUI();
@@ -403,14 +408,14 @@ window.selectPayMethod = (m, el) => {
 };
 
 window.triggerVerifyStep = () => {
-  custName = document.getElementById("custNameInp").value.trim();
-  const rawTbl = document.getElementById("custTableInp").value.trim();
-  custNote = document.getElementById("custNoteInp").value.trim();
+  custName = document.getElementById("custNameInp").textContent.trim();
+  const rawTbl = document.getElementById("custTableInp").textContent.trim();
+  custNote = document.getElementById("custNoteInp").textContent.trim();
   if (!custName) { showToast("Mohon isi nama pemesan dulu"); return; }
   if (!rawTbl) { showToast("Mohon isi nomor meja dulu"); return; }
   selectedTable = /^\d+$/.test(rawTbl) ? `Meja ${rawTbl.padStart(2, "0")}` : rawTbl;
   const sub = cartItems.reduce((s, c) => s + c.price * c.qty, 0);
-  const paid = payMethod === "TUNAI" ? Number(String(document.getElementById("cashPaidInp")?.value || window.cashReceivedAmt || sub).replace(/\D/g, "")) : 0;
+  const paid = payMethod === "TUNAI" ? Number(String(document.getElementById("cashPaidInp")?.textContent || window.cashReceivedAmt || sub).replace(/\D/g, "")) : 0;
   if (payMethod === "TUNAI" && paid < sub) { showToast("Nominal uang tunai kurang dari total bayar!"); return; }
   const chg = payMethod === "TUNAI" ? Math.max(0, paid - sub) : 0;
   window.cashReceivedAmt = paid;
@@ -1202,7 +1207,7 @@ window.addEventListener("hashchange", () => { if (isAdmUrl()) openAdminFloat(); 
 if (isAdmUrl()) openAdminFloat();
 renderMenu();
 
-const APP_VER = "133";
+const APP_VER = "134";
 async function checkAppUpdate() {
   try {
     const res = await fetch("version.json?t=" + Date.now(), { cache: "no-store" });
