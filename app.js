@@ -146,6 +146,14 @@ function renderDraftPicks(item) {
 window.openItemSheet = (id) => {
   const item = MENU_ITEMS.find(x => x.id === id);
   if (!item) return;
+  if (item.noOpt) {
+    const idx = cartItems.findIndex(c => c.id === item.id && c.variant === "Regular");
+    if (idx > -1) cartItems[idx].qty += 1;
+    else cartItems.push({ id: item.id, name: item.name, price: item.price, variant: "Regular", qty: 1 });
+    updateCartUI();
+    showToast("✓ " + item.name + " masuk keranjang");
+    return;
+  }
   pickTemp = item.defTemp || "Ice"; pickSugar = "Normal Sugar";
   const isFoodOrNoOpt = item.noOpt || item.cat === "Food" || item.cat === "Angkringan";
   draftPicks = isFoodOrNoOpt ? { "Regular": 1 } : {};
@@ -913,6 +921,109 @@ window.openGearSub = (sub, title) => {
   document.getElementById("gearSub-" + sub).style.display = "block";
   document.getElementById("admHeaderTitle").textContent = title;
   document.getElementById("gearToggleBtn").innerHTML = svgBack;
+  if (sub === "menu" && typeof renderAdminMenuManager === "function") {
+    resetMenuForm();
+    renderAdminMenuManager();
+  }
+};
+
+let pendingMenuPhotoData = "", admMenuQuery = "";
+window.previewMenuPhoto = (inp) => {
+  const file = inp.files && inp.files[0];
+  if (!file) return;
+  const r = new FileReader();
+  r.onload = (e) => {
+    const img = new Image();
+    img.onload = () => {
+      const c = document.createElement("canvas");
+      c.width = 360; c.height = 360;
+      const ctx = c.getContext("2d");
+      const ms = Math.min(img.width, img.height);
+      ctx.drawImage(img, (img.width - ms) / 2, (img.height - ms) / 2, ms, ms, 0, 0, 360, 360);
+      pendingMenuPhotoData = c.toDataURL("image/jpeg", 0.8);
+      const pv = document.getElementById("menuPhotoPreview");
+      if (pv) pv.src = pendingMenuPhotoData;
+      showToast("Foto siap disimpan!");
+    };
+    img.src = e.target.result;
+  };
+  r.readAsDataURL(file);
+};
+
+window.resetMenuForm = () => {
+  pendingMenuPhotoData = "";
+  if (document.getElementById("editMenuId")) document.getElementById("editMenuId").value = "";
+  if (document.getElementById("menuFormTitle")) document.getElementById("menuFormTitle").textContent = "Tambah Menu Baru";
+  if (document.getElementById("menuNameInp")) document.getElementById("menuNameInp").textContent = "";
+  if (document.getElementById("menuPriceInp")) document.getElementById("menuPriceInp").textContent = "";
+  if (document.getElementById("menuCatInp")) document.getElementById("menuCatInp").value = "Coffee";
+  if (document.getElementById("menuOptToggle")) document.getElementById("menuOptToggle").checked = true;
+  if (document.getElementById("menuPhotoInp")) document.getElementById("menuPhotoInp").value = "";
+  if (document.getElementById("menuPhotoPreview")) document.getElementById("menuPhotoPreview").src = svgThumb("#E6D8C8", "Foto");
+  if (document.getElementById("cancelEditMenuBtn")) document.getElementById("cancelEditMenuBtn").style.display = "none";
+};
+
+window.editMenuItem = (id) => {
+  const m = MENU_ITEMS.find(x => x.id === id);
+  if (!m) return;
+  pendingMenuPhotoData = "";
+  document.getElementById("editMenuId").value = m.id;
+  document.getElementById("menuFormTitle").textContent = "Edit Menu: " + m.name;
+  document.getElementById("menuNameInp").textContent = m.name;
+  document.getElementById("menuPriceInp").textContent = String(m.price);
+  document.getElementById("menuCatInp").value = m.cat || "Coffee";
+  document.getElementById("menuOptToggle").checked = !m.noOpt;
+  document.getElementById("menuPhotoPreview").src = m.img || svgThumb("#E6D8C8", m.name);
+  document.getElementById("cancelEditMenuBtn").style.display = "block";
+  document.getElementById("menuEditorCard")?.scrollIntoView({ behavior: "smooth", block: "start" });
+};
+
+window.saveMenuItem = async () => {
+  const editId = document.getElementById("editMenuId")?.value.trim();
+  const name = document.getElementById("menuNameInp")?.textContent.trim();
+  const price = Number(String(document.getElementById("menuPriceInp")?.textContent || "").replace(/\D/g, ""));
+  const cat = document.getElementById("menuCatInp")?.value || "Coffee";
+  const useOpt = Boolean(document.getElementById("menuOptToggle")?.checked);
+  if (!name) return showToast("Mohon isi nama menu dulu");
+  if (!price || price < 500) return showToast("Mohon isi harga menu yang valid");
+  const existing = editId ? MENU_ITEMS.find(x => x.id === editId) : null;
+  const id = editId || ("m_" + Date.now().toString().slice(-6));
+  const img = pendingMenuPhotoData || (existing ? existing.img : svgThumb("#E6D8C8", name.slice(0, 14)));
+  const payload = { id, name, price, cat, noOpt: !useOpt, img };
+  if (existing && existing.defTemp) payload.defTemp = existing.defTemp;
+  await set(ref(db, "menus/" + id), payload);
+  showToast(editId ? "Perubahan menu disimpan!" : "Menu baru ditambahkan!");
+  resetMenuForm();
+};
+
+window.deleteMenuItem = async (id, name) => {
+  if (!confirm("Hapus menu " + name + "?")) return;
+  await set(ref(db, "menus/" + id), null);
+  showToast("Menu dihapus");
+};
+
+window.renderAdminMenuManager = (filterTxt) => {
+  if (typeof filterTxt === "string") admMenuQuery = filterTxt.trim().toLowerCase();
+  const box = document.getElementById("adminMenuList");
+  if (!box) return;
+  const catRank = { "Coffee": 1, "Non-Coffee": 2, "Food": 3, "Angkringan": 4 };
+  let list = [...MENU_ITEMS].sort((a, b) => (catRank[a.cat] || 9) - (catRank[b.cat] || 9) || (a.id || "").localeCompare(b.id || ""));
+  if (admMenuQuery) list = list.filter(m => (m.name || "").toLowerCase().includes(admMenuQuery) || (m.cat || "").toLowerCase().includes(admMenuQuery));
+  box.innerHTML = list.map(m => {
+    const safeName = String(m.name || "").replace(/'/g, "");
+    const optLbl = m.noOpt ? "⚡ Langsung masuk keranjang" : "🧊 Pakai varian Ice/Hot & Gula";
+    return '<div class="ord-card" style="display:flex;gap:10px;align-items:center;padding:10px;">' +
+      '<img src="' + m.img + '" style="width:48px;height:48px;border-radius:10px;object-fit:cover;flex-shrink:0;" />' +
+      '<div style="flex:1;min-width:0;">' +
+      '<div style="font-size:13px;font-weight:700;color:var(--espresso);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + m.name + '</div>' +
+      '<div style="font-size:11.5px;font-weight:700;color:var(--roast);">' + rp(m.price) + ' • ' + m.cat + '</div>' +
+      '<div style="font-size:10px;color:var(--muted);">' + optLbl + '</div>' +
+      '</div>' +
+      '<div style="display:flex;gap:5px;flex-shrink:0;">' +
+      '<button type="button" class="obtn obtn-out" style="padding:6px 10px;font-size:11px;" onclick="editMenuItem(\'' + m.id + '\')">Edit</button>' +
+      '<button type="button" class="obtn" style="padding:6px 9px;font-size:11px;background:#FFEBEE;color:#C62828;" onclick="deleteMenuItem(\'' + m.id + '\',\'' + safeName + '\')">✕</button>' +
+      '</div></div>';
+  }).join("");
 };
 
 window.switchAdmTab = (tab, el) => {
@@ -1243,7 +1354,7 @@ window.addEventListener("hashchange", () => { if (isAdmUrl()) openAdminFloat(); 
 if (isAdmUrl()) openAdminFloat();
 renderMenu();
 
-const APP_VER = "136";
+const APP_VER = "137";
 async function checkAppUpdate() {
   try {
     const res = await fetch("version.json?t=" + Date.now(), { cache: "no-store" });

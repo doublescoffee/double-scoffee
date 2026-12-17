@@ -213,7 +213,47 @@
         </div>
 
         <div id="gearSub-menu" class="gear-sub" style="display:none;">
-          <div class="adm-box"><h4>Kelola Menu & Upload Foto</h4><p>Formulir tambah menu, upload foto galeri HP, dan ubah harga akan diisi di Langkah 2.</p></div>
+          <div class="adm-box" id="menuEditorCard">
+            <h4 id="menuFormTitle">Tambah Menu Baru</h4>
+            <input type="hidden" id="editMenuId" value="" />
+            <div style="display:flex;gap:12px;align-items:center;margin:10px 0;">
+              <img id="menuPhotoPreview" src="" style="width:64px;height:64px;border-radius:12px;object-fit:cover;background:var(--bg);border:1px solid var(--line);flex-shrink:0;" />
+              <div style="flex:1;min-width:0;">
+                <label style="font-size:11px;font-weight:700;color:var(--roast);display:block;margin-bottom:4px;">Foto Produk (Galeri HP)</label>
+                <input type="file" id="menuPhotoInp" accept="image/*" onchange="previewMenuPhoto(this)" style="width:100%;font-size:11.5px;padding:6px;border:1px dashed var(--roast);border-radius:10px;background:var(--bg);" />
+              </div>
+            </div>
+            <span class="opt-label" style="margin-top:6px;">Nama Menu</span>
+            <div id="menuNameInp" contenteditable="true" role="textbox" class="note-input ce-input" style="margin-top:0;" data-placeholder="Contoh: Aren Latte..." onkeydown="if(event.key==='Enter'){event.preventDefault();this.blur();}"></div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px;">
+              <div>
+                <span class="opt-label" style="margin-top:0;">Harga (Rp)</span>
+                <div id="menuPriceInp" contenteditable="true" inputmode="numeric" role="textbox" class="note-input ce-input" style="margin-top:0;" data-placeholder="15000" onkeydown="if(event.key==='Enter'){event.preventDefault();this.blur();}"></div>
+              </div>
+              <div>
+                <span class="opt-label" style="margin-top:0;">Kategori</span>
+                <select id="menuCatInp" class="note-input" style="margin-top:0;height:43px;background:var(--surface);color:var(--ink);">
+                  <option value="Coffee">Coffee</option>
+                  <option value="Non-Coffee">Non-Coffee</option>
+                  <option value="Food">Food</option>
+                  <option value="Angkringan">Angkringan</option>
+                </select>
+              </div>
+            </div>
+            <label style="display:flex;align-items:center;gap:8px;margin-top:12px;padding:9px 11px;border-radius:11px;background:var(--bg);border:1px solid var(--line);font-size:12px;font-weight:600;color:var(--espresso);cursor:pointer;">
+              <input type="checkbox" id="menuOptToggle" checked style="width:17px;height:17px;accent-color:var(--espresso);" />
+              <span>Aktifkan pilihan varian (Ice/Hot & Gula)</span>
+            </label>
+            <div style="display:flex;gap:8px;margin-top:12px;">
+              <button type="button" id="cancelEditMenuBtn" class="btn-primary" style="display:none;background:var(--surface);color:var(--espresso);border:1.5px solid var(--espresso);margin-top:0;padding:10px;font-size:12.5px;" onclick="resetMenuForm()">Batal</button>
+              <button type="button" class="btn-primary" style="margin-top:0;padding:10px;font-size:12.5px;" onclick="saveMenuItem()">Simpan Menu</button>
+            </div>
+          </div>
+          <div class="adm-box" style="margin-top:10px;">
+            <h4>Daftar Menu & Ganti Foto</h4>
+            <div id="admMenuFilterBox" contenteditable="true" role="textbox" class="note-input ce-input" style="margin-top:6px;margin-bottom:10px;" data-placeholder="Cari menu yang ingin diedit..." oninput="renderAdminMenuManager(this.textContent)" onkeydown="if(event.key==='Enter'){event.preventDefault();this.blur();}"></div>
+            <div id="adminMenuList"></div>
+          </div>
         </div>
 
         <div id="gearSub-promo" class="gear-sub" style="display:none;">
@@ -243,6 +283,6 @@
       document.getElementById("pinFloat").classList.add("open");
     }
   </script>
-  <script type="module" src="app.js?v=136"></script>
+  <script type="module" src="app.js?v=137"></script>
 </body>
 </html>
