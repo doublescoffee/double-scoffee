@@ -901,3 +901,18 @@ footer {
 body { display: block; padding-bottom: 0 !important; }
 #menuGrid { min-height: calc(100dvh - 230px); }
 footer { margin-top: auto; width: 100%; background: var(--bg); border-top: none; padding: 8px 16px 12px !important; }
+
+body { display: block !important; padding-bottom: 0 !important; }
+#menuGrid { min-height: calc(100dvh - 230px); }
+#adminFloat {
+  position: fixed !important;
+  inset: 0 !important;
+  width: 100% !important;
+  justify-content: center !important;
+  align-items: center !important;
+}
+#adminFloat .float-window.adm-large {
+  width: 100% !important;
+  max-width: 480px !important;
+  margin: 0 auto !important;
+}
