@@ -372,7 +372,7 @@ window.openCheckout = () => {
   document.getElementById("sheetContent").innerHTML = `
     <div class="sheet-sticky-head"><div class="sheet-head" style="margin-bottom:0;"><h2 style="font-size:16px;">Keranjang & Detail</h2><button class="close-btn" onclick="closeModal()">✕</button></div></div><div class="sheet-scroll-body">
     ${rows}
-    <div style="display:flex;gap:6px;margin-top:8px;"><div id="cartVoucherInp" contenteditable="true" role="textbox" class="note-input ce-input" style="margin-top:0;flex:1;text-transform:uppercase;" data-placeholder="Kode voucher (opsional)..." onkeydown="if(event.key==='Enter'){event.preventDefault();applyCartVoucher();}">${appliedVoucherCode}</div><button type="button" onclick="applyCartVoucher()" style="height:43px;padding:0 14px;border-radius:12px;border:1.5px solid var(--espresso);background:var(--surface);color:var(--espresso);font-weight:700;font-size:12px;cursor:pointer;">Pakai</button></div>${promoRes.disc > 0 ? '<div class="order-row" style="font-size:12.5px;color:#2E7D32;"><span>' + promoRes.label + '</span><strong>-' + rp(promoRes.disc) + '</strong></div>' : ''}<div class="order-row" style="border:none;font-size:15px;margin-top:4px;"><span>Total Bayar</span><strong>${rp(sub)}</strong></div>
+    ${(String(PROMO_CFG.voucherCode || "").trim() && Number(PROMO_CFG.voucherPct || 0) > 0) ? '<div style="display:flex;gap:6px;margin-top:8px;"><div id="cartVoucherInp" contenteditable="true" role="textbox" class="note-input ce-input" style="margin-top:0;flex:1;text-transform:uppercase;" data-placeholder="Kode voucher..." onkeydown="if(event.key===\'Enter\'){event.preventDefault();applyCartVoucher();}">' + appliedVoucherCode + '</div><button type="button" onclick="applyCartVoucher()" style="height:43px;padding:0 14px;border-radius:12px;border:1.5px solid var(--espresso);background:var(--surface);color:var(--espresso);font-weight:700;font-size:12px;cursor:pointer;">Pakai</button></div>' : ''}${promoRes.disc > 0 ? '<div class="order-row" style="font-size:12.5px;color:#2E7D32;"><span>' + promoRes.label + '</span><strong>-' + rp(promoRes.disc) + '</strong></div>' : ''}<div class="order-row" style="border:none;font-size:15px;margin-top:4px;"><span>Total Bayar</span><strong>${rp(sub)}</strong></div>
     <span class="opt-label">Nama Pemesan</span>
     <div id="custNameInp" contenteditable="true" role="textbox" class="note-input ce-input" style="margin-top:0;" data-placeholder="Masukkan nama pemesan..." onkeydown="if(event.key==='Enter'){event.preventDefault();this.blur();}">${custName}</div>
     <span class="opt-label">Nomor Meja (Manual)</span>
@@ -385,9 +385,9 @@ window.openCheckout = () => {
       <div class="pay-opt ${payMethod === 'TUNAI' ? 'selected' : ''}" onclick="selectPayMethod('TUNAI', this)">Cash / Tunai</div>
     </div>
     <div id="cashCalcBox" class="verify-box" style="display:${payMethod === 'TUNAI' ? 'block' : 'none'};margin-top:10px;">
-      <span class="opt-label" style="margin-top:0;">Uang Tunai Diterima</span>
+      <span class="opt-label" style="margin-top:0;">Masukkan Nilai Uang Anda</span>
       <div id="cashQuickRow" class="chip-row" style="margin-bottom:8px;">${buildSmartCashChips(sub, window.cashReceivedAmt)}</div>
-      <div id="cashPaidInp" contenteditable="true" inputmode="numeric" role="textbox" class="note-input ce-input" style="margin-top:0;font-size:15px;font-weight:700;letter-spacing:0.5px;" data-placeholder="Ketik nominal uang (contoh: 50000)..." oninput="updateCashChange(${sub})" onkeydown="if(event.key==='Enter'){event.preventDefault();this.blur();}">${window.cashReceivedAmt || ""}</div>
+      <div id="cashPaidInp" contenteditable="true" inputmode="numeric" role="textbox" class="note-input ce-input" style="margin-top:0;font-size:13.5px;font-weight:700;" data-placeholder="Masukkan nilai uang Anda (contoh: 50000)..." oninput="updateCashChange(${sub})" onkeydown="if(event.key==='Enter'){event.preventDefault();this.blur();}">${window.cashReceivedAmt || ""}</div>
       <div id="cashChangeInfo" style="margin-top:8px;font-size:13px;font-weight:700;color:var(--espresso);"></div>
     </div>
     <button class="btn-primary" onclick="triggerVerifyStep()">Pesan Sekarang</button>${isAdmUrl() ? `<button class="btn-primary" style="background:var(--surface);color:var(--espresso);border:1.5px solid var(--espresso);margin-top:8px;" onclick="jumpToAdminFromCart()">Kembali ke Panel Kasir</button>` : ""}${renderMyOrdersTrackerHtml()}</div>`;
@@ -1475,7 +1475,7 @@ window.addEventListener("hashchange", () => { if (isAdmUrl()) openAdminFloat(); 
 if (isAdmUrl()) openAdminFloat();
 renderMenu();
 
-const APP_VER = "147";
+const APP_VER = "148";
 async function checkAppUpdate() {
   try {
     const res = await fetch("version.json?t=" + Date.now(), { cache: "no-store" });

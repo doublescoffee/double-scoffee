@@ -885,3 +885,5 @@ footer {
   box-shadow: 0 0 12px rgba(56,189,248,0.7), 0 0 14px rgba(250,204,21,0.65);
   transition: width 0.08s linear;
 }
+
+#cashPaidInp:empty::before { font-size: 12px; font-weight: 500; letter-spacing: 0; }
