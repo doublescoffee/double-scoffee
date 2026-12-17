@@ -79,6 +79,27 @@ function getSoldCount(menuName) {
   return total;
 }
 
+let BEST_SELLER_MIN = 20;
+onValue(ref(db, "settings/bestSellerMin"), (snap) => {
+  const v = Number(snap.val());
+  if (v >= 1) BEST_SELLER_MIN = v;
+  if (typeof renderMenu === "function") renderMenu();
+  if (typeof renderBestSellerPanel === "function") renderBestSellerPanel();
+});
+function getBestSellerMap() {
+  const cats = ["Coffee", "Non-Coffee", "Food", "Angkringan"];
+  const champs = {};
+  cats.forEach(cat => {
+    let topItem = null, topQty = 0;
+    MENU_ITEMS.filter(m => m.cat === cat).forEach(m => {
+      const q = getSoldCount(m.name);
+      if (q >= BEST_SELLER_MIN && q > topQty) { topQty = q; topItem = m; }
+    });
+    if (topItem) champs[cat] = { id: topItem.id, name: topItem.name, qty: topQty };
+  });
+  return champs;
+}
+
 let PROMO_CFG = { minActive: false, minSpend: 50000, minPct: 10, voucherCode: "", voucherPct: 0 };
 let appliedVoucherCode = "";
 function getEffectivePrice(item) {
@@ -122,6 +143,8 @@ function renderMenu() {
   if (!grid) return;
   const catRank = { "Coffee": 1, "Non-Coffee": 2, "Food": 3, "Angkringan": 4 };
   const sorted = [...MENU_ITEMS].sort((a, b) => (catRank[a.cat] || 9) - (catRank[b.cat] || 9) || (a.id || "").localeCompare(b.id || ""));
+  const bsMap = getBestSellerMap();
+  const bsIds = new Set(Object.values(bsMap).map(x => x.id));
   let list = activeCat === "All" ? sorted : sorted.filter(i => i.cat === activeCat);
   if (menuSearchQuery) {
     list = list.filter(i => (i.name || "").toLowerCase().includes(menuSearchQuery) || (i.cat || "").toLowerCase().includes(menuSearchQuery));
@@ -132,6 +155,7 @@ function renderMenu() {
   }
   grid.innerHTML = list.map(item => `
     <div class="card" onclick="openItemSheet('${item.id}', this)" style="cursor:pointer;position:relative;">${getEffectivePrice(item) < item.price ? '<span style="position:absolute;top:8px;left:8px;background:#C62828;color:#FFF;font-size:9.5px;font-weight:800;padding:3px 7px;border-radius:7px;">PROMO</span>' : ''}
+      ${bsIds.has(item.id) ? '<span style="position:absolute;top:8px;right:8px;background:linear-gradient(135deg,#B45309,#D97706);color:#FFF;font-size:9px;font-weight:800;padding:3px 7px;border-radius:7px;letter-spacing:0.3px;box-shadow:0 2px 6px rgba(0,0,0,0.22);">★ BEST SELLER</span>' : ''}
       <img class="card-img" src="${item.img}" />
       <div class="card-body">
         <div class="card-title" style="margin-bottom:2px;">${item.name}</div>
@@ -1014,6 +1038,42 @@ window.renderPromoManager = () => {
   if (document.getElementById("promoVoucherPct")) document.getElementById("promoVoucherPct").textContent = String(PROMO_CFG.voucherPct || "");
 };
 
+window.saveBestSellerMin = async () => {
+  const val = Number(String(document.getElementById("bsMinInp")?.textContent || "").replace(/\D/g, ""));
+  if (!val || val < 1) return showToast("Minimal pembelian harus angka >= 1");
+  await set(ref(db, "settings/bestSellerMin"), val);
+  BEST_SELLER_MIN = val;
+  renderMenu();
+  renderBestSellerPanel();
+  showToast("Syarat Best Seller disimpan (min. " + val + " terjual)!");
+};
+window.renderBestSellerPanel = () => {
+  const inp = document.getElementById("bsMinInp");
+  if (inp) inp.textContent = String(BEST_SELLER_MIN);
+  const pv = document.getElementById("bsChampionPreview");
+  if (!pv) return;
+  const champs = getBestSellerMap();
+  const cats = ["Coffee", "Non-Coffee", "Food", "Angkringan"];
+  pv.innerHTML = '<div style="font-weight:700;margin-bottom:5px;color:var(--roast);">Juara Saat Ini (Min. ' + BEST_SELLER_MIN + ' Terjual):</div>' +
+    cats.map(c => {
+      const ch = champs[c];
+      return '<div style="display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px dashed var(--line);"><span>' + c + '</span><strong>' + (ch ? ('★ ' + ch.name + ' (' + ch.qty + 'x)') : 'Belum ada') + '</strong></div>';
+    }).join("");
+};
+window.resetAllSalesData = async () => {
+  const pin = String(document.getElementById("resetPinInp")?.textContent || "").trim();
+  if (!pin || pin !== String(ADMIN_PIN)) return showToast("Passcode kasir salah!");
+  await set(ref(db, "orders"), null);
+  localStorage.removeItem("dc_my_orders");
+  allOrdersCache = [];
+  document.getElementById("resetPinInp").textContent = "";
+  renderMenu();
+  renderBestSellerPanel();
+  if (typeof renderKasirOrders === "function") renderKasirOrders();
+  showToast("✅ Semua data transaksi & terjual berhasil di-reset ke 0!");
+};
+
+  if (sub === "bestseller" && typeof renderBestSellerPanel === "function") renderBestSellerPanel();
   if (sub === "promo" && typeof renderPromoManager === "function") renderPromoManager();
   if (sub === "menu" && typeof renderAdminMenuManager === "function") {
     resetMenuForm();
@@ -1475,7 +1535,7 @@ window.addEventListener("hashchange", () => { if (isAdmUrl()) openAdminFloat(); 
 if (isAdmUrl()) openAdminFloat();
 renderMenu();
 
-const APP_VER = "150";
+const APP_VER = "151";
 async function checkAppUpdate() {
   try {
     const res = await fetch("version.json?t=" + Date.now(), { cache: "no-store" });

@@ -229,6 +229,10 @@
             <span>QRIS Resmi</span>
           </div>
 
+          <div class="gear-card-icon" onclick="openGearSub('bestseller', 'Best Seller &amp; Reset')">
+            <div class="gear-icon-circle"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></div>
+            <span>Best Seller</span>
+          </div>
           <div class="gear-card-icon" onclick="openAboutPage()">
             <div class="gear-icon-circle"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg></div>
             <span>Tentang Kami</span>
@@ -356,6 +360,27 @@
           <div class="adm-box"><h4>Pembukuan & Laporan Omzet</h4><p>Rekap pemasukan QRIS vs Tunai serta tombol download laporan Excel (.CSV) akan tampil di sini.</p></div>
         </div>
 
+        <div id="gearSub-bestseller" class="gear-sub" style="display:none;">
+          <div class="adm-box">
+            <h4>1. Pengaturan Juara ★ BEST SELLER</h4>
+            <p style="margin-bottom:8px;">Otomatis memilih <strong>1 produk terlaris di tiap kategori</strong> (Coffee, Non-Coffee, Food, Angkringan) jika mencapai batas minimal pembelian.</p>
+            <span class="opt-label" style="margin-top:0;">Minimal Jumlah Terjual</span>
+            <div style="display:flex;gap:8px;align-items:center;">
+              <div id="bsMinInp" contenteditable="true" inputmode="numeric" role="textbox" class="note-input ce-input" style="margin-top:0;flex:1;" data-placeholder="20" onkeydown="if(event.key==='Enter'){event.preventDefault();saveBestSellerMin();}">20</div>
+              <button type="button" class="btn-primary" style="margin-top:0;width:auto;padding:0 16px;height:43px;font-size:12px;" onclick="saveBestSellerMin()">Simpan</button>
+            </div>
+            <div id="bsChampionPreview" style="margin-top:10px;font-size:11.5px;color:var(--espresso);"></div>
+          </div>
+
+          <div class="adm-box" style="margin-top:10px;border:1.5px solid #FFCDD2;">
+            <h4 style="color:#C62828;">2. Reset Semua Data Penjualan / Tes</h4>
+            <p style="margin-bottom:8px;">Menghapus seluruh riwayat transaksi uji coba &amp; mengembalikan hitungan <strong>Terjual</strong> menjadi <strong>0</strong> sebelum diserahkan ke owner.</p>
+            <span class="opt-label" style="margin-top:0;">Masukkan Sandi Kasir untuk Konfirmasi</span>
+            <div id="resetPinInp" contenteditable="true" inputmode="numeric" role="textbox" class="note-input ce-input" style="margin-top:0;" data-placeholder="Ketik passcode kasir..." onkeydown="if(event.key==='Enter'){event.preventDefault();resetAllSalesData();}"></div>
+            <button type="button" class="btn-primary" style="margin-top:10px;background:#C62828;color:#FFF;padding:11px;font-size:12.5px;" onclick="resetAllSalesData()">🗑️ Reset Semua Transaksi &amp; Terjual</button>
+          </div>
+        </div>
+
         <div id="gearSub-sandi" class="gear-sub" style="display:none;">
           <div class="adm-box">
             <h4>Ganti Passcode Kasir</h4>
@@ -375,7 +400,7 @@
       document.getElementById("pinFloat").classList.add("open");
     }
   </script>
-  <script type="module" src="app.js?v=150"></script>
+  <script type="module" src="app.js?v=151"></script>
   <div id="aboutPageView">
     <div class="about-topbar">
       <button type="button" class="about-back-btn" onclick="closeAboutPage()" aria-label="Kembali">
