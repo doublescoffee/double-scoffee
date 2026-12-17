@@ -1399,6 +1399,22 @@ const MAY_KB = [
   { keys: ["sandi", "passcode", "pin", "password"], q: "Bagaimana cara mengganti Sandi (Passcode) Kasir?", a: "Buka Pengaturan (⚙️) → Ganti Sandi → masukkan 4 digit passcode lama dan 4 digit passcode baru → ketuk Simpan." }
 ];
 let mayChatHistory = [];
+window.openHelpPage = () => {
+  if (typeof closeModal === "function") closeModal();
+  const src = document.getElementById("gearSub-help");
+  const dst = document.getElementById("helpPageBody");
+  if (src && dst && src.innerHTML.trim()) {
+    dst.innerHTML = src.innerHTML;
+    src.innerHTML = "";
+  }
+  const pg = document.getElementById("helpPageView");
+  if (pg) pg.style.display = "flex";
+  if (typeof initMayBot === "function") initMayBot();
+};
+window.closeHelpPage = () => {
+  const pg = document.getElementById("helpPageView");
+  if (pg) pg.style.display = "none";
+};
 window.initMayBot = () => {
   if (!mayChatHistory.length) {
     mayChatHistory.push({ from: "bot", text: "Halo! Saya **M.A.Y**, asisten panduan Double's Coffee. Ketik pertanyaan Anda di bawah atau ketuk salah satu topik cepat untuk langsung saya jawab!" });
@@ -1450,7 +1466,7 @@ window.askMayBot = (presetQ) => {
   renderMayChat();
 };
 
-  if (sub === "help" && typeof initMayBot === "function") initMayBot();
+  if (sub === "help" && typeof openHelpPage === "function") { openHelpPage(); return; }
   if (sub === "test" && typeof renderDevTestPanel === "function") renderDevTestPanel();
   if (sub === "book" && typeof renderBookkeeping === "function") renderBookkeeping();
   if (sub === "bestseller" && typeof renderBestSellerPanel === "function") renderBestSellerPanel();
@@ -1916,7 +1932,7 @@ window.addEventListener("hashchange", () => { if (isAdmUrl()) openAdminFloat(); 
 if (isAdmUrl()) openAdminFloat();
 renderMenu();
 
-const APP_VER = "158";
+const APP_VER = "159";
 async function checkAppUpdate() {
   try {
     const res = await fetch("version.json?t=" + Date.now(), { cache: "no-store" });

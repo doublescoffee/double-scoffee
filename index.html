@@ -105,7 +105,10 @@
   <main class="menu-grid" id="menuGrid"></main>
 
   <footer style="text-align:center;color:var(--muted);">
-    <button type="button" onclick="openAboutPage()" style="background:var(--bg);border:1px solid var(--line);color:var(--espresso);padding:4px 12px;border-radius:999px;font-size:9.5px;font-weight:700;cursor:pointer;margin-bottom:4px;">Tentang Kami</button>
+    <div style="display:flex;justify-content:center;gap:6px;margin-bottom:5px;">
+      <button type="button" onclick="openAboutPage()" style="background:var(--surface);border:1px solid var(--line);color:var(--espresso);padding:4px 11px;border-radius:999px;font-size:9.5px;font-weight:700;cursor:pointer;">Tentang Kami</button>
+      <button type="button" onclick="openHelpPage()" style="background:var(--surface);border:1px solid var(--line);color:var(--espresso);padding:4px 11px;border-radius:999px;font-size:9.5px;font-weight:700;cursor:pointer;">Pusat Bantuan</button>
+    </div>
     <div style="font-size:8.5px;font-weight:600;color:var(--roast);letter-spacing:0.2px;">-Created by G &amp; Designed by M.A.Y- • © 2027</div>
   </footer>
 
@@ -504,7 +507,7 @@
       document.getElementById("pinFloat").classList.add("open");
     }
   </script>
-  <script type="module" src="app.js?v=158"></script>
+  <script type="module" src="app.js?v=159"></script>
   <div id="aboutPageView">
     <div class="about-topbar">
       <button type="button" class="about-back-btn" onclick="closeAboutPage()" aria-label="Kembali">
@@ -614,6 +617,16 @@
         </div></div>
       </div>
     </div>
+  </div>
+  <div id="helpPageView" style="display:none;position:fixed;inset:0;z-index:9998;background:var(--bg);flex-direction:column;overflow:hidden;">
+    <div class="about-topbar">
+      <button type="button" class="about-back-btn" onclick="closeHelpPage()" aria-label="Kembali">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="15 18 9 12 15 6"/></svg>
+      </button>
+      <strong style="font-size:15.5px;color:var(--espresso);">Pusat Bantuan • M.A.Y</strong>
+      <span style="width:36px;"></span>
+    </div>
+    <div id="helpPageBody" style="flex:1;overflow-y:auto;padding:14px 16px 28px;max-width:480px;width:100%;margin:0 auto;"></div>
   </div>
 </body>
 </html>
