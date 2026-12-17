@@ -358,8 +358,8 @@ body {
 /* iPhone Lockscreen Frosted Glass Passcode */
 #pinFloat.float-backdrop {
   background: rgba(247, 244, 239, 0.72);
-  backdrop-filter: blur(26px);
-  -webkit-backdrop-filter: blur(26px);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
   padding: 0;
 }
 .ios-lockscreen {
@@ -400,6 +400,8 @@ body {
   align-items: center; justify-content: center; line-height: 1;
   transition: background 0.12s ease, transform 0.1s ease;
   user-select: none;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
 }
 .ios-key span.num { font-size: 27px; font-weight: 400; }
 .ios-key span.sub { font-size: 9px; letter-spacing: 1.8px; font-weight: 700; color: var(--muted); margin-top: 3px; }
@@ -914,5 +916,23 @@ body { display: block !important; padding-bottom: 0 !important; }
 #adminFloat .float-window.adm-large {
   width: 100% !important;
   max-width: 480px !important;
+  margin: 0 auto !important;
+}
+
+html, body {
+  width: 100% !important;
+  max-width: 100vw !important;
+  overflow-x: hidden !important;
+}
+#adminFloat, #pinFloat {
+  left: 0 !important;
+  right: 0 !important;
+  width: 100vw !important;
+  max-width: 100% !important;
+  box-sizing: border-box !important;
+}
+#adminFloat .float-window.adm-large {
+  width: 100% !important;
+  max-width: 100% !important;
   margin: 0 auto !important;
 }
