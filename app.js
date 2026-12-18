@@ -1686,6 +1686,12 @@ window.removeCustomVarChip = (idx) => {
   pendingCustomVars.splice(idx, 1);
   renderCustomVarChips();
 };
+document.addEventListener("touchstart", (e) => {
+  const el = e.target.closest("#gearSub-menu button, #gearSub-menu label, #gearSub-menu [onclick]");
+  if (!el) return;
+  el.classList.add("tap-lit");
+  setTimeout(() => el.classList.remove("tap-lit"), 120);
+}, { passive: true });
 let pendingMenuPhotoData = "", admMenuQuery = "", forceResetPhotoToSvg = false;
 window.clearMenuPhoto = () => {
   const clrBtn = document.querySelector('[onclick*="clearMenuPhoto"]');
@@ -2177,7 +2183,7 @@ window.addEventListener("hashchange", () => { if (isAdmUrl()) openAdminFloat(); 
 if (isAdmUrl()) openAdminFloat();
 renderMenu();
 
-const APP_VER = "187";
+const APP_VER = "188";
 async function checkAppUpdate() {
   try {
     const res = await fetch("version.json?t=" + Date.now(), { cache: "no-store" });

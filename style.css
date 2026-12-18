@@ -969,3 +969,5 @@ html, body {
 #menuPhotoPreview {
   transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1);
 }
+
+#gearSub-menu .tap-lit { transform: scale(0.94) !important; opacity: 0.85 !important; transition: transform 0.07s ease, opacity 0.07s ease !important; }
