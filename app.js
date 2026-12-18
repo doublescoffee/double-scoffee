@@ -400,7 +400,7 @@ window.openCheckout = () => {
     <span class="opt-label">Nama Pemesan</span>
     <div id="custNameInp" contenteditable="true" role="textbox" class="note-input ce-input" style="margin-top:0;" data-placeholder="Masukkan nama pemesan..." onkeydown="if(event.keyCode===13){event.preventDefault();this.blur();}">${custName}</div>
     <span class="opt-label">Nomor Meja (Manual)</span>
-    <div id="custTableInp" contenteditable="true" role="textbox" class="note-input ce-input" style="margin-top:0;" data-placeholder="Ketik nomor meja (misal: 01, 04, Take Away)..." onkeydown="if(event.keyCode===13){event.preventDefault();this.blur();}">${tblVal}</div>
+    <div id="custTableInp" contenteditable="true" inputmode="numeric" role="textbox" class="note-input ce-input" style="margin-top:0;" data-placeholder="Ketik nomor meja (misal: 01, 04, 12)..." onkeydown="if(event.keyCode===13){event.preventDefault();this.blur();}">${tblVal}</div>
     <span class="opt-label">Catatan (Opsional)</span>
     <div id="custNoteInp" contenteditable="true" role="textbox" class="note-input ce-input" style="margin-top:0;" data-placeholder="Catatan tambahan..." onkeydown="if(event.keyCode===13){event.preventDefault();this.blur();}">${custNote}</div>
     <span class="opt-label">Metode Pembayaran</span>
@@ -2074,7 +2074,7 @@ window.addEventListener("hashchange", () => { if (isAdmUrl()) openAdminFloat(); 
 if (isAdmUrl()) openAdminFloat();
 renderMenu();
 
-const APP_VER = "183";
+const APP_VER = "184";
 async function checkAppUpdate() {
   try {
     const res = await fetch("version.json?t=" + Date.now(), { cache: "no-store" });
