@@ -199,7 +199,8 @@ window.openItemSheet = (id, cardEl) => {
   }
   const item = MENU_ITEMS.find(x => x.id === id);
   if (!item) return;
-  if (item.noOpt) {
+  const cVars = Array.isArray(item.customVars) ? item.customVars.filter(Boolean) : [];
+  if (item.noOpt && !cVars.length) {
     const idx = cartItems.findIndex(c => c.id === item.id && c.variant === "Regular");
     if (idx > -1) cartItems[idx].qty += 1;
     else cartItems.push({ id: item.id, name: item.name, price: getEffectivePrice(item), variant: "Regular", qty: 1 });
@@ -208,10 +209,17 @@ window.openItemSheet = (id, cardEl) => {
     return;
   }
   pickTemp = item.defTemp || "Ice"; pickSugar = "Normal Sugar";
+  window.pickCustomVar = cVars.length ? cVars[0] : "";
   const isFoodOrNoOpt = item.noOpt || item.cat === "Food" || item.cat === "Angkringan";
-  draftPicks = isFoodOrNoOpt ? { "Regular": 1 } : {};
-  const isDrink = !isFoodOrNoOpt;
-  const optHtml = isDrink ? `
+  const hasDrinkOpt = !isFoodOrNoOpt;
+  draftPicks = {};
+  const cChips = cVars.map((cv, ci) =>
+    '<button type="button" class="chip-btn ' + (ci === 0 ? 'active' : '') + '" data-cval="' + cv.replace(/"/g, '&quot;') + '" onclick="setOpt(\'custom\',this.dataset.cval,this)">' + cv + '</button>'
+  ).join("");
+  const customBlock = cVars.length
+    ? '<span class="opt-label">' + (hasDrinkOpt ? '3. Varian Tambahan' : 'Pilih Varian') + '</span><div class="chip-row" style="display:flex;flex-wrap:wrap;">' + cChips + '</div>'
+    : '';
+  const optHtml = (hasDrinkOpt ? `
     <span class="opt-label">1. Penyajian</span>
     <div class="chip-row">
       <button class="chip-btn ${pickTemp === 'Ice' ? 'active' : ''}" onclick="setOpt('temp','Ice',this)">Ice</button>
@@ -221,8 +229,8 @@ window.openItemSheet = (id, cardEl) => {
     <div class="chip-row">
       <button class="chip-btn active" onclick="setOpt('sugar','Normal Sugar',this)">Normal Sugar</button>
       <button class="chip-btn" onclick="setOpt('sugar','Less Sugar',this)">Less Sugar</button>
-    </div>
-    <button class="btn-primary" style="background:var(--surface);color:var(--espresso);border:1.5px solid var(--espresso);margin-top:12px;padding:10px;font-size:12.5px;" onclick="addDraftVariant('${item.id}')">+ Tambah Varian Ini</button>` : "";
+    </div>` : '') + customBlock + `
+    <button class="btn-primary" style="background:var(--surface);color:var(--espresso);border:1.5px solid var(--espresso);margin-top:12px;padding:10px;font-size:12.5px;" onclick="addDraftVariant('${item.id}')">+ Tambah Varian Ini</button>`;
 
   document.getElementById("sheetContent").innerHTML = `
     <div class="sheet-sticky-head">
@@ -242,7 +250,9 @@ window.openItemSheet = (id, cardEl) => {
 };
 
 window.setOpt = (type, val, el) => {
-  if (type === "temp") pickTemp = val; else pickSugar = val;
+  if (type === "temp") pickTemp = val;
+  else if (type === "sugar") pickSugar = val;
+  else if (type === "custom") window.pickCustomVar = val;
   el.parentElement.querySelectorAll(".chip-btn").forEach(b => b.classList.remove("active"));
   el.classList.add("active");
 };
@@ -250,7 +260,12 @@ window.addDraftVariant = (id) => {
   const item = MENU_ITEMS.find(x => x.id === id);
   const noteEl = document.getElementById("varNoteInp");
   const n = noteEl ? noteEl.value.trim() : "";
-  const v = n ? `${pickTemp}, ${pickSugar} (${n})` : `${pickTemp}, ${pickSugar}`;
+  const isFoodOrNoOpt = item.noOpt || item.cat === "Food" || item.cat === "Angkringan";
+  const baseParts = [];
+  if (!isFoodOrNoOpt) baseParts.push(pickTemp + ", " + pickSugar);
+  if (window.pickCustomVar) baseParts.push(window.pickCustomVar);
+  const baseStr = baseParts.length ? baseParts.join(" • ") : "Regular";
+  const v = n ? baseStr + " (" + n + ")" : baseStr;
   draftPicks[v] = (draftPicks[v] || 0) + 1;
   if (noteEl) noteEl.value = "";
   renderDraftPicks(item);
@@ -1649,8 +1664,32 @@ window.runTestResetAllData = async () => {
   }
 };
 
+let pendingCustomVars = [];
+window.renderCustomVarChips = () => {
+  const box = document.getElementById("customVarList");
+  if (!box) return;
+  box.innerHTML = pendingCustomVars.map((v, i) =>
+    '<span style="display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:999px;background:var(--espresso);color:var(--bg);font-size:11.5px;font-weight:700;">' +
+    v + '<button type="button" onclick="removeCustomVarChip(' + i + ')" style="background:none;border:none;color:var(--bg);font-weight:800;cursor:pointer;font-size:12px;padding:0 2px;">✕</button></span>'
+  ).join("");
+};
+window.addCustomVarChip = () => {
+  const inp = document.getElementById("customVarInp");
+  const val = String(inp?.textContent || "").trim();
+  if (!val) return showToast("Ketik nama varian dulu");
+  if (!pendingCustomVars.includes(val)) pendingCustomVars.push(val);
+  if (inp) inp.textContent = "";
+  renderCustomVarChips();
+  showToast("✓ Varian '" + val + "' ditambahkan");
+};
+window.removeCustomVarChip = (idx) => {
+  pendingCustomVars.splice(idx, 1);
+  renderCustomVarChips();
+};
 let pendingMenuPhotoData = "", admMenuQuery = "", forceResetPhotoToSvg = false;
 window.clearMenuPhoto = () => {
+  const clrBtn = document.querySelector('[onclick*="clearMenuPhoto"]');
+  if (clrBtn) { clrBtn.style.transform = "scale(0.9)"; setTimeout(() => { clrBtn.style.transform = ""; }, 130); }
   pendingMenuPhotoData = "";
   forceResetPhotoToSvg = true;
   const fEl = document.getElementById("menuPhotoInp");
@@ -1704,7 +1743,7 @@ window.pickMenuCat = (val) => {
   });
 };
 window.resetMenuForm = () => {
-  pendingMenuPhotoData = ""; forceResetPhotoToSvg = false;
+  pendingMenuPhotoData = ""; forceResetPhotoToSvg = false; pendingCustomVars = []; renderCustomVarChips();
   if (document.getElementById("editMenuId")) document.getElementById("editMenuId").value = "";
   if (document.getElementById("menuFormTitle")) document.getElementById("menuFormTitle").textContent = "Tambah Menu Baru";
   if (document.getElementById("menuNameInp")) document.getElementById("menuNameInp").textContent = "";
@@ -1726,6 +1765,8 @@ window.editMenuItem = (id) => {
   document.getElementById("menuPriceInp").textContent = String(m.price);
   pickMenuCat(m.cat || "Coffee");
   document.getElementById("menuOptToggle").checked = !m.noOpt;
+  pendingCustomVars = Array.isArray(m.customVars) ? [...m.customVars] : [];
+  renderCustomVarChips();
   document.getElementById("menuPhotoPreview").src = m.img || svgThumb("#E6D8C8", m.name);
   document.getElementById("cancelEditMenuBtn").style.display = "block";
   document.getElementById("menuEditorCard")?.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -1742,7 +1783,7 @@ window.saveMenuItem = async () => {
   const existing = editId ? MENU_ITEMS.find(x => x.id === editId) : null;
   const id = editId || ("m_" + Date.now().toString().slice(-6));
   const img = pendingMenuPhotoData || (forceResetPhotoToSvg || !existing ? svgThumb("#E6D8C8", name.slice(0, 14)) : existing.img);
-  const payload = { id, name, price, cat, noOpt: !useOpt, img };
+  const payload = { id, name, price, cat, noOpt: !useOpt, img, customVars: [...pendingCustomVars] };
   if (existing && existing.defTemp) payload.defTemp = existing.defTemp;
   await set(ref(db, "menus/" + id), payload);
   showToast(editId ? "Perubahan menu disimpan!" : "Menu baru ditambahkan!");
@@ -2136,7 +2177,7 @@ window.addEventListener("hashchange", () => { if (isAdmUrl()) openAdminFloat(); 
 if (isAdmUrl()) openAdminFloat();
 renderMenu();
 
-const APP_VER = "186";
+const APP_VER = "187";
 async function checkAppUpdate() {
   try {
     const res = await fetch("version.json?t=" + Date.now(), { cache: "no-store" });

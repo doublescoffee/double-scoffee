@@ -348,6 +348,15 @@
               <input type="checkbox" id="menuOptToggle" checked style="width:17px;height:17px;accent-color:var(--espresso);" />
               <span>Aktifkan pilihan varian (Ice/Hot & Gula)</span>
             </label>
+            <div style="margin-top:10px;padding:10px 11px;border-radius:12px;background:var(--bg);border:1px solid var(--line);">
+              <span class="opt-label" style="margin-top:0;">Varian Tambahan Manual (Opsional)</span>
+              <p style="font-size:11px;color:var(--muted);margin-bottom:7px;">Tambahkan pilihan khusus jika diperlukan (misal: <em>Extra Shot, Large, Pedas, Saus BBQ</em>).</p>
+              <div style="display:flex;gap:6px;align-items:center;">
+                <div id="customVarInp" contenteditable="true" role="textbox" class="note-input ce-input" style="margin-top:0;flex:1;" data-placeholder="Ketik nama varian..." onkeydown="if(event.keyCode===13){event.preventDefault();addCustomVarChip();}"></div>
+                <button type="button" class="btn-primary" style="margin-top:0;width:auto;padding:0 14px;height:43px;font-size:12px;" onclick="addCustomVarChip()">+ Tambah</button>
+              </div>
+              <div id="customVarList" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;"></div>
+            </div>
             <div style="display:flex;gap:8px;margin-top:12px;">
               <button type="button" id="cancelEditMenuBtn" class="btn-primary" style="display:none;background:var(--surface);color:var(--espresso);border:1.5px solid var(--espresso);margin-top:0;padding:10px;font-size:12.5px;" onclick="resetMenuForm()">Batal</button>
               <button type="button" class="btn-primary" style="margin-top:0;padding:10px;font-size:12.5px;" onclick="saveMenuItem()">Simpan Menu</button>
@@ -556,7 +565,7 @@
       document.getElementById("pinFloat").classList.add("open");
     }
   </script>
-  <script type="module" src="app.js?v=186"></script>
+  <script type="module" src="app.js?v=187"></script>
   <div id="aboutPageView">
     <div class="about-topbar">
       <button type="button" class="about-back-btn" onclick="closeAboutPage()" aria-label="Kembali">
