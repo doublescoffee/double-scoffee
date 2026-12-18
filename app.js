@@ -1673,14 +1673,22 @@ window.renderCustomVarChips = () => {
     v + '<button type="button" onclick="removeCustomVarChip(' + i + ')" style="background:none;border:none;color:var(--bg);font-weight:800;cursor:pointer;font-size:12px;padding:0 2px;">✕</button></span>'
   ).join("");
 };
-window.addCustomVarChip = () => {
+function flushCustomVarInput() {
   const inp = document.getElementById("customVarInp");
-  const val = String(inp?.textContent || "").trim();
-  if (!val) return showToast("Ketik nama varian dulu");
-  if (!pendingCustomVars.includes(val)) pendingCustomVars.push(val);
+  const raw = String(inp?.textContent || "").trim();
+  if (!raw) return 0;
+  let added = 0;
+  raw.split(",").map(s => s.trim()).filter(Boolean).forEach(v => {
+    if (!pendingCustomVars.includes(v)) { pendingCustomVars.push(v); added++; }
+  });
   if (inp) inp.textContent = "";
   renderCustomVarChips();
-  showToast("✓ Varian '" + val + "' ditambahkan");
+  return added;
+}
+window.addCustomVarChip = () => {
+  const n = flushCustomVarInput();
+  if (!n) return showToast("Ketik nama varian dulu");
+  showToast("✓ " + n + " varian ditambahkan");
 };
 window.removeCustomVarChip = (idx) => {
   pendingCustomVars.splice(idx, 1);
@@ -1749,7 +1757,7 @@ window.pickMenuCat = (val) => {
   });
 };
 window.resetMenuForm = () => {
-  pendingMenuPhotoData = ""; forceResetPhotoToSvg = false; pendingCustomVars = []; renderCustomVarChips();
+  pendingMenuPhotoData = ""; forceResetPhotoToSvg = false; pendingCustomVars = []; if (document.getElementById("customVarInp")) document.getElementById("customVarInp").textContent = ""; renderCustomVarChips();
   if (document.getElementById("editMenuId")) document.getElementById("editMenuId").value = "";
   if (document.getElementById("menuFormTitle")) document.getElementById("menuFormTitle").textContent = "Tambah Menu Baru";
   if (document.getElementById("menuNameInp")) document.getElementById("menuNameInp").textContent = "";
@@ -1784,6 +1792,7 @@ window.saveMenuItem = async () => {
   const price = Number(String(document.getElementById("menuPriceInp")?.textContent || "").replace(/\D/g, ""));
   const cat = document.getElementById("menuCatInp")?.value || "Coffee";
   const useOpt = Boolean(document.getElementById("menuOptToggle")?.checked);
+  flushCustomVarInput();
   if (!name) return showToast("Mohon isi nama menu dulu");
   if (!price || price < 500) return showToast("Mohon isi harga menu yang valid");
   const existing = editId ? MENU_ITEMS.find(x => x.id === editId) : null;
@@ -1821,7 +1830,8 @@ window.renderAdminMenuManager = (filterTxt) => {
   if (admMenuQuery) list = list.filter(m => (m.name || "").toLowerCase().includes(admMenuQuery) || (m.cat || "").toLowerCase().includes(admMenuQuery));
   box.innerHTML = list.map(m => {
     const safeName = String(m.name || "").replace(/'/g, "");
-    const optLbl = m.noOpt ? "⚡ Langsung masuk keranjang" : "🧊 Pakai varian Ice/Hot & Gula";
+    const cvList = Array.isArray(m.customVars) && m.customVars.length ? " • + Varian: " + m.customVars.join(", ") : "";
+    const optLbl = (m.noOpt ? "⚡ Langsung masuk keranjang" : "🧊 Pakai varian Ice/Hot & Gula") + cvList;
     return '<div class="ord-card" style="display:flex;gap:10px;align-items:center;padding:10px;">' +
       '<img src="' + m.img + '" style="width:48px;height:48px;border-radius:10px;object-fit:cover;flex-shrink:0;" />' +
       '<div style="flex:1;min-width:0;">' +
@@ -2183,7 +2193,7 @@ window.addEventListener("hashchange", () => { if (isAdmUrl()) openAdminFloat(); 
 if (isAdmUrl()) openAdminFloat();
 renderMenu();
 
-const APP_VER = "188";
+const APP_VER = "189";
 async function checkAppUpdate() {
   try {
     const res = await fetch("version.json?t=" + Date.now(), { cache: "no-store" });
