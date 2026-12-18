@@ -971,3 +971,11 @@ html, body {
 }
 
 #gearSub-menu .tap-lit { transform: scale(0.94) !important; opacity: 0.85 !important; transition: transform 0.07s ease, opacity 0.07s ease !important; }
+
+#menuGrid {
+  align-content: start !important;
+  align-items: start !important;
+}
+#menuGrid .card {
+  height: auto !important;
+}
