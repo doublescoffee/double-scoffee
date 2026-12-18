@@ -57,7 +57,13 @@ onValue(ref(db, "menus"), (snap) => {
     set(ref(db, "menus"), initObj);
     return;
   }
-  MENU_ITEMS = Object.values(val);
+  const rawVals = Object.values(val);
+  const metaCats = rawVals.find(x => x && x.id === "_meta_cats");
+  if (metaCats && Array.isArray(metaCats.list)) {
+    CUSTOM_CATS = metaCats.list.filter(Boolean);
+    try { localStorage.setItem("dc_custom_cats", JSON.stringify(CUSTOM_CATS)); } catch {}
+  }
+  MENU_ITEMS = rawVals.filter(x => x && !x.isMeta && x.id !== "_meta_cats");
   if (typeof renderDynamicCategoryUI === "function") renderDynamicCategoryUI();
   renderMenu();
   if (typeof renderAdminMenuManager === "function") renderAdminMenuManager();
@@ -65,7 +71,7 @@ onValue(ref(db, "menus"), (snap) => {
 
 let cartItems = [], activeCat = "All";
 const BASE_CATS = ["Coffee", "Non-Coffee", "Food", "Angkringan"];
-let CUSTOM_CATS = [];
+let CUSTOM_CATS = (() => { try { return JSON.parse(localStorage.getItem("dc_custom_cats") || "[]"); } catch { return []; } })();
 function getAllCategories() {
   const fromMenus = (MENU_ITEMS || []).map(m => String(m.cat || "").trim()).filter(Boolean);
   return [...new Set([...BASE_CATS, ...CUSTOM_CATS, ...fromMenus])];
@@ -112,26 +118,24 @@ window.addCustomCategory = async () => {
   const exists = getAllCategories().some(x => x.toLowerCase() === raw.toLowerCase());
   if (exists) return showToast("Kategori '" + raw + "' sudah ada");
   const next = [...CUSTOM_CATS, raw];
-  await set(ref(db, "settings/customCats"), next);
   CUSTOM_CATS = next;
+  try { localStorage.setItem("dc_custom_cats", JSON.stringify(next)); } catch {}
   if (inp) inp.textContent = "";
   renderDynamicCategoryUI();
   pickMenuCat(raw);
-  showToast("✅ Kategori '" + raw + "' ditambahkan & aktif!");
+  showToast("✅ Kategori '" + raw + "' ditambahkan!");
+  try { await set(ref(db, "menus/_meta_cats"), { id: "_meta_cats", isMeta: true, list: next }); } catch {}
 };
 window.removeCustomCategory = async (idx) => {
   const removed = CUSTOM_CATS[idx];
   const next = CUSTOM_CATS.filter((_, i) => i !== idx);
-  await set(ref(db, "settings/customCats"), next);
   CUSTOM_CATS = next;
+  try { localStorage.setItem("dc_custom_cats", JSON.stringify(next)); } catch {}
   renderDynamicCategoryUI();
   if (removed) showToast("Kategori '" + removed + "' dihapus");
+  try { await set(ref(db, "menus/_meta_cats"), { id: "_meta_cats", isMeta: true, list: next }); } catch {}
 };
-onValue(ref(db, "settings/customCats"), (snap) => {
-  const v = snap.val();
-  CUSTOM_CATS = Array.isArray(v) ? v.filter(Boolean) : (v ? Object.values(v).filter(Boolean) : []);
-  renderDynamicCategoryUI();
-});
+setTimeout(() => { if (typeof renderDynamicCategoryUI === "function") renderDynamicCategoryUI(); }, 80);
 
 const rp = (n) => "Rp" + Number(n || 0).toLocaleString("id-ID");
 const plusSvg = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>`;
@@ -2266,7 +2270,7 @@ window.addEventListener("hashchange", () => { if (isAdmUrl()) openAdminFloat(); 
 if (isAdmUrl()) openAdminFloat();
 renderMenu();
 
-const APP_VER = "192";
+const APP_VER = "193";
 async function checkAppUpdate() {
   try {
     const res = await fetch("version.json?t=" + Date.now(), { cache: "no-store" });
