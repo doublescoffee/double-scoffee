@@ -951,3 +951,21 @@ html, body {
   max-width: 520px !important;
   margin: 0 auto !important;
 }
+
+.gear-sub .btn-primary,
+.gear-sub .obtn,
+.gear-sub label[for="menuPhotoInp"],
+.mcat-opt {
+  transition: transform 0.08s ease, opacity 0.08s ease !important;
+  touch-action: manipulation;
+}
+.gear-sub .btn-primary:active,
+.gear-sub .obtn:active,
+.gear-sub label[for="menuPhotoInp"]:active,
+.mcat-opt:active {
+  transform: scale(0.95) !important;
+  opacity: 0.88 !important;
+}
+#menuPhotoPreview {
+  transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1);
+}

@@ -1657,7 +1657,11 @@ window.clearMenuPhoto = () => {
   if (fEl) fEl.value = "";
   const nm = document.getElementById("menuNameInp")?.textContent.trim() || "Foto";
   const pv = document.getElementById("menuPhotoPreview");
-  if (pv) pv.src = svgThumb("#E6D8C8", nm.slice(0, 14));
+  if (pv) {
+    pv.src = svgThumb("#E6D8C8", nm.slice(0, 14));
+    pv.style.transform = "scale(0.9)";
+    setTimeout(() => { pv.style.transform = "scale(1)"; }, 140);
+  }
   showToast("Foto dihapus • Klik Simpan Menu untuk menerapkan");
 };
 window.previewMenuPhoto = (inp) => {
@@ -1745,10 +1749,20 @@ window.saveMenuItem = async () => {
   resetMenuForm();
 };
 
-window.deleteMenuItem = async (id, name) => {
-  if (!confirm("Hapus menu " + name + "?")) return;
+window.execDeleteMenuItem = async (id) => {
+  closeModal();
   await set(ref(db, "menus/" + id), null);
-  showToast("Menu dihapus");
+  showToast("🗑️ Menu berhasil dihapus");
+};
+window.deleteMenuItem = (id, name) => {
+  document.getElementById("sheetContent").innerHTML =
+    '<div class="sheet-sticky-head"><div class="sheet-head" style="margin-bottom:0;"><h2 style="font-size:16px;">Konfirmasi Hapus Menu</h2><button class="close-btn" onclick="closeModal()">✕</button></div></div>' +
+    '<div class="sheet-scroll-body">' +
+    '<p style="font-size:12.5px;color:var(--muted);margin-bottom:14px;">Yakin ingin menghapus menu <strong style="color:var(--espresso);">' + name + '</strong> dari daftar kafe?</p>' +
+    '<div style="display:flex;gap:8px;">' +
+    '<button type="button" onclick="closeModal()" style="flex:1;padding:12px;border-radius:12px;border:1.5px solid var(--line);background:var(--surface);color:var(--muted);font-weight:700;font-size:13px;cursor:pointer;">Batal</button>' +
+    '<button type="button" data-mid="' + id + '" onclick="execDeleteMenuItem(this.dataset.mid)" style="flex:1.4;padding:12px;border-radius:12px;border:none;background:#C62828;color:#FFF;font-weight:700;font-size:13px;cursor:pointer;">🗑️ Ya, Hapus</button></div></div>';
+  showSheetModal(false);
 };
 
 window.renderAdminMenuManager = (filterTxt) => {
@@ -2122,7 +2136,7 @@ window.addEventListener("hashchange", () => { if (isAdmUrl()) openAdminFloat(); 
 if (isAdmUrl()) openAdminFloat();
 renderMenu();
 
-const APP_VER = "185";
+const APP_VER = "186";
 async function checkAppUpdate() {
   try {
     const res = await fetch("version.json?t=" + Date.now(), { cache: "no-store" });
