@@ -1102,18 +1102,86 @@ window.toggleGearPage = () => {
 };
 
 const MAY_KB = [
-  { keys: ["tunai", "cash", "kembalian", "uang"], q: "Bagaimana cara menerima pesanan Cash / Tunai?", a: "1. Saat pembeli/kasir memilih Cash/Tunai di keranjang, masukkan nilai uang yang dibayarkan (atau pilih tombol cepat seperti 20rb/50rb/100rb).\n2. Sistem otomatis menghitung kembalian.\n3. Di Dashboard Kasir tab Masuk, ketuk tombol hijau Terima Tunai untuk meneruskan ke Antrean." },
-  { keys: ["qris", "scan", "barcode", "bayar"], q: "Bagaimana cara verifikasi pembayaran QRIS?", a: "1. Pembeli memindai kode QRIS yang sudah terisi nominal otomatis.\n2. Cek mutasi masuk di HP kasir, lalu buka Dashboard Kasir tab Masuk.\n3. Ketuk tombol QRIS Masuk / Lunas agar pesanan mendapat nomor antrean." },
-  { keys: ["antrean", "urutan", "proses", "barista", "selesai"], q: "Bagaimana urutan status pesanan di Dashboard Kasir?", a: "Alurnya berurutan 4 tahap: Masuk (verifikasi bayar) → Antrean (menunggu ACC) → Diproses (sedang diracik barista & cetak struk) → Selesai (sudah diantar ke meja)." },
-  { keys: ["struk", "cetak", "print", "58mm", "download", "unduh struk"], q: "Apa beda Cetak Struk 58mm dan Download Struk?", a: "• Cetak Struk (58mm): Tampilan hitam-putih murni hemat tinta khusus untuk printer thermal kasir.\n• Download Struk: Gambar bukti transaksi full warna resolusi tinggi untuk pembeli." },
-  { keys: ["foto", "gambar", "upload", "galeri", "hapus foto"], q: "Bagaimana cara mengganti atau menghapus foto produk?", a: "Buka Pengaturan (⚙️) → Menu & Foto → ketuk Edit pada menu yang diinginkan → pilih foto dari galeri HP (atau ketuk Hapus Foto untuk kembali ke ikon bawaan) → ketuk Simpan Menu." },
-  { keys: ["varian", "ice", "hot", "gula", "sugar", "langsung"], q: "Bagaimana cara mematikan pilihan Ice/Hot & Gula?", a: "Buka Pengaturan (⚙️) → Menu & Foto → Edit produk → hilangkan centang pada 'Aktifkan pilihan varian (Ice/Hot & Gula)' → Simpan. Menu tersebut akan langsung masuk keranjang dalam 1 klik." },
-  { keys: ["promo", "diskon", "coret", "voucher"], q: "Bagaimana cara memasang harga coret & kode voucher?", a: "Buka Pengaturan (⚙️) → Diskon. Anda bisa memasang harga coret per produk, diskon otomatis minimum belanja (%), maupun kode voucher khusus." },
-  { keys: ["best", "seller", "terlaris", "juara"], q: "Bagaimana cara kerja badge ★ BEST SELLER?", a: "Sistem otomatis memilih 1 produk paling laris di masing-masing 4 kategori (Coffee, Non-Coffee, Food, Angkringan) jika penjualannya sudah mencapai batas minimal (default 20x, bisa diubah di menu Best Seller)." },
-  { keys: ["pembukuan", "omzet", "excel", "csv", "laporan", "tutup kasir"], q: "Bagaimana cara melihat pembukuan & unduh Excel?", a: "Buka Pengaturan (⚙️) → Pembukuan. Pilih periode (Hari Ini/7 Hari/Bulan Ini/Semua) untuk melihat total uang masuk (Cash vs QRIS) serta jumlah terjual tiap varian, lalu ketuk Excel (.CSV) atau Struk 58mm." },
-  { keys: ["pengingat", "bulanan", "penuh", "firebase"], q: "Mengapa muncul pengingat unduh Excel bulanan?", a: "Setiap akhir/awal bulan sistem mengingatkan owner untuk mengunduh laporan Excel (.CSV) agar arsip keuangan aman dan database Firebase tetap ringan serta cepat." },
-  { keys: ["test", "reset", "simulasi", "uji"], q: "Apa fungsi menu Alat Test & Reset Data?", a: "Menu Alat Test berisi tombol simulasi & reset data uji coba ke 0. Setelah selesai pengetesan, matikan saklar Alat Test menjadi NONAKTIF sebelum digunakan operasional harian." },
-  { keys: ["sandi", "passcode", "pin", "password"], q: "Bagaimana cara mengganti Sandi (Passcode) Kasir?", a: "Buka Pengaturan (⚙️) → Ganti Sandi → masukkan 4 digit passcode lama dan 4 digit passcode baru → ketuk Simpan." }
+  {
+    keys: ["cara pesan", "pesan", "order", "beli", "caranya", "mulai pesan", "checkout"],
+    q: "Bagaimana cara memesan menu di Double's Coffee?",
+    a: "1. Pilih kategori di bagian atas (All, Coffee, Non-Coffee, Food, Angkringan, dll.) atau ketik nama menu di kolom pencarian.\n2. Ketuk tombol (+) pada menu: jika menu memiliki pilihan varian (Ice/Hot & Gula), pilih variannya lalu ketuk + Tambah Varian Ini → Masukkan ke Keranjang. Jika tanpa varian, menu langsung masuk keranjang.\n3. Buka ikon Keranjang di kanan atas, isi Nama Pemesan dan Nomor Meja, lalu pilih QRIS atau Cash / Tunai dan ketuk Kirim Pesanan.\n4. Nomor antrean otomatis muncul dan pesanan segera diantar ke meja Anda!"
+  },
+  {
+    keys: ["pembuat", "buat", "bangun", "developer", "pencipta", "g studio", "siapa", "kreator"],
+    q: "Siapa pembuat dan pembangun website Double's Coffee?",
+    a: "Sistem aplikasi web pemesanan dan kasir terpadu Double's Coffee ini dirancang dan dibangun oleh G (G Studio) bersama desainer M.A.Y untuk menghadirkan pengalaman pemesanan modern yang cepat, ringan, dan akurat."
+  },
+  {
+    keys: ["desainer", "design", "desain", "tampilan", "ui", "ux", "may", "m.a.y"],
+    q: "Siapa desainer tampilan (UI/UX) website ini?",
+    a: "Seluruh antarmuka visual, tata letak kartu menu, sistem kasir, serta pengalaman pengguna (UI/UX) dirancang oleh M.A.Y berkolaborasi dengan developer G (G Studio)."
+  },
+  {
+    keys: ["dibuat dengan", "teknologi", "bahasa", "pakai apa", "pake apa", "framework", "database", "firebase", "html", "javascript"],
+    q: "Website Double's Coffee ini dibuat menggunakan teknologi apa?",
+    a: "Website ini dibangun menggunakan HTML5, CSS3 Modern, JavaScript (ES6+), dan Firebase Realtime Database—sehingga seluruh pesanan, stok menu, promo, pembukuan, dan antrean kasir tersinkronisasi secara real-time di semua perangkat."
+  },
+  {
+    keys: ["kategori", "salad", "tab atas", "tambah kategori", "hapus kategori", "jenis menu"],
+    q: "Bagaimana cara menambah atau menghapus kategori menu baru (misal: Salad)?",
+    a: "1. Buka Pengaturan (⚙️) → Kelola Menu & Foto.\n2. Pada kotak Tambah Kategori Menu Baru, ketik nama kategori (misal: Salad) lalu ketuk + Kategori.\n3. Kategori baru otomatis muncul di bar tab atas Dashboard Produk serta di pilihan dropdown KATEGORI.\n4. Untuk menghapus kategori tambahan, cukup ketuk ikon (✕) pada chip kategori tersebut."
+  },
+  {
+    keys: ["foto", "gambar", "upload", "galeri", "hapus foto", "edit menu", "tambah menu", "harga"],
+    q: "Bagaimana cara menambah menu baru, mengganti foto, atau menghapus foto?",
+    a: "Buka Pengaturan (⚙️) → Kelola Menu & Foto. Isi Nama Menu, Harga, dan Kategori, lalu pilih foto dari galeri HP (atau ketuk Hapus Foto untuk kembali ke ikon bawaan). Produk baru otomatis tampil di urutan paling atas daftar edit."
+  },
+  {
+    keys: ["varian", "ice", "hot", "gula", "langsung masuk", "centang"],
+    q: "Bagaimana cara mengatur menu agar langsung masuk keranjang saat klik (+)?",
+    a: "Di Pengaturan (⚙️) → Kelola Menu & Foto, hilangkan centang pada 'Aktifkan pilihan varian (Ice/Hot & Gula)' lalu Simpan Menu. Saat pembeli mengetuk (+), menu langsung masuk ke keranjang (+1) tanpa pop-up pilihan."
+  },
+  {
+    keys: ["qris", "scan", "barcode", "bayar qris", "nominal otomatis"],
+    q: "Bagaimana cara kerja pembayaran QRIS di sistem ini?",
+    a: "1. Pembeli memilih metode QRIS di keranjang, lalu sistem otomatis membuatkan kode QRIS sesuai total nominal belanja.\n2. Setelah pembeli memindai & membayar, kasir mengecek mutasi masuk lalu membuka Dashboard Kasir tab Masuk dan mengetuk Terima / Lunas."
+  },
+  {
+    keys: ["tunai", "cash", "kembalian", "uang pas"],
+    q: "Bagaimana cara menerima pembayaran Cash / Tunai?",
+    a: "Di keranjang, pilih Cash / Tunai lalu masukkan nominal uang yang dibayarkan (atau pilih tombol cepat 20rb/50rb/100rb) agar kembalian terhitung otomatis. Setelah pesanan masuk di tab Masuk kasir, ketuk Terima Tunai untuk meneruskan ke Antrean."
+  },
+  {
+    keys: ["antrean", "urutan", "proses", "barista", "selesai", "kasir", "status"],
+    q: "Bagaimana urutan status pesanan di Dashboard Kasir?",
+    a: "Pesanan berjalan melalui 4 tahap berurutan: Masuk (verifikasi pembayaran) → Antrean (menunggu giliran) → Diproses (sedang diracik barista & cetak struk) → Selesai (pesanan telah diantar ke meja)."
+  },
+  {
+    keys: ["promo", "diskon", "coret", "voucher", "minimal belanja", "banner"],
+    q: "Bagaimana cara memasang harga coret, diskon minimal belanja, & kode voucher?",
+    a: "Buka Pengaturan (⚙️) → Diskon & Promo. Anda bisa mengatur harga coret per produk, diskon otomatis minimum belanja (%), maupun kode voucher. Saat promo minimum belanja atau voucher aktif, keterangannya otomatis muncul di dalam Keranjang pembeli!"
+  },
+  {
+    keys: ["pembukuan", "tanggal", "jam", "riwayat", "cek struk", "omzet", "laporan"],
+    q: "Bagaimana cara mengecek pembukuan, filter tanggal/jam, & cek struk lama?",
+    a: "Buka Pengaturan (⚙️) → Pembukuan Lengkap. Anda bisa memfilter laporan berdasarkan Hari Ini, 7 Hari, Bulan Ini, Semua, atau ketuk 📅 Tanggal untuk memilih tanggal & rentang jam tertentu. Di bagian bawah tersedia Riwayat Transaksi dengan tombol 🧾 Cek Struk untuk membuka atau mencetak ulang struk kapan saja."
+  },
+  {
+    keys: ["excel", "csv", "download", "unduh", "struk", "cetak", "58mm", "tutup kasir"],
+    q: "Bagaimana cara mengunduh laporan Excel (.CSV) dan mencetak struk 58mm?",
+    a: "Di menu Pembukuan Lengkap, ketuk 📥 Excel (.CSV) lalu konfirmasi Download untuk mengunduh file Excel 4 bagian rapi lengkap dengan format Rp dan Grand Total. Untuk printer thermal kasir, ketuk 🖨️ Struk 58mm lalu Cetak 58mm."
+  },
+  {
+    keys: ["best", "seller", "terlaris", "juara", "peringkat"],
+    q: "Bagaimana cara kerja badge ★ BEST SELLER & urutan menu terlaris?",
+    a: "Produk di Dashboard Produk otomatis diurutkan dari jumlah terjual terbanyak. Sistem juga menyematkan badge ★ BEST SELLER pada 1 produk terlaris di tiap kategori setelah mencapai batas minimal penjualan (default 20x, bisa diubah di Pengaturan → Best Seller)."
+  },
+  {
+    keys: ["test", "reset", "simulasi", "hapus data", "uji coba"],
+    q: "Bagaimana cara mereset data uji coba sebelum operasional?",
+    a: "Buka Pengaturan (⚙️) → Alat Test & Simulasi. Anda bisa menjalankan simulasi maupun menekan Reset Semua Data Penjualan ke 0 (memerlukan passcode kasir) untuk membersihkan seluruh transaksi, riwayat struk, dan angka terjual. Jangan lupa matikan saklar Alat Test ke NONAKTIF setelah selesai."
+  },
+  {
+    keys: ["sandi", "passcode", "pin", "password", "admin", "link admin"],
+    q: "Bagaimana cara membuka halaman kasir & mengganti Passcode (PIN)?",
+    a: "Halaman kasir diakses melalui link admin (#admin atau /admin.html) dengan memasukkan 4 digit passcode. Untuk mengganti passcode, buka Pengaturan (⚙️) → Ganti Passcode, masukkan sandi lama dan sandi baru (4 angka), lalu ketuk Simpan."
+  }
 ];
 let mayChatHistory = [];
 window.openHelpPage = () => {
@@ -1136,58 +1204,82 @@ window.closeHelpPage = () => {
   const pg = document.getElementById("helpPageView");
   if (pg) pg.style.display = "none";
 };
+function renderMayFaqChips() {
+  const faqBox = document.getElementById("mayFaqList");
+  if (!faqBox) return;
+  const quickTopics = [
+    "Cara pesan menu?",
+    "Siapa pembuat & desainer web ini?",
+    "Dibuat dengan teknologi apa?",
+    "Cara tambah kategori baru?",
+    "Cara cek pembukuan & struk lama?",
+    "Cara atur promo & voucher?"
+  ];
+  faqBox.innerHTML = quickTopics.map(t =>
+    '<button type="button" data-q="' + t.replace(/"/g, '&quot;') + '" onclick="askMayBot(this.dataset.q)" style="text-align:left;padding:7px 11px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--espresso);font-size:11.5px;font-weight:700;cursor:pointer;">💬 ' + t + '</button>'
+  ).join("");
+}
+function renderMayChat() {
+  const log = document.getElementById("mayChatLog");
+  if (!log) return;
+  log.innerHTML = mayChatHistory.map(m => {
+    const isBot = m.from === "bot";
+    const fmt = String(m.text || "")
+      .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+      .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
+      .replace(/\n/g, "<br/>");
+    return '<div style="align-self:' + (isBot ? 'flex-start' : 'flex-end') + ';max-width:88%;padding:9px 12px;border-radius:14px;font-size:12px;line-height:1.48;' +
+      (isBot ? 'background:var(--bg);border:1px solid var(--line);color:var(--espresso);' : 'background:var(--espresso);color:var(--bg);') + '">' + fmt + '</div>';
+  }).join("");
+  log.scrollTop = log.scrollHeight;
+}
 window.initMayBot = () => {
   if (!mayChatHistory.length) {
-    mayChatHistory.push({ from: "bot", text: "Halo! Saya **M.A.Y**, asisten panduan Double's Coffee. Ketik pertanyaan Anda di bawah atau ketuk salah satu topik cepat untuk langsung saya jawab!" });
+    mayChatHistory.push({
+      from: "bot",
+      text: "Halo! Saya **M.A.Y**, asisten pintar **Double's Coffee**. Saya memahami seluruh alur pemesanan pembeli, sistem kasir, pembukuan, promo, hingga informasi pembuat web ini. Silakan ketik pertanyaan Anda atau pilih topik cepat di bawah!"
+    });
   }
+  renderMayFaqChips();
   renderMayChat();
-  const faqEl = document.getElementById("mayFaqList");
-  if (faqEl) {
-    faqEl.innerHTML = MAY_KB.map((item, idx) =>
-      '<div style="border-bottom:1px dashed var(--line);padding:8px 0;">' +
-      '<div onclick="toggleMayFaq(' + idx + ')" style="font-size:12.5px;font-weight:700;color:var(--espresso);cursor:pointer;display:flex;justify-content:space-between;gap:8px;"><span>' + item.q + '</span><span style="color:var(--roast);">+</span></div>' +
-      '<div id="mayFaqAns-' + idx + '" style="display:none;font-size:11.5px;color:var(--muted);margin-top:6px;line-height:1.5;white-space:pre-line;background:var(--bg);padding:8px 10px;border-radius:10px;">' + item.a + '</div></div>'
-    ).join("");
-  }
 };
-window.toggleMayFaq = (idx) => {
-  const el = document.getElementById("mayFaqAns-" + idx);
-  if (el) el.style.display = el.style.display === "block" ? "none" : "block";
-};
-function renderMayChat() {
-  const box = document.getElementById("mayChatLog");
-  if (!box) return;
-  box.innerHTML = mayChatHistory.map(m => {
-    const formatted = m.text.replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>").replace(/\n/g, "<br/>");
-    if (m.from === "user") {
-      return '<div style="align-self:flex-end;background:var(--espresso);color:var(--bg);padding:8px 12px;border-radius:14px 14px 4px 14px;font-size:12px;max-width:84%;">' + formatted + '</div>';
-    }
-    return '<div style="align-self:flex-start;background:var(--bg);border:1px solid var(--line);color:var(--ink);padding:9px 12px;border-radius:14px 14px 14px 4px;font-size:12px;line-height:1.45;max-width:90%;"><div style="font-size:10px;font-weight:800;color:var(--roast);margin-bottom:2px;">M.A.Y</div>' + formatted + '</div>';
-  }).join("");
-  box.scrollTop = box.scrollHeight;
-}
 window.askMayBot = (presetQ) => {
   const inp = document.getElementById("mayBotInp");
-  const raw = typeof presetQ === "string" ? presetQ : String(inp?.textContent || "");
+  const raw = typeof presetQ === "string" ? presetQ : (inp ? inp.textContent : "");
   const q = raw.trim();
   if (!q) return;
   if (inp && typeof presetQ !== "string") inp.textContent = "";
   mayChatHistory.push({ from: "user", text: q });
-  const low = q.toLowerCase();
-  let best = null, bestScore = 0;
-  MAY_KB.forEach(item => {
-    let sc = 0;
-    item.keys.forEach(k => { if (low.includes(k)) sc += k.length; });
-    if (sc > bestScore) { bestScore = sc; best = item; }
-  });
-  const reply = best
-    ? "**" + best.q + "**\n" + best.a
-    : "Maaf, saya belum menemukan kata kunci yang pas untuk pertanyaan itu. Coba ketik kata seperti: **QRIS**, **tunai**, **foto menu**, **varian ice/hot**, **promo**, **best seller**, **pembukuan**, **struk**, **alat test**, atau **sandi**.";
+  const low = q.toLowerCase()
+    .replace(/pesen/g, "pesan")
+    .replace(/bikin/g, "buat")
+    .replace(/pake/g, "pakai")
+    .replace(/dolowd|donlod/g, "download")
+    .replace(/stur?k/g, "struk");
+
+  let reply = "";
+  if (/^(halo|hai|hello|hi|assalamualaikum|pagi|siang|sore|malam)\b/.test(low)) {
+    reply = "Halo! Selamat datang di **Double's Coffee** ☕. Ada yang bisa **M.A.Y** bantu? Anda bisa tanya tentang **cara pesan**, **pembayaran QRIS/Tunai**, **kategori & menu**, **promo**, **pembukuan**, atau **pembuat website ini**.";
+  } else if (/(makasih|terima kasih|thanks|oke|mantap|siap)/.test(low) && low.length < 28) {
+    reply = "Sama-sama! Senang bisa membantu. Jika ada pertanyaan lain seputar **Double's Coffee**, langsung ketik saja di sini ya!";
+  } else {
+    let best = null, bestScore = 0;
+    const words = low.split(/[^a-z0-9.]+/).filter(w => w.length >= 2);
+    MAY_KB.forEach(item => {
+      let sc = 0;
+      item.keys.forEach(k => {
+        if (low.includes(k)) sc += k.length * 2;
+        words.forEach(w => { if (k.includes(w) && w.length >= 3) sc += w.length; });
+      });
+      if (sc > bestScore) { bestScore = sc; best = item; }
+    });
+    reply = (best && bestScore >= 4)
+      ? "**" + best.q + "**\n" + best.a
+      : "Saya siap membantu! Coba tanyakan dengan kata kunci seperti: **cara pesan**, **siapa pembuat & desainer**, **dibuat dengan teknologi apa**, **tambah kategori**, **QRIS**, **tunai**, **promo & voucher**, **pembukuan & cek struk**, **download Excel**, atau **reset data**.";
+  }
   mayChatHistory.push({ from: "bot", text: reply });
   renderMayChat();
 };
-
-
 window.openGearSub = (sub, title) => {
   gearState = "sub";
   document.getElementById("gearHomeGrid").style.display = "none";
@@ -2300,7 +2392,7 @@ window.addEventListener("hashchange", () => { if (isAdmUrl()) openAdminFloat(); 
 if (isAdmUrl()) openAdminFloat();
 renderMenu();
 
-const APP_VER = "195";
+const APP_VER = "196";
 async function checkAppUpdate() {
   try {
     const res = await fetch("version.json?t=" + Date.now(), { cache: "no-store" });
