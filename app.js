@@ -2085,10 +2085,23 @@ window.tapDelPin = (el) => {
   if (el) { el.classList.add("key-lit"); setTimeout(() => el.classList.remove("key-lit"), 85); }
   delPin();
 };
+const welcomeAudio = new Audio("musik3.mp3?v=197");
+welcomeAudio.preload = "auto";
+welcomeAudio.volume = 1.0;
+function playWelcomeSound() {
+  try {
+    welcomeAudio.muted = false;
+    welcomeAudio.volume = 1.0;
+    welcomeAudio.currentTime = 0;
+    welcomeAudio.play().catch(() => {});
+  } catch (e) {}
+}
 window.pressPin = (d) => {
   if (checkLockState() || enteredPin.length >= 4) return;
   enteredPin += d; updateDots();
-  if (enteredPin.length === 4) setTimeout(() => {
+  if (enteredPin.length === 4) {
+    try { welcomeAudio.muted = true; welcomeAudio.play().then(() => { welcomeAudio.pause(); welcomeAudio.currentTime = 0; welcomeAudio.muted = false; }).catch(() => {}); } catch (e) {}
+    setTimeout(() => {
     if (enteredPin === CURRENT_PIN) {
       localStorage.removeItem("dc_pin_fails"); localStorage.removeItem("dc_pin_lock_until");
       sessionStorage.setItem("dc_unlocked", "1");
@@ -2097,12 +2110,12 @@ window.pressPin = (d) => {
           document.documentElement.classList.remove("is-admin-boot");
           document.getElementById("pinFloat").classList.remove("open");
           document.getElementById("adminFloat").classList.add("open");
-          showToast("Selamat datang, Kasir Double's Coffee");
+          playWelcomeSound(); showToast("Selamat datang, Kasir Double's Coffee");
         });
       } else {
         document.getElementById("pinFloat").classList.remove("open");
         document.getElementById("adminFloat").classList.add("open");
-        showToast("Selamat datang, Kasir Double's Coffee");
+        playWelcomeSound(); showToast("Selamat datang, Kasir Double's Coffee");
       }
     } else {
       const fails = parseInt(localStorage.getItem("dc_pin_fails") || "0", 10) + 1;
@@ -2114,6 +2127,7 @@ window.pressPin = (d) => {
       setTimeout(() => { dots.classList.remove("shake"); enteredPin = ""; updateDots(); }, 380);
     }
   }, 140);
+  }
 };
 window.delPin = () => { enteredPin = enteredPin.slice(0, -1); updateDots(); };
 window.saveNewPin = async () => {
@@ -2392,7 +2406,7 @@ window.addEventListener("hashchange", () => { if (isAdmUrl()) openAdminFloat(); 
 if (isAdmUrl()) openAdminFloat();
 renderMenu();
 
-const APP_VER = "196";
+const APP_VER = "197";
 async function checkAppUpdate() {
   try {
     const res = await fetch("version.json?t=" + Date.now(), { cache: "no-store" });
