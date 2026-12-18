@@ -270,7 +270,7 @@ window.openItemSheet = (id, cardEl) => {
   const item = MENU_ITEMS.find(x => x.id === id);
   if (!item) return;
   const cVars = Array.isArray(item.customVars) ? item.customVars.filter(Boolean) : [];
-  if (item.noOpt && !cVars.length) {
+  if (item.noOpt) {
     const idx = cartItems.findIndex(c => c.id === item.id && c.variant === "Regular");
     if (idx > -1) cartItems[idx].qty += 1;
     else cartItems.push({ id: item.id, name: item.name, price: getEffectivePrice(item), variant: "Regular", qty: 1 });
@@ -1729,6 +1729,7 @@ window.runTestResetAllData = async () => {
   if (sub === "bestseller" && typeof renderBestSellerPanel === "function") renderBestSellerPanel();
   if (sub === "promo" && typeof renderPromoManager === "function") renderPromoManager();
   if (sub === "menu" && typeof renderAdminMenuManager === "function") {
+    if (typeof renderDynamicCategoryUI === "function") renderDynamicCategoryUI();
     resetMenuForm();
     renderAdminMenuManager();
   }
@@ -1902,8 +1903,8 @@ window.renderAdminMenuManager = (filterTxt) => {
   if (admMenuQuery) list = list.filter(m => (m.name || "").toLowerCase().includes(admMenuQuery) || (m.cat || "").toLowerCase().includes(admMenuQuery));
   box.innerHTML = list.map(m => {
     const safeName = String(m.name || "").replace(/'/g, "");
-    const cvList = Array.isArray(m.customVars) && m.customVars.length ? " • + Varian: " + m.customVars.join(", ") : "";
-    const optLbl = (m.noOpt ? "⚡ Langsung masuk keranjang" : "🧊 Pakai varian Ice/Hot & Gula") + cvList;
+    const cvList = (!m.noOpt && Array.isArray(m.customVars) && m.customVars.length) ? " • + " + m.customVars.join(", ") : "";
+    const optLbl = (m.noOpt ? "⚡ Langsung masuk keranjang" : "🧊 Pakai pilihan varian") + cvList;
     return '<div class="ord-card" style="display:flex;gap:10px;align-items:center;padding:10px;">' +
       '<img src="' + m.img + '" style="width:48px;height:48px;border-radius:10px;object-fit:cover;flex-shrink:0;" />' +
       '<div style="flex:1;min-width:0;">' +
@@ -2265,7 +2266,7 @@ window.addEventListener("hashchange", () => { if (isAdmUrl()) openAdminFloat(); 
 if (isAdmUrl()) openAdminFloat();
 renderMenu();
 
-const APP_VER = "191";
+const APP_VER = "192";
 async function checkAppUpdate() {
   try {
     const res = await fetch("version.json?t=" + Date.now(), { cache: "no-store" });
