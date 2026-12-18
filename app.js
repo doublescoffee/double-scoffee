@@ -1407,22 +1407,70 @@ window.executeBookCSVDownload = () => {
   closeModal();
   const list = getBookOrders();
   if (!list.length) return showToast("Belum ada data untuk diunduh");
-  let csv = "REKAP PER PRODUK & VARIAN\nProduk / Varian,Jumlah Terjual,Total Uang\n";
-  const vm = {};
-  list.forEach(o => (o.items || []).forEach(it => {
-    const k = String(it.name || "").replace(" (Regular)", "");
-    if (!vm[k]) vm[k] = { q: 0, a: 0 };
-    vm[k].q += Number(it.qty || 0);
-    vm[k].a += Number(it.price || 0) * Number(it.qty || 0);
-  }));
-  Object.entries(vm).sort((a, b) => b[1].q - a[1].q).forEach(([k, v]) => { csv += '"' + k + '",' + v.q + ',' + v.a + "\n"; });
-  csv += "\nRINCIAN TRANSAKSI MASUK\nOrderID,Waktu,Pemesan,Meja,Metode,Total\n";
-  list.forEach(o => { csv += o.orderId + ',"' + fmtWIB(o.createdAt, true) + '","' + (o.customerName || "Pelanggan") + '",' + o.table + ',' + o.method + ',' + o.total + "\n"; });
+  let totUang = 0, totCash = 0, totQris = 0, totQtyAll = 0;
+  const catsOrder = ["Coffee", "Non-Coffee", "Food", "Angkringan"];
+  const catMap = {};
+  catsOrder.forEach(c => { catMap[c] = { q: 0, a: 0, vars: {} }; });
+  list.forEach(o => {
+    const t = Number(o.total || 0);
+    totUang += t;
+    if (o.method === "QRIS") totQris += t; else totCash += t;
+    (o.items || []).forEach(it => {
+      const q = Number(it.qty || 0);
+      const lineAmt = Number(it.price || 0) * q;
+      totQtyAll += q;
+      const k = String(it.name || "").replace(" (Regular)", "");
+      const baseName = k.split(" (")[0].trim();
+      const found = MENU_ITEMS.find(m => m.name === baseName);
+      const cName = (found && catMap[found.cat]) ? found.cat : "Coffee";
+      catMap[cName].q += q;
+      catMap[cName].a += lineAmt;
+      if (!catMap[cName].vars[k]) catMap[cName].vars[k] = { q: 0, a: 0 };
+      catMap[cName].vars[k].q += q;
+      catMap[cName].vars[k].a += lineAmt;
+    });
+  });
+  const qRp = (n) => '"' + rp(n) + '"';
+  const esc = (v) => '"' + String(v || "").replace(/"/g, '""') + '"';
+  let csv = "\uFEFFsep=,\n";
+  csv += "LAPORAN PEMBUKUAN DOUBLE'S COFFEE\n";
+  csv += "Periode Laporan," + esc(activeBookPeriod.toUpperCase()) + "\n";
+  csv += "Waktu Unduh (WIB)," + esc(fmtWIB(new Date().toISOString(), true)) + "\n";
+  csv += "Total Transaksi Lunas," + esc(list.length + " Struk") + "\n";
+  csv += "Uang Masuk Cash / Tunai," + qRp(totCash) + "\n";
+  csv += "Uang Masuk QRIS," + qRp(totQris) + "\n";
+  csv += "GRAND TOTAL UANG MASUK," + qRp(totUang) + "\n\n";
+
+  csv += "1. REKAP UANG MASUK PER KATEGORI\n";
+  csv += "Kategori,Jumlah Terjual,Total Uang Masuk\n";
+  catsOrder.forEach(c => {
+    csv += esc(c) + "," + catMap[c].q + "," + qRp(catMap[c].a) + "\n";
+  });
+  csv += "TOTAL KATEGORI," + totQtyAll + "," + qRp(totUang) + "\n\n";
+
+  csv += "2. RINCIAN TERJUAL PER PRODUK & VARIAN\n";
+  csv += "Kategori,Produk & Varian,Jumlah Terjual,Total Uang\n";
+  catsOrder.forEach(c => {
+    Object.entries(catMap[c].vars).sort((a, b) => b[1].q - a[1].q).forEach(([k, v]) => {
+      csv += esc(c) + "," + esc(k) + "," + v.q + "," + qRp(v.a) + "\n";
+    });
+  });
+  csv += "TOTAL SELURUH VARIAN,-," + totQtyAll + "," + qRp(totUang) + "\n\n";
+
+  csv += "3. RIWAYAT TRANSAKSI MASUK\n";
+  csv += "No,Kode Order,Waktu (WIB),Pemesan,Meja,Metode Bayar,Total Bayar\n";
+  const sortedList = [...list].sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0));
+  sortedList.forEach((o, idx) => {
+    const mLabel = o.method === "QRIS" ? "QRIS" : "Cash / Tunai";
+    csv += (idx + 1) + "," + esc("#" + o.orderId) + "," + esc(fmtWIB(o.createdAt, true)) + "," + esc(o.customerName || "Pelanggan") + "," + esc(o.table) + "," + esc(mLabel) + "," + qRp(o.total) + "\n";
+  });
+  csv += "GRAND TOTAL TRANSAKSI,,,,,," + qRp(totUang) + "\n";
+
   const a = document.createElement("a");
   a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8;" }));
   a.download = "Pembukuan-DoublesCoffee-" + activeBookPeriod + ".csv";
   a.click();
-  showToast("✅ File Excel (.CSV) sedang diunduh!");
+  showToast("✅ Laporan Excel (.CSV) rapi berhasil diunduh!");
 };
 window.downloadBookCSV = () => {
   const list = getBookOrders();
@@ -2074,7 +2122,7 @@ window.addEventListener("hashchange", () => { if (isAdmUrl()) openAdminFloat(); 
 if (isAdmUrl()) openAdminFloat();
 renderMenu();
 
-const APP_VER = "184";
+const APP_VER = "185";
 async function checkAppUpdate() {
   try {
     const res = await fetch("version.json?t=" + Date.now(), { cache: "no-store" });
