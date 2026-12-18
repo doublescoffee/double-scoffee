@@ -58,11 +58,81 @@ onValue(ref(db, "menus"), (snap) => {
     return;
   }
   MENU_ITEMS = Object.values(val);
+  if (typeof renderDynamicCategoryUI === "function") renderDynamicCategoryUI();
   renderMenu();
   if (typeof renderAdminMenuManager === "function") renderAdminMenuManager();
 });
 
 let cartItems = [], activeCat = "All";
+const BASE_CATS = ["Coffee", "Non-Coffee", "Food", "Angkringan"];
+let CUSTOM_CATS = [];
+function getAllCategories() {
+  const fromMenus = (MENU_ITEMS || []).map(m => String(m.cat || "").trim()).filter(Boolean);
+  return [...new Set([...BASE_CATS, ...CUSTOM_CATS, ...fromMenus])];
+}
+window.renderDynamicCategoryUI = () => {
+  const allCats = getAllCategories();
+  // 1. Update tab kategori di atas Dashboard Produk (#catTabs)
+  const nav = document.getElementById("catTabs");
+  if (nav) {
+    if (activeCat !== "All" && !allCats.includes(activeCat)) activeCat = "All";
+    nav.innerHTML = ['All', ...allCats].map(c =>
+      '<button type="button" class="cat-btn ' + (activeCat === c ? 'active' : '') + '" data-cat="' + c.replace(/"/g, '&quot;') + '" onclick="selectFrontCat(this.dataset.cat)">' + c + '</button>'
+    ).join("");
+  }
+  // 2. Update isi dropdown KATEGORI di editor Menu & Foto (#menuCatDrop)
+  const drop = document.getElementById("menuCatDrop");
+  const curVal = document.getElementById("menuCatInp")?.value || "Coffee";
+  if (drop) {
+    drop.innerHTML = allCats.map((c, idx) => {
+      const act = c === curVal;
+      const bdr = idx < allCats.length - 1 ? "border-bottom:1px solid var(--line);" : "";
+      const bg = act ? "background:var(--espresso);color:var(--bg);" : "background:var(--surface);color:var(--ink);";
+      return '<div class="mcat-opt" data-val="' + c.replace(/"/g, '&quot;') + '" onclick="pickMenuCat(this.dataset.val)" style="padding:10px 12px;font-size:13px;font-weight:600;cursor:pointer;' + bdr + bg + '">' + c + '</div>';
+    }).join("");
+  }
+  // 3. Update daftar chip kategori kustom yang bisa dihapus di Kelola Menu & Foto
+  const chipBox = document.getElementById("customCatChips");
+  if (chipBox) {
+    chipBox.innerHTML = CUSTOM_CATS.map((c, i) =>
+      '<span style="display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:999px;background:var(--roast);color:#FFF;font-size:11.5px;font-weight:700;">' +
+      c + '<button type="button" onclick="removeCustomCategory(' + i + ')" style="background:none;border:none;color:#FFF;font-weight:800;cursor:pointer;font-size:12px;padding:0 2px;">✕</button></span>'
+    ).join("");
+  }
+};
+window.selectFrontCat = (c) => {
+  activeCat = c || "All";
+  renderDynamicCategoryUI();
+  renderMenu();
+};
+window.addCustomCategory = async () => {
+  const inp = document.getElementById("newCatInp");
+  const raw = String(inp?.textContent || "").trim();
+  if (!raw) return showToast("Ketik nama kategori baru dulu");
+  const exists = getAllCategories().some(x => x.toLowerCase() === raw.toLowerCase());
+  if (exists) return showToast("Kategori '" + raw + "' sudah ada");
+  const next = [...CUSTOM_CATS, raw];
+  await set(ref(db, "settings/customCats"), next);
+  CUSTOM_CATS = next;
+  if (inp) inp.textContent = "";
+  renderDynamicCategoryUI();
+  pickMenuCat(raw);
+  showToast("✅ Kategori '" + raw + "' ditambahkan & aktif!");
+};
+window.removeCustomCategory = async (idx) => {
+  const removed = CUSTOM_CATS[idx];
+  const next = CUSTOM_CATS.filter((_, i) => i !== idx);
+  await set(ref(db, "settings/customCats"), next);
+  CUSTOM_CATS = next;
+  renderDynamicCategoryUI();
+  if (removed) showToast("Kategori '" + removed + "' dihapus");
+};
+onValue(ref(db, "settings/customCats"), (snap) => {
+  const v = snap.val();
+  CUSTOM_CATS = Array.isArray(v) ? v.filter(Boolean) : (v ? Object.values(v).filter(Boolean) : []);
+  renderDynamicCategoryUI();
+});
+
 const rp = (n) => "Rp" + Number(n || 0).toLocaleString("id-ID");
 const plusSvg = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>`;
 
@@ -1345,7 +1415,7 @@ window.renderBookkeeping = () => {
   if (!sumEl || !catEl) return;
   const list = getBookOrders();
   let totUang = 0, totCash = 0, totQris = 0, totQtyAll = 0;
-  const catsOrder = ["Coffee", "Non-Coffee", "Food", "Angkringan"];
+  const catsOrder = typeof getAllCategories === "function" ? getAllCategories() : ["Coffee", "Non-Coffee", "Food", "Angkringan"];
   const catMap = {};
   catsOrder.forEach(c => { catMap[c] = { qty: 0, amt: 0, vars: {} }; });
   list.forEach(o => {
@@ -1423,7 +1493,7 @@ window.executeBookCSVDownload = () => {
   const list = getBookOrders();
   if (!list.length) return showToast("Belum ada data untuk diunduh");
   let totUang = 0, totCash = 0, totQris = 0, totQtyAll = 0;
-  const catsOrder = ["Coffee", "Non-Coffee", "Food", "Angkringan"];
+  const catsOrder = typeof getAllCategories === "function" ? getAllCategories() : ["Coffee", "Non-Coffee", "Food", "Angkringan"];
   const catMap = {};
   catsOrder.forEach(c => { catMap[c] = { q: 0, a: 0, vars: {} }; });
   list.forEach(o => {
@@ -2195,7 +2265,7 @@ window.addEventListener("hashchange", () => { if (isAdmUrl()) openAdminFloat(); 
 if (isAdmUrl()) openAdminFloat();
 renderMenu();
 
-const APP_VER = "190";
+const APP_VER = "191";
 async function checkAppUpdate() {
   try {
     const res = await fetch("version.json?t=" + Date.now(), { cache: "no-store" });
