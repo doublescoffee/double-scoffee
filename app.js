@@ -1207,6 +1207,9 @@ window.closeHelpPage = () => {
 function renderMayFaqChips() {
   const faqBox = document.getElementById("mayFaqList");
   if (!faqBox) return;
+  faqBox.style.display = "flex";
+  faqBox.style.flexDirection = "column";
+  faqBox.style.gap = "7px";
   const quickTopics = [
     "Cara pesan menu?",
     "Siapa pembuat & desainer web ini?",
@@ -1216,7 +1219,8 @@ function renderMayFaqChips() {
     "Cara atur promo & voucher?"
   ];
   faqBox.innerHTML = quickTopics.map(t =>
-    '<button type="button" data-q="' + t.replace(/"/g, '&quot;') + '" onclick="askMayBot(this.dataset.q)" style="text-align:left;padding:7px 11px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--espresso);font-size:11.5px;font-weight:700;cursor:pointer;">💬 ' + t + '</button>'
+    '<button type="button" data-q="' + t.replace(/"/g, '&quot;') + '" onclick="askMayBot(this.dataset.q)" style="display:flex;justify-content:space-between;align-items:center;width:100%;text-align:left;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--espresso);font-size:12px;font-weight:700;cursor:pointer;gap:8px;">' +
+    '<span>💬 ' + t + '</span><span style="color:var(--roast);font-size:15px;font-weight:800;line-height:1;">›</span></button>'
   ).join("");
 }
 function renderMayChat() {
@@ -2406,7 +2410,7 @@ window.addEventListener("hashchange", () => { if (isAdmUrl()) openAdminFloat(); 
 if (isAdmUrl()) openAdminFloat();
 renderMenu();
 
-const APP_VER = "197";
+const APP_VER = "198";
 async function checkAppUpdate() {
   try {
     const res = await fetch("version.json?t=" + Date.now(), { cache: "no-store" });
