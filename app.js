@@ -1798,7 +1798,8 @@ window.saveMenuItem = async () => {
   const existing = editId ? MENU_ITEMS.find(x => x.id === editId) : null;
   const id = editId || ("m_" + Date.now().toString().slice(-6));
   const img = pendingMenuPhotoData || (forceResetPhotoToSvg || !existing ? svgThumb("#E6D8C8", name.slice(0, 14)) : existing.img);
-  const payload = { id, name, price, cat, noOpt: !useOpt, img, customVars: [...pendingCustomVars] };
+  const createdAt = existing?.createdAt || (editId ? 0 : Date.now());
+  const payload = { id, name, price, cat, noOpt: !useOpt, img, customVars: [...pendingCustomVars], createdAt };
   if (existing && existing.defTemp) payload.defTemp = existing.defTemp;
   await set(ref(db, "menus/" + id), payload);
   showToast(editId ? "Perubahan menu disimpan!" : "Menu baru ditambahkan!");
@@ -1826,7 +1827,8 @@ window.renderAdminMenuManager = (filterTxt) => {
   const box = document.getElementById("adminMenuList");
   if (!box) return;
   const catRank = { "Coffee": 1, "Non-Coffee": 2, "Food": 3, "Angkringan": 4 };
-  let list = [...MENU_ITEMS].sort((a, b) => (catRank[a.cat] || 9) - (catRank[b.cat] || 9) || (a.id || "").localeCompare(b.id || ""));
+  const isNewRank = (x) => Number(x.createdAt || 0) || (String(x.id || "").startsWith("m_") ? 1 : 0);
+  let list = [...MENU_ITEMS].sort((a, b) => (isNewRank(b) - isNewRank(a)) || (catRank[a.cat] || 9) - (catRank[b.cat] || 9) || (a.id || "").localeCompare(b.id || ""));
   if (admMenuQuery) list = list.filter(m => (m.name || "").toLowerCase().includes(admMenuQuery) || (m.cat || "").toLowerCase().includes(admMenuQuery));
   box.innerHTML = list.map(m => {
     const safeName = String(m.name || "").replace(/'/g, "");
@@ -2193,7 +2195,7 @@ window.addEventListener("hashchange", () => { if (isAdmUrl()) openAdminFloat(); 
 if (isAdmUrl()) openAdminFloat();
 renderMenu();
 
-const APP_VER = "189";
+const APP_VER = "190";
 async function checkAppUpdate() {
   try {
     const res = await fetch("version.json?t=" + Date.now(), { cache: "no-store" });
