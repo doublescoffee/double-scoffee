@@ -1448,6 +1448,14 @@ window.cleanStorageAction = async (mode) => {
     renderStorageManager(); return showToast("✅ " + opt + " foto menu berhasil dikompres ringan!");
   }
 };
+window.forceManualAppUpdate = async () => {
+  showToast("Memeriksa & menyegarkan versi terbaru...");
+  try {
+    if ("caches" in window) { const ks = await caches.keys(); for (const k of ks) await caches.delete(k); }
+    if ("serviceWorker" in navigator) { const rs = await navigator.serviceWorker.getRegistrations(); for (const r of rs) await r.update(); }
+  } catch {}
+  setTimeout(() => { location.replace(location.pathname + "?v=" + Date.now() + (location.hash || "#admin")); }, 450);
+};
 window.openGearSub = (sub, title) => {
   gearState = "sub";
   document.getElementById("gearHomeGrid").style.display = "none";
@@ -2576,7 +2584,7 @@ window.addEventListener("hashchange", () => { if (isAdmUrl()) openAdminFloat(); 
 if (isAdmUrl()) openAdminFloat();
 renderMenu();
 
-const APP_VER = "202";
+const APP_VER = "204";
 async function checkAppUpdate() {
   try {
     const res = await fetch("version.json?t=" + Date.now(), { cache: "no-store" });
