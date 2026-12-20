@@ -1479,6 +1479,7 @@ window.showFloatingTipBanner = (tip, badgeTxt) => {
   clearTimeout(window._dcTipTimer);
   window._dcTipTimer = setTimeout(() => el.classList.remove("show"), 8200);
 };
+window.testCafeTipNow = () => triggerCafeTipNotification("TIPS KASIR • DOUBLES COFFEE", false);
 window.triggerCafeTipNotification = async (slotLabel, forceSysOnly) => {
   const last = Number(localStorage.getItem("dc_last_tip_idx") || "-1");
   let idx = Math.floor(Math.random() * CAFE_OWNER_TIPS.length);
@@ -2684,7 +2685,7 @@ window.addEventListener("hashchange", () => { if (isAdmUrl()) openAdminFloat(); 
 if (isAdmUrl()) openAdminFloat();
 renderMenu();
 
-const APP_VER = "210";
+const APP_VER = "211";
 async function checkAppUpdate() {
   try {
     const res = await fetch("version.json?t=" + Date.now(), { cache: "no-store" });
