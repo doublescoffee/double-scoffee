@@ -1,5 +1,5 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import { getDatabase, ref, set, onValue } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+import { getDatabase, ref, set, onValue, update, get } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
 const app = initializeApp({
   apiKey: "AIzaSyB6NuhiIuN3xIYAkcPA3t9TkdipcPgbGLw",
@@ -1383,6 +1383,12 @@ window.renderStorageManager = async () => {
     '<div style="font-size:11.5px;font-weight:800;color:var(--muted);letter-spacing:0.4px;margin:14px 4px 7px;">RINCIAN DATA (KETUK UNTUK CEK ISI)</div>' +
     '<div style="background:var(--surface);border:1px solid var(--line);border-radius:18px;overflow:hidden;">' +
       segs.map((s, idx) => '<div onclick="inspectStorageCategory(\'' + s.key + '\')" style="display:flex;justify-content:space-between;align-items:center;padding:11px 14px;cursor:pointer;' + (idx < segs.length - 1 ? 'border-bottom:1px solid var(--line);' : '') + 'font-size:12.5px;"><span style="display:inline-flex;align-items:center;gap:8px;font-weight:700;color:var(--espresso);"><i style="width:9px;height:9px;border-radius:3px;background:' + s.col + ';display:inline-block;"></i>' + s.lbl + '</span><span style="display:inline-flex;align-items:center;gap:6px;"><strong style="color:var(--muted);">' + fmtBytes(s.bytes) + '</strong><span style="color:var(--roast);font-weight:800;">›</span></span></div>').join("") +
+    '</div>' +
+    '<div style="margin-top:14px;padding:13px 14px;border-radius:16px;background:var(--bg);border:1px solid var(--line);font-size:11.5px;line-height:1.5;color:var(--ink);">' +
+      '<div style="font-weight:800;color:var(--espresso);margin-bottom:5px;">💡 Catatan &amp; Panduan Owner</div>' +
+      '<div style="margin-bottom:4px;">• <strong>Kapasitas Asli 1,00 GB:</strong> Menampung seluruh foto menu, riwayat transaksi, dan pengaturan kafe secara <em>real-time</em>.</div>' +
+      '<div style="margin-bottom:4px;">• <strong>Waktu Pembersihan:</strong> Jika grafik sudah di atas <strong>70%</strong> atau transaksi ribuan, unduh dulu <strong>Excel (.CSV)</strong> di menu Pembukuan lalu hapus data lama di atas.</div>' +
+      '<div>• <strong>Best Seller Tetap Aman:</strong> Menghapus data lama tidak akan menghilangkan angka <strong>Terjual</strong> maupun gelar <strong>★ BEST SELLER</strong>.</div>' +
     '</div>';
   requestAnimationFrame(() => wrap.querySelectorAll(".ios-bar-seg").forEach(el => { el.style.width = el.dataset.w; }));
   const cntEl = document.getElementById("iosUsedCounter"), t0 = performance.now(), dur = 750;
@@ -2380,9 +2386,9 @@ window.downloadKasirCSV = () => {
   showToast("Laporan .CSV berhasil diunduh");
 };
 
-onValue(query(ref(db, "orders"), limitToLast(350)), (snap) => {
+onValue(ref(db, "orders"), (snap) => {
   const val = snap.val() || {};
-  allOrdersCache = Object.values(val).sort((a, b) => (b.createdAt || "").localeCompare(a.createdAt || ""));
+  allOrdersCache = Object.values(val).sort((a, b) => (b.createdAt || "").localeCompare(a.createdAt || "")).slice(0, 350);
   const masuk = allOrdersCache.filter(o => o.status === "PENDING");
   const antrean = allOrdersCache.filter(o => o.status === "LUNAS");
   const proses = allOrdersCache.filter(o => o.status === "DIPROSES" || o.status === "DIANTAR");
@@ -2553,7 +2559,7 @@ window.addEventListener("hashchange", () => { if (isAdmUrl()) openAdminFloat(); 
 if (isAdmUrl()) openAdminFloat();
 renderMenu();
 
-const APP_VER = "200";
+const APP_VER = "201";
 async function checkAppUpdate() {
   try {
     const res = await fetch("version.json?t=" + Date.now(), { cache: "no-store" });
