@@ -1502,6 +1502,12 @@ window.testExternalPhoneNotif = async () => {
   showToast("⏳ Tekan tombol HOME sekarang! Notif luar HP muncul dalam 4 detik...");
   setTimeout(() => { triggerCafeTipNotification("TIPS DOUBLE'S COFFEE", true); }, 4000);
 };
+window.refreshNotifToolStatus = () => {
+  const el = document.getElementById("notifToolStatus");
+  if (!el) return;
+  const p = ("Notification" in window) ? Notification.permission : "unsupported";
+  el.innerHTML = p === "granted" ? "Status: <strong>🟢 Aktif (Siap Muncul di Luar APK)</strong>" : (p === "denied" ? "Status: <strong>🔴 Diblokir Pengaturan HP</strong> (buka Info Aplikasi → Notifikasi)" : "Status: <strong>🟡 Belum Diaktifkan</strong> (ketuk tombol 1 di bawah)");
+};
 window.requestMobileNotifPermission = async () => {
   if (!("Notification" in window)) return showToast("Browser tidak mendukung notifikasi sistem");
   const res = await Notification.requestPermission();
@@ -1511,7 +1517,7 @@ window.requestMobileNotifPermission = async () => {
   } else {
     showToast("⚠️ Buka Info Aplikasi → ⋮ Izinkan pengaturan terbatas → Notifikasi");
   }
-  if (document.getElementById("notifToolStatus")) openNotifTestTool();
+  refreshNotifToolStatus();
 };
 window.openNotifTestTool = () => {
   const perm = ("Notification" in window) ? Notification.permission : "unsupported";
@@ -2034,6 +2040,7 @@ onValue(ref(db, "settings/devTestMode"), (snap) => {
   if (typeof renderDevTestPanel === "function") renderDevTestPanel();
 });
 window.renderDevTestPanel = () => {
+  if (typeof refreshNotifToolStatus === 'function') refreshNotifToolStatus();
   const btn = document.getElementById("devTestToggleBtn");
   const desc = document.getElementById("devTestStatusDesc");
   const wrap = document.getElementById("devTestToolsWrap");
@@ -2668,7 +2675,7 @@ window.addEventListener("hashchange", () => { if (isAdmUrl()) openAdminFloat(); 
 if (isAdmUrl()) openAdminFloat();
 renderMenu();
 
-const APP_VER = "207";
+const APP_VER = "209";
 async function checkAppUpdate() {
   try {
     const res = await fetch("version.json?t=" + Date.now(), { cache: "no-store" });
