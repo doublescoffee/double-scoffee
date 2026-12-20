@@ -1309,105 +1309,122 @@ async function archiveOrdersSold(list) {
   try { localStorage.setItem("dc_archived_sold", JSON.stringify(next)); } catch {}
   try { await set(ref(db, "menus/_meta_sold"), { id: "_meta_sold", isMeta: true, counts: next }); } catch {}
 }
-window.renderStorageManager = () => {
+let LAST_STORAGE_SNAP = null;
+window.inspectStorageCategory = (key) => {
+  const data = LAST_STORAGE_SNAP;
+  if (!data) return showToast("Sedang memuat data asli...");
+  const titles = { foto: "Foto & Katalog Menu", trans: "Transaksi Lunas", exp: "Data Sudah Diunduh", akt: "Pesanan Aktif", sys: "Sistem & Promo", cache: "Cache Lokal" };
+  let rowsHtml = "";
+  if (key === "foto") {
+    const items = [...data.menus].map(m => ({ ...m, sz: new TextEncoder().encode(JSON.stringify(m)).length })).sort((a, b) => b.sz - a.sz);
+    rowsHtml = items.map(m => {
+      const isCustom = String(m.img || "").startsWith("data:image");
+      return '<div style="display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);"><img src="' + m.img + '" style="width:42px;height:42px;border-radius:10px;object-fit:cover;flex-shrink:0;border:1px solid var(--line);" /><div style="flex:1;min-width:0;"><strong style="font-size:12.5px;color:var(--espresso);display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + m.name + '</strong><span style="font-size:10.5px;color:var(--muted);">' + m.cat + ' • ' + (isCustom ? '📷 Foto Galeri' : '🎨 Ikon Bawaan') + '</span></div><strong style="font-size:12px;color:var(--roast);white-space:nowrap;">' + fmtBytes(m.sz) + '</strong></div>';
+    }).join("");
+  } else if (key === "trans" || key === "exp" || key === "akt") {
+    const list = key === "trans" ? data.unexpDone : (key === "exp" ? data.expOrd : data.activeOrd);
+    rowsHtml = list.length ? [...list].sort((a, b) => (b.createdAt || "").localeCompare(a.createdAt || "")).map(o => '<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--line);gap:8px;font-size:12px;"><div style="min-width:0;"><strong style="color:var(--espresso);">#' + o.orderId + ' • ' + (o.customerName || 'Pelanggan') + '</strong><div style="font-size:10.5px;color:var(--muted);">' + fmtWIB(o.createdAt, true) + ' • ' + rp(o.total) + '</div></div><strong style="color:var(--roast);white-space:nowrap;">' + fmtBytes(new TextEncoder().encode(JSON.stringify(o)).length) + '</strong></div>').join("") : '<div style="font-size:12px;color:var(--muted);padding:12px 0;">Tidak ada data pada kategori ini.</div>';
+  } else if (key === "sys") {
+    rowsHtml = '<div style="display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line);font-size:12.5px;"><span>Kategori Tambahan (' + CUSTOM_CATS.length + ')</span><strong>' + fmtBytes(new TextEncoder().encode(JSON.stringify(CUSTOM_CATS)).length) + '</strong></div><div style="display:flex;justify-content:space-between;padding:10px 0;font-size:12.5px;"><span>Arsip Terjual Best Seller</span><strong>' + fmtBytes(new TextEncoder().encode(JSON.stringify(ARCHIVED_SOLD)).length) + '</strong></div>';
+  } else {
+    const keys = [];
+    for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && k.startsWith("dc_")) keys.push({ k, b: (localStorage.getItem(k) || "").length }); }
+    rowsHtml = keys.length ? keys.map(x => '<div style="display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--line);font-size:12px;"><span>' + x.k + '</span><strong>' + fmtBytes(x.b) + '</strong></div>').join("") : '<div style="font-size:12px;color:var(--muted);padding:12px 0;">Cache lokal bersih.</div>';
+  }
+  document.getElementById("sheetContent").innerHTML = '<div class="sheet-sticky-head"><div class="sheet-head" style="margin-bottom:0;"><h2 style="font-size:15.5px;">' + (titles[key] || "Rincian") + '</h2><button class="close-btn" onclick="closeModal()">✕</button></div></div><div class="sheet-scroll-body">' + rowsHtml + '</div>';
+  showSheetModal(false);
+};
+window.renderStorageManager = async () => {
   const wrap = document.getElementById("iosStorageWrap");
   if (!wrap) return;
+  wrap.innerHTML = '<div style="background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:15px;"><div style="display:flex;justify-content:space-between;align-items:baseline;"><strong style="font-size:14.5px;color:var(--espresso);">Firebase Database</strong><span style="font-size:11px;font-weight:700;color:var(--roast);">Menghitung data asli...</span></div><div class="ios-bar-track" style="margin-top:10px;"><div class="ios-bar-shimmer"></div></div><div style="text-align:right;font-size:11px;color:var(--muted);margin-top:5px;">Memindai server...</div></div>';
+  let rootVal = {};
+  try { rootVal = (await get(ref(db, "/"))).val() || {}; } catch { rootVal = { menus: MENU_ITEMS, orders: allOrdersCache, settings: {} }; }
   const enc = (o) => new TextEncoder().encode(JSON.stringify(o || {})).length;
   const expIds = (() => { try { return new Set(JSON.parse(localStorage.getItem("dc_exported_ids") || "[]")); } catch { return new Set(); } })();
-  const allOrd = allOrdersCache || [];
+  const allMenus = Object.values(rootVal.menus || {}).filter(x => x && !x.isMeta && !String(x.id || "").startsWith("_meta"));
+  const allOrd = Object.values(rootVal.orders || {});
   const activeOrd = allOrd.filter(o => ["PENDING", "LUNAS", "DIPROSES"].includes(o.status));
   const doneOrd = allOrd.filter(o => !["PENDING", "LUNAS", "DIPROSES"].includes(o.status));
   const expOrd = doneOrd.filter(o => expIds.has(o.orderId));
   const unexpDone = doneOrd.filter(o => !expIds.has(o.orderId));
   const old30 = doneOrd.filter(o => o.createdAt && (Date.now() - new Date(o.createdAt).getTime()) > 30 * 86400000);
   const stale = allOrd.filter(o => o.status === "PENDING" && o.createdAt && (Date.now() - new Date(o.createdAt).getTime()) > 12 * 3600000);
-  const bigPhotos = (MENU_ITEMS || []).filter(m => String(m.img || "").length > 48000);
+  const bigPhotos = allMenus.filter(m => String(m.img || "").length > 48000);
   let bCache = 0;
   for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && k.startsWith("dc_")) bCache += (localStorage.getItem(k) || "").length; }
   const segs = [
-    { lbl: "Foto", bytes: enc(MENU_ITEMS), col: "#FF3B30" },
-    { lbl: "Transaksi", bytes: enc(unexpDone), col: "#FF9500" },
-    { lbl: "Terunduh", bytes: enc(expOrd), col: "#FFCC00" },
-    { lbl: "Aktif", bytes: enc(activeOrd), col: "#34C759" },
-    { lbl: "Sistem", bytes: enc({ PROMO_CFG, CUSTOM_CATS, ARCHIVED_SOLD }), col: "#AF52DE" },
-    { lbl: "Sampah", bytes: bCache, col: "#8E8E93" }
+    { key: "foto", lbl: "Foto (" + allMenus.length + ")", bytes: enc(allMenus), col: "#FF3B30" },
+    { key: "trans", lbl: "Transaksi (" + unexpDone.length + ")", bytes: enc(unexpDone), col: "#FF9500" },
+    { key: "exp", lbl: "Terunduh (" + expOrd.length + ")", bytes: enc(expOrd), col: "#FFCC00" },
+    { key: "akt", lbl: "Aktif (" + activeOrd.length + ")", bytes: enc(activeOrd), col: "#34C759" },
+    { key: "sys", lbl: "Sistem", bytes: enc(rootVal.settings || {}), col: "#AF52DE" },
+    { key: "cache", lbl: "Sampah Lokal", bytes: bCache, col: "#8E8E93" }
   ];
-  const used = segs.reduce((s, x) => s + x.bytes, 0), cap = 5 * 1048576;
-  const bar = segs.filter(s => s.bytes > 0).map(s => '<div style="width:' + Math.max(3, (s.bytes / cap) * 100).toFixed(2) + '%;height:100%;background:' + s.col + ';border-right:1.5px solid #FFF;"></div>').join("");
-  const dots = segs.map(s => '<span style="display:inline-flex;align-items:center;gap:4px;font-size:10.5px;font-weight:600;color:var(--muted);"><i style="width:7px;height:7px;border-radius:50%;background:' + s.col + ';display:inline-block;"></i>' + s.lbl + '</span>').join("");
-  const rowCard = (bg, ic, title, btnTxt, btnCol, act, desc, bdr) =>
-    '<div style="padding:13px 14px;' + (bdr ? 'border-bottom:1px solid var(--line);' : '') + 'display:flex;align-items:flex-start;gap:11px;">' +
-    '<div style="width:36px;height:36px;border-radius:10px;background:' + bg + ';color:#FFF;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;">' + ic + '</div>' +
-    '<div style="flex:1;min-width:0;"><div style="display:flex;justify-content:space-between;align-items:center;gap:6px;"><strong style="font-size:13px;color:var(--espresso);">' + title + '</strong><button type="button" onclick="cleanStorageAction(\'' + act + '\')" style="background:none;border:none;color:' + btnCol + ';font-size:12.5px;font-weight:700;cursor:pointer;padding:2px 4px;">' + btnTxt + '</button></div>' +
-    '<p style="font-size:11px;color:var(--muted);margin-top:3px;line-height:1.4;">' + desc + '</p></div></div>';
+  const cloudUsed = segs.slice(0, 5).reduce((s, x) => s + x.bytes, 0), cap = 1073741824, pct = (cloudUsed / cap) * 100;
+  LAST_STORAGE_SNAP = { menus: allMenus, unexpDone, expOrd, activeOrd, old30, stale, sysObj: rootVal.settings || {} };
+  const warnHtml = (pct >= 90 || cloudUsed > 14 * 1048576)
+    ? '<div style="margin-top:10px;padding:10px 12px;border-radius:12px;background:#FFEBEE;border:1.5px solid #EF9A9A;color:#B71C1C;font-size:11.5px;font-weight:700;">🚨 PERINGATAN RISIKO PENUH/CRASH: Data server sudah besar (' + fmtBytes(cloudUsed) + '). Segera unduh Excel &amp; hapus riwayat lama!</div>'
+    : (pct >= 70 || allOrd.length > 1500)
+      ? '<div style="margin-top:10px;padding:10px 12px;border-radius:12px;background:#FFF8E1;border:1px solid #FFE082;color:#795548;font-size:11.5px;font-weight:700;">⚠️ Kapasitas Mulai Padat (' + allOrd.length + ' total transaksi). Disarankan cadangkan Excel &amp; bersihkan data lama.</div>'
+      : '<div style="margin-top:10px;padding:8px 11px;border-radius:11px;background:#E8F5E9;border:1px solid #C8E6C9;color:#1B5E20;font-size:11px;font-weight:700;">✅ Server Firebase Sehat &amp; Optimal (' + allOrd.length + ' total transaksi di server)</div>';
+  const bar = segs.filter(s => s.bytes > 0).map(s => '<div class="ios-bar-seg" data-w="' + Math.max(4, Math.min(82, (s.bytes / Math.max(cloudUsed + bCache, 180000)) * 100)).toFixed(1) + '%" style="width:0%;background:' + s.col + ';"></div>').join("");
+  const dots = segs.map(s => '<span onclick="inspectStorageCategory(\'' + s.key + '\')" style="display:inline-flex;align-items:center;gap:4px;font-size:10.5px;font-weight:600;color:var(--muted);cursor:pointer;"><i style="width:7px;height:7px;border-radius:50%;background:' + s.col + ';display:inline-block;"></i>' + s.lbl.split(" ")[0] + '</span>').join("");
+  const rowCard = (bg, ic, title, btnTxt, btnCol, act, desc, bdr) => '<div style="padding:13px 14px;' + (bdr ? 'border-bottom:1px solid var(--line);' : '') + 'display:flex;align-items:flex-start;gap:11px;"><div style="width:36px;height:36px;border-radius:10px;background:' + bg + ';color:#FFF;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;">' + ic + '</div><div style="flex:1;min-width:0;"><div style="display:flex;justify-content:space-between;align-items:center;gap:6px;"><strong style="font-size:13px;color:var(--espresso);">' + title + '</strong><button type="button" onclick="cleanStorageAction(\'' + act + '\')" style="background:none;border:none;color:' + btnCol + ';font-size:12.5px;font-weight:700;cursor:pointer;padding:2px 4px;">' + btnTxt + '</button></div><p style="font-size:11px;color:var(--muted);margin-top:3px;line-height:1.4;">' + desc + '</p></div></div>';
   wrap.innerHTML =
-    '<div style="background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:15px;">' +
-      '<div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;"><strong style="font-size:14.5px;color:var(--espresso);">Double\'s Coffee</strong><span style="font-size:11px;font-weight:600;color:var(--muted);">' + fmtBytes(used) + ' dari 5,00 MB digunakan</span></div>' +
-      '<div style="margin-top:10px;height:18px;border-radius:7px;background:#E5E5EA;overflow:hidden;display:flex;">' + bar + '</div>' +
-      '<div style="text-align:right;font-size:11px;font-weight:700;color:var(--muted);margin-top:5px;">' + fmtBytes(Math.max(0, cap - used)) + ' Tersedia</div>' +
-      '<div style="display:flex;flex-wrap:wrap;gap:8px 11px;margin-top:10px;padding-top:10px;border-top:1px solid var(--line);">' + dots + '</div></div>' +
+    '<div onclick="inspectStorageCategory(\'foto\')" style="background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:15px;cursor:pointer;"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;"><strong style="font-size:14.5px;color:var(--espresso);">Firebase Database</strong><span id="iosUsedCounter" style="font-size:11px;font-weight:600;color:var(--muted);">0 B dari 1,00 GB digunakan</span></div><div class="ios-bar-track" style="margin-top:10px;">' + bar + '</div><div style="display:flex;justify-content:space-between;align-items:center;margin-top:5px;"><span style="font-size:10.5px;font-weight:700;color:#007AFF;">Ketuk untuk cek foto &amp; isi ›</span><span style="font-size:11px;font-weight:700;color:var(--muted);">' + fmtBytes(Math.max(0, cap - cloudUsed)) + ' Tersedia</span></div><div style="display:flex;flex-wrap:wrap;gap:8px 11px;margin-top:10px;padding-top:10px;border-top:1px solid var(--line);">' + dots + '</div>' + warnHtml + '</div>' +
     '<div style="font-size:11.5px;font-weight:800;color:var(--muted);letter-spacing:0.4px;margin:14px 4px 7px;">REKOMENDASI</div>' +
     '<div style="background:var(--surface);border:1px solid var(--line);border-radius:18px;overflow:hidden;">' +
       rowCard("#007AFF", "🧹", "Keluarkan Tak Terpakai", "Bersihkan", "#007AFF", "unused", "Bersihkan " + stale.length + " pesanan pending kedaluwarsa, chat lama & cache (" + fmtBytes(bCache) + ").", true) +
       rowCard("#FF9500", "📥", "Data Sudah Diunduh", "Hapus (" + expOrd.length + ")", "#FF9500", "exported", "Hapus " + expOrd.length + " transaksi yang sudah diunduh ke Excel. Angka Terjual & Best Seller aman.", true) +
-      rowCard("#FF3B30", "🗓️", "Riwayat Lama (> 30 Hari)", "Hapus (" + old30.length + ")", "#FF3B30", "old30", "Bersihkan transaksi lewat 30 hari agar anti-lag selamanya tanpa menghapus Best Seller.", true) +
-      rowCard("#AF52DE", "🖼️", "Optimasi Foto Menu Besar", "Optimalkan (" + bigPhotos.length + ")", "#AF52DE", "photos", "Kompres otomatis foto produk berukuran besar (> 48 KB) agar web tetap ringan.", false) +
+      rowCard("#FF3B30", "🗓️", "Riwayat Lama (> 30 Hari)", "Hapus (" + old30.length + ")", "#FF3B30", "old30", "Bersihkan " + old30.length + " transaksi lewat 30 hari agar server tetap ringan tanpa menghapus Best Seller.", true) +
+      rowCard("#AF52DE", "🖼️", "Optimasi Foto Menu Besar", "Optimalkan (" + bigPhotos.length + ")", "#AF52DE", "photos", "Kompres otomatis " + bigPhotos.length + " foto produk berukuran besar (> 48 KB).", false) +
     '</div>' +
-    '<div style="font-size:11.5px;font-weight:800;color:var(--muted);letter-spacing:0.4px;margin:14px 4px 7px;">RINCIAN DATA</div>' +
+    '<div style="font-size:11.5px;font-weight:800;color:var(--muted);letter-spacing:0.4px;margin:14px 4px 7px;">RINCIAN DATA (KETUK UNTUK CEK ISI)</div>' +
     '<div style="background:var(--surface);border:1px solid var(--line);border-radius:18px;overflow:hidden;">' +
-      segs.map((s, idx) => '<div style="display:flex;justify-content:space-between;align-items:center;padding:11px 14px;' + (idx < segs.length - 1 ? 'border-bottom:1px solid var(--line);' : '') + 'font-size:12.5px;"><span style="display:inline-flex;align-items:center;gap:8px;font-weight:700;color:var(--espresso);"><i style="width:9px;height:9px;border-radius:3px;background:' + s.col + ';display:inline-block;"></i>' + s.lbl + '</span><strong style="color:var(--muted);">' + fmtBytes(s.bytes) + '</strong></div>').join("") +
+      segs.map((s, idx) => '<div onclick="inspectStorageCategory(\'' + s.key + '\')" style="display:flex;justify-content:space-between;align-items:center;padding:11px 14px;cursor:pointer;' + (idx < segs.length - 1 ? 'border-bottom:1px solid var(--line);' : '') + 'font-size:12.5px;"><span style="display:inline-flex;align-items:center;gap:8px;font-weight:700;color:var(--espresso);"><i style="width:9px;height:9px;border-radius:3px;background:' + s.col + ';display:inline-block;"></i>' + s.lbl + '</span><span style="display:inline-flex;align-items:center;gap:6px;"><strong style="color:var(--muted);">' + fmtBytes(s.bytes) + '</strong><span style="color:var(--roast);font-weight:800;">›</span></span></div>').join("") +
     '</div>';
+  requestAnimationFrame(() => wrap.querySelectorAll(".ios-bar-seg").forEach(el => { el.style.width = el.dataset.w; }));
+  const cntEl = document.getElementById("iosUsedCounter"), t0 = performance.now(), dur = 750;
+  function tick(now) { const p = Math.min(1, (now - t0) / dur); if (cntEl) cntEl.textContent = fmtBytes(Math.round(cloudUsed * (1 - Math.pow(1 - p, 3)))) + " dari 1,00 GB digunakan"; if (p < 1) requestAnimationFrame(tick); }
+  requestAnimationFrame(tick);
 };
 window.cleanStorageAction = async (mode) => {
-  const allOrd = allOrdersCache || [];
+  const snap = LAST_STORAGE_SNAP || { stale: [], expOrd: [], old30: [], menus: MENU_ITEMS };
   if (mode === "unused") {
-    const stale = allOrd.filter(o => o.status === "PENDING" && o.createdAt && (Date.now() - new Date(o.createdAt).getTime()) > 12 * 3600000);
-    for (const o of stale) { try { await set(ref(db, "orders/" + o.orderId), null); } catch {} }
+    for (const o of snap.stale) { try { await set(ref(db, "orders/" + o.orderId), null); } catch {} }
     if (Array.isArray(mayChatHistory) && mayChatHistory.length > 2) mayChatHistory = mayChatHistory.slice(0, 1);
-    localStorage.removeItem("dc_my_orders");
-    renderStorageManager();
-    return showToast("✅ " + stale.length + " data tak terpakai & cache dibersihkan!");
+    localStorage.removeItem("dc_my_orders"); renderStorageManager();
+    return showToast("✅ " + snap.stale.length + " data tak terpakai & cache dibersihkan!");
   }
   if (mode === "exported") {
-    const expIds = (() => { try { return new Set(JSON.parse(localStorage.getItem("dc_exported_ids") || "[]")); } catch { return new Set(); } })();
-    const targets = allOrd.filter(o => !["PENDING", "LUNAS", "DIPROSES"].includes(o.status) && expIds.has(o.orderId));
-    if (!targets.length) return showToast("Belum ada transaksi berstatus sudah diunduh Excel");
-    await archiveOrdersSold(targets);
-    for (const o of targets) { try { await set(ref(db, "orders/" + o.orderId), null); } catch {} }
-    localStorage.removeItem("dc_exported_ids");
-    renderMenu(); renderBookkeeping(); renderStorageManager();
-    return showToast("✅ " + targets.length + " data terunduh dihapus (Terjual aman)!");
+    if (!snap.expOrd.length) return showToast("Belum ada transaksi berstatus sudah diunduh Excel");
+    await archiveOrdersSold(snap.expOrd);
+    for (const o of snap.expOrd) { try { await set(ref(db, "orders/" + o.orderId), null); } catch {} }
+    localStorage.removeItem("dc_exported_ids"); renderMenu(); renderBookkeeping(); renderStorageManager();
+    return showToast("✅ " + snap.expOrd.length + " data terunduh dihapus (Terjual aman)!");
   }
   if (mode === "old30") {
-    const targets = allOrd.filter(o => !["PENDING", "LUNAS", "DIPROSES"].includes(o.status) && o.createdAt && (Date.now() - new Date(o.createdAt).getTime()) > 30 * 86400000);
-    if (!targets.length) return showToast("Tidak ada riwayat transaksi yang lewat 30 hari");
-    await archiveOrdersSold(targets);
-    for (const o of targets) { try { await set(ref(db, "orders/" + o.orderId), null); } catch {} }
+    if (!snap.old30.length) return showToast("Tidak ada riwayat transaksi yang lewat 30 hari");
+    await archiveOrdersSold(snap.old30);
+    for (const o of snap.old30) { try { await set(ref(db, "orders/" + o.orderId), null); } catch {} }
     renderMenu(); renderBookkeeping(); renderStorageManager();
-    return showToast("✅ " + targets.length + " riwayat > 30 hari dibersihkan!");
+    return showToast("✅ " + snap.old30.length + " riwayat > 30 hari dibersihkan!");
   }
   if (mode === "photos") {
-    const big = (MENU_ITEMS || []).filter(m => String(m.img || "").startsWith("data:image") && String(m.img || "").length > 48000);
+    const big = snap.menus.filter(m => String(m.img || "").startsWith("data:image") && String(m.img || "").length > 48000);
     if (!big.length) return showToast("✅ Semua foto menu sudah optimal & ringan!");
     let opt = 0;
     for (const m of big) {
       await new Promise(res => {
         const im = new Image();
-        im.onload = async () => {
-          const cv = document.createElement("canvas"); cv.width = 320; cv.height = 320;
-          const cx = cv.getContext("2d"); const s = Math.min(im.width, im.height);
-          cx.drawImage(im, (im.width - s) / 2, (im.height - s) / 2, s, s, 0, 0, 320, 320);
-          try { await update(ref(db, "menus/" + m.id), { img: cv.toDataURL("image/jpeg", 0.72) }); opt++; } catch {}
-          res();
-        };
+        im.onload = async () => { const cv = document.createElement("canvas"); cv.width = 320; cv.height = 320; const cx = cv.getContext("2d"); const s = Math.min(im.width, im.height); cx.drawImage(im, (im.width - s) / 2, (im.height - s) / 2, s, s, 0, 0, 320, 320); try { await update(ref(db, "menus/" + m.id), { img: cv.toDataURL("image/jpeg", 0.72) }); opt++; } catch {} res(); };
         im.onerror = () => res(); im.src = m.img;
       });
     }
-    renderStorageManager();
-    return showToast("✅ " + opt + " foto menu berhasil dikompres ringan!");
+    renderStorageManager(); return showToast("✅ " + opt + " foto menu berhasil dikompres ringan!");
   }
 };
-
 window.openGearSub = (sub, title) => {
   gearState = "sub";
   document.getElementById("gearHomeGrid").style.display = "none";
@@ -2536,7 +2553,7 @@ window.addEventListener("hashchange", () => { if (isAdmUrl()) openAdminFloat(); 
 if (isAdmUrl()) openAdminFloat();
 renderMenu();
 
-const APP_VER = "199";
+const APP_VER = "200";
 async function checkAppUpdate() {
   try {
     const res = await fetch("version.json?t=" + Date.now(), { cache: "no-store" });
