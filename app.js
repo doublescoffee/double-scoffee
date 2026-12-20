@@ -1316,6 +1316,12 @@ window.filterInspectorRows = (q) => {
     el.style.display = (!low || (el.dataset.txt || "").includes(low)) ? "flex" : "none";
   });
 };
+window.filterInspectorRows = (q) => {
+  const low = String(q || "").trim().toLowerCase();
+  document.querySelectorAll("#sheetContent .insp-row").forEach(el => {
+    el.style.display = (!low || (el.dataset.txt || "").includes(low)) ? "flex" : "none";
+  });
+};
 window.inspectStorageCategory = (key) => {
   const data = LAST_STORAGE_SNAP;
   if (!data) return showToast("Sedang memuat data asli...");
