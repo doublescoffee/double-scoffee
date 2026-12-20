@@ -1310,6 +1310,12 @@ async function archiveOrdersSold(list) {
   try { await set(ref(db, "menus/_meta_sold"), { id: "_meta_sold", isMeta: true, counts: next }); } catch {}
 }
 let LAST_STORAGE_SNAP = null;
+window.filterInspectorRows = (q) => {
+  const low = String(q || "").trim().toLowerCase();
+  document.querySelectorAll("#sheetContent .insp-row").forEach(el => {
+    el.style.display = (!low || (el.dataset.txt || "").includes(low)) ? "flex" : "none";
+  });
+};
 window.inspectStorageCategory = (key) => {
   const data = LAST_STORAGE_SNAP;
   if (!data) return showToast("Sedang memuat data asli...");
@@ -1319,11 +1325,15 @@ window.inspectStorageCategory = (key) => {
     const items = [...data.menus].map(m => ({ ...m, sz: new TextEncoder().encode(JSON.stringify(m)).length })).sort((a, b) => b.sz - a.sz);
     rowsHtml = items.map(m => {
       const isCustom = String(m.img || "").startsWith("data:image");
-      return '<div style="display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);"><img src="' + m.img + '" style="width:42px;height:42px;border-radius:10px;object-fit:cover;flex-shrink:0;border:1px solid var(--line);" /><div style="flex:1;min-width:0;"><strong style="font-size:12.5px;color:var(--espresso);display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + m.name + '</strong><span style="font-size:10.5px;color:var(--muted);">' + m.cat + ' • ' + (isCustom ? '📷 Foto Galeri' : '🎨 Ikon Bawaan') + '</span></div><strong style="font-size:12px;color:var(--roast);white-space:nowrap;">' + fmtBytes(m.sz) + '</strong></div>';
+      const sTxt = (m.name + " " + m.cat).toLowerCase().replace(/"/g, "");
+      return '<div class="insp-row" data-txt="' + sTxt + '" style="display:flex;align-items:center;gap:9px;padding:8px 0;border-bottom:1px solid var(--line);"><img src="' + m.img + '" style="width:42px;height:42px;border-radius:10px;object-fit:cover;flex-shrink:0;border:1px solid var(--line);" /><div style="flex:1;min-width:0;"><strong style="font-size:12.5px;color:var(--espresso);display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + m.name + '</strong><span style="font-size:10.5px;color:var(--muted);">' + m.cat + ' • ' + (isCustom ? '📷 Galeri' : '🎨 Ikon') + ' • <strong>' + fmtBytes(m.sz) + '</strong></span></div><button type="button" data-mid="' + m.id + '" onclick="closeModal();openGearSub(\'menu\',\'Kelola Menu & Foto\');setTimeout(()=>editMenuItem(this.dataset.mid),60)" style="padding:5px 9px;border-radius:8px;border:1px solid var(--espresso);background:var(--surface);color:var(--espresso);font-size:11px;font-weight:700;cursor:pointer;">Edit</button></div>';
     }).join("");
   } else if (key === "trans" || key === "exp" || key === "akt") {
     const list = key === "trans" ? data.unexpDone : (key === "exp" ? data.expOrd : data.activeOrd);
-    rowsHtml = list.length ? [...list].sort((a, b) => (b.createdAt || "").localeCompare(a.createdAt || "")).map(o => '<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--line);gap:8px;font-size:12px;"><div style="min-width:0;"><strong style="color:var(--espresso);">#' + o.orderId + ' • ' + (o.customerName || 'Pelanggan') + '</strong><div style="font-size:10.5px;color:var(--muted);">' + fmtWIB(o.createdAt, true) + ' • ' + rp(o.total) + '</div></div><strong style="color:var(--roast);white-space:nowrap;">' + fmtBytes(new TextEncoder().encode(JSON.stringify(o)).length) + '</strong></div>').join("") : '<div style="font-size:12px;color:var(--muted);padding:12px 0;">Tidak ada data pada kategori ini.</div>';
+    rowsHtml = list.length ? [...list].sort((a, b) => (b.createdAt || "").localeCompare(a.createdAt || "")).map(o => {
+      const sTxt = (o.orderId + " " + (o.customerName || "") + " " + (o.table || "")).toLowerCase().replace(/"/g, "");
+      return '<div class="insp-row" data-txt="' + sTxt + '" style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--line);gap:8px;font-size:12px;"><div style="min-width:0;flex:1;"><strong style="color:var(--espresso);">#' + o.orderId + ' • ' + (o.customerName || 'Pelanggan') + '</strong><div style="font-size:10.5px;color:var(--muted);">' + fmtWIB(o.createdAt, true) + ' • ' + rp(o.total) + ' • <strong>' + fmtBytes(new TextEncoder().encode(JSON.stringify(o)).length) + '</strong></div></div><button type="button" data-oid="' + o.orderId + '" onclick="openBuyerReceipt(this.dataset.oid)" style="padding:5px 9px;border-radius:8px;border:1px solid var(--espresso);background:var(--surface);color:var(--espresso);font-size:11px;font-weight:700;cursor:pointer;white-space:nowrap;">🧾 Struk</button></div>';
+    }).join("") : '<div style="font-size:12px;color:var(--muted);padding:12px 0;">Tidak ada data pada kategori ini.</div>';
   } else if (key === "sys") {
     rowsHtml = '<div style="display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line);font-size:12.5px;"><span>Kategori Tambahan (' + CUSTOM_CATS.length + ')</span><strong>' + fmtBytes(new TextEncoder().encode(JSON.stringify(CUSTOM_CATS)).length) + '</strong></div><div style="display:flex;justify-content:space-between;padding:10px 0;font-size:12.5px;"><span>Arsip Terjual Best Seller</span><strong>' + fmtBytes(new TextEncoder().encode(JSON.stringify(ARCHIVED_SOLD)).length) + '</strong></div>';
   } else {
@@ -1331,7 +1341,8 @@ window.inspectStorageCategory = (key) => {
     for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && k.startsWith("dc_")) keys.push({ k, b: (localStorage.getItem(k) || "").length }); }
     rowsHtml = keys.length ? keys.map(x => '<div style="display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--line);font-size:12px;"><span>' + x.k + '</span><strong>' + fmtBytes(x.b) + '</strong></div>').join("") : '<div style="font-size:12px;color:var(--muted);padding:12px 0;">Cache lokal bersih.</div>';
   }
-  document.getElementById("sheetContent").innerHTML = '<div class="sheet-sticky-head"><div class="sheet-head" style="margin-bottom:0;"><h2 style="font-size:15.5px;">' + (titles[key] || "Rincian") + '</h2><button class="close-btn" onclick="closeModal()">✕</button></div></div><div class="sheet-scroll-body">' + rowsHtml + '</div>';
+  const searchBar = (key === "foto" || key === "trans" || key === "exp" || key === "akt") ? '<div contenteditable="true" role="textbox" class="note-input ce-input" style="margin-top:0;margin-bottom:8px;" data-placeholder="Cari di daftar ini..." oninput="filterInspectorRows(this.textContent)"></div>' : '';
+  document.getElementById("sheetContent").innerHTML = '<div class="sheet-sticky-head"><div class="sheet-head" style="margin-bottom:0;"><h2 style="font-size:15.5px;">' + (titles[key] || "Rincian") + '</h2><button class="close-btn" onclick="closeModal()">✕</button></div></div><div class="sheet-scroll-body">' + searchBar + rowsHtml + '</div>';
   showSheetModal(false);
 };
 window.renderStorageManager = async () => {
@@ -2559,7 +2570,7 @@ window.addEventListener("hashchange", () => { if (isAdmUrl()) openAdminFloat(); 
 if (isAdmUrl()) openAdminFloat();
 renderMenu();
 
-const APP_VER = "201";
+const APP_VER = "202";
 async function checkAppUpdate() {
   try {
     const res = await fetch("version.json?t=" + Date.now(), { cache: "no-store" });
