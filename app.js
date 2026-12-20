@@ -1470,9 +1470,65 @@ const CAFE_OWNER_TIPS = [
 ];
 window.playCafeTipChime = () => { try { const Ctx = window.AudioContext || window.webkitAudioContext; if (!Ctx) return; const ctx = new Ctx(); [659.25, 830.61, 987.77, 1318.51].forEach((f, i) => { const o = ctx.createOscillator(), g = ctx.createGain(); o.type = i % 2 === 0 ? "sine" : "triangle"; o.frequency.setValueAtTime(f, ctx.currentTime + i * 0.11); g.gain.setValueAtTime(0.001, ctx.currentTime + i * 0.11); g.gain.exponentialRampToValueAtTime(0.16, ctx.currentTime + i * 0.11 + 0.03); g.gain.exponentialRampToValueAtTime(0.0008, ctx.currentTime + i * 0.11 + 0.65); o.connect(g); g.connect(ctx.destination); o.start(ctx.currentTime + i * 0.11); o.stop(ctx.currentTime + i * 0.11 + 0.68); }); } catch {} };
 window.showFloatingTipBanner = (tip, badgeTxt) => { let el = document.getElementById("dcTipBanner"); if (!el) { el = document.createElement("div"); el.id = "dcTipBanner"; el.onclick = () => el.classList.remove("show"); document.body.appendChild(el); } el.innerHTML = '<img src="./icon-192.png?v=2" style="width:42px;height:42px;border-radius:12px;object-fit:cover;flex-shrink:0;border:1px solid #E6D8C5;" /><div style="flex:1;min-width:0;"><div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:3px;"><span style="font-size:10px;font-weight:800;letter-spacing:.4px;color:#8C5828;background:#F3E6D5;padding:2px 8px;border-radius:99px;">' + (badgeTxt || "TIPS KASIR & OWNER") + '</span><span style="font-size:10.5px;color:#8B7E74;">Baru saja</span></div><div style="font-size:13px;font-weight:800;color:#2B1B12;margin-bottom:2px;">' + tip.t + '</div><div style="font-size:11.5px;line-height:1.42;color:#4E3D33;">' + tip.b + '</div></div>'; requestAnimationFrame(() => el.classList.add("show")); clearTimeout(window._dcTipTimer); window._dcTipTimer = setTimeout(() => el.classList.remove("show"), 8500); };
-window.triggerCafeTipNotification = async (slotLabel) => { const last = Number(localStorage.getItem("dc_last_tip_idx") || "-1"); let idx = Math.floor(Math.random() * CAFE_OWNER_TIPS.length); if (idx === last) idx = (idx + 1) % CAFE_OWNER_TIPS.length; localStorage.setItem("dc_last_tip_idx", String(idx)); const tip = CAFE_OWNER_TIPS[idx]; playCafeTipChime(); showFloatingTipBanner(tip, slotLabel || "TIPS DOUBLE'S COFFEE"); try { if ("Notification" in window && Notification.permission === "granted") { const opts = { body: tip.b, icon: "./icon-192.png?v=2", badge: "./icon-192.png?v=2", tag: "dc-cafe-tip", renotify: true, vibrate: [140, 60, 140] }; if ("serviceWorker" in navigator) { const reg = await navigator.serviceWorker.ready; if (reg && reg.showNotification) { await reg.showNotification("☕ " + tip.t, opts); return; } } new Notification("☕ " + tip.t, opts); } } catch {} };
-window.requestMobileNotifPermission = async () => { if (!("Notification" in window)) return showToast("Browser tidak mendukung notifikasi sistem"); const res = await Notification.requestPermission(); if (res === "granted") { showToast("✅ Notifikasi HP Android berhasil diaktifkan!"); triggerCafeTipNotification("IZIN NOTIFIKASI AKTIF"); } else { showToast("⚠️ Izin ditolak—buka Info Aplikasi → Notifikasi"); } if (document.getElementById("notifToolStatus")) openNotifTestTool(); };
-window.openNotifTestTool = () => { const perm = ("Notification" in window) ? Notification.permission : "unsupported"; const stTxt = perm === "granted" ? "🟢 Aktif (Siap Tampil di HP)" : (perm === "denied" ? "🔴 Diblokir Pengaturan HP" : "🟡 Belum Diaktifkan"); document.getElementById("sheetContent").innerHTML = '<div class="sheet-sticky-head"><div class="sheet-head" style="margin-bottom:0;"><h2 style="font-size:15.5px;">Notifikasi &amp; Tips Harian</h2><button class="close-btn" onclick="closeModal()">✕</button></div></div><div class="sheet-scroll-body"><div id="notifToolStatus" style="padding:12px 14px;border-radius:16px;background:var(--bg);border:1px solid var(--line);margin-bottom:12px;font-size:12px;"><div style="font-weight:800;color:var(--espresso);margin-bottom:4px;">Status Notifikasi HP: ' + stTxt + '</div><div style="color:var(--muted);line-height:1.45;">Otomatis mengirimkan 1 dari <strong>18 Tips Pintar Kasir &amp; Owner</strong> setiap hari pukul <strong>15:00 WIB (03 Sore)</strong> dan <strong>19:00 WIB (07 Malam)</strong> dengan suara lonceng kafe.</div></div><button type="button" class="btn-save" style="margin-bottom:8px;" onclick="requestMobileNotifPermission()">🔔 Aktifkan Izin Notifikasi HP</button><button type="button" class="btn-outline" style="width:100%;margin-bottom:8px;" onclick="triggerCafeTipNotification(\'TES NOTIFIKASI • SEKARANG\')">🧪 Tes Notif &amp; Suara Sekarang</button><button type="button" class="btn-outline" style="width:100%;" onclick="triggerCafeTipNotification(\'SIMULASI JADWAL • 15:00 / 19:00 WIB\')">🕒 Simulasi Jadwal 03 Sore / 07 Malam</button></div>'; showSheetModal(false); };
+window.triggerCafeTipNotification = async (slotLabel, forceSysOnly) => {
+  const last = Number(localStorage.getItem("dc_last_tip_idx") || "-1");
+  let idx = Math.floor(Math.random() * CAFE_OWNER_TIPS.length);
+  if (idx === last) idx = (idx + 1) % CAFE_OWNER_TIPS.length;
+  localStorage.setItem("dc_last_tip_idx", String(idx));
+  const tip = CAFE_OWNER_TIPS[idx];
+  playCafeTipChime();
+  if (!forceSysOnly) showFloatingTipBanner(tip, slotLabel || "TIPS DOUBLE'S COFFEE");
+  try {
+    if ("Notification" in window) {
+      if (Notification.permission === "default") await Notification.requestPermission();
+      if (Notification.permission === "granted") {
+        const opts = { body: tip.b, icon: "./icon-192.png?v=2", badge: "./icon-192.png?v=2", tag: "dc-tip-" + Date.now(), renotify: true, requireInteraction: true, vibrate: [180, 80, 180] };
+        if ("serviceWorker" in navigator) {
+          const reg = await navigator.serviceWorker.ready;
+          if (reg && reg.showNotification) { await reg.showNotification("☕ " + tip.t, opts); return; }
+        }
+        new Notification("☕ " + tip.t, opts);
+      } else {
+        showToast("⚠️ Aktifkan izin Notifikasi di Info Aplikasi Double's Coffee / Chrome");
+      }
+    }
+  } catch {}
+};
+window.testExternalPhoneNotif = async () => {
+  if ("Notification" in window && Notification.permission === "default") await Notification.requestPermission();
+  if ("Notification" in window && Notification.permission !== "granted") {
+    return showToast("⚠️ Buka Info Aplikasi Double's Coffee → Notifikasi → Izinkan dulu");
+  }
+  showToast("⏳ Tekan tombol HOME sekarang! Notif luar HP muncul dalam 4 detik...");
+  setTimeout(() => { triggerCafeTipNotification("TIPS DOUBLE'S COFFEE", true); }, 4000);
+};
+window.requestMobileNotifPermission = async () => {
+  if (!("Notification" in window)) return showToast("Browser tidak mendukung notifikasi sistem");
+  const res = await Notification.requestPermission();
+  if (res === "granted") {
+    showToast("✅ Izin aktif! Sekarang coba tombol Tes Notif Luar HP");
+    triggerCafeTipNotification("IZIN NOTIFIKASI AKTIF", false);
+  } else {
+    showToast("⚠️ Buka Info Aplikasi → ⋮ Izinkan pengaturan terbatas → Notifikasi");
+  }
+  if (document.getElementById("notifToolStatus")) openNotifTestTool();
+};
+window.openNotifTestTool = () => {
+  const perm = ("Notification" in window) ? Notification.permission : "unsupported";
+  const stTxt = perm === "granted" ? "🟢 Aktif (Siap Muncul di Luar APK)" : (perm === "denied" ? "🔴 Diblokir Pengaturan HP" : "🟡 Belum Diaktifkan");
+  document.getElementById("sheetContent").innerHTML =
+    '<div class="sheet-sticky-head"><div class="sheet-head" style="margin-bottom:0;"><h2 style="font-size:15.5px;">Notifikasi &amp; Tips Harian</h2><button class="close-btn" onclick="closeModal()">✕</button></div></div>' +
+    '<div class="sheet-scroll-body">' +
+      '<div id="notifToolStatus" style="padding:12px 14px;border-radius:16px;background:var(--bg);border:1px solid var(--line);margin-bottom:12px;font-size:12px;">' +
+        '<div style="font-weight:800;color:var(--espresso);margin-bottom:4px;">Status Notifikasi HP: ' + stTxt + '</div>' +
+        '<div style="color:var(--muted);line-height:1.45;">Kirim 1 dari <strong>18 Tips Kasir &amp; Owner</strong> tiap <strong>15:00 WIB</strong> &amp; <strong>19:00 WIB</strong> ke bilah atas HP. Pastikan di <strong>Info Aplikasi Double\'s Coffee → Notifikasi</strong> sakelar sudah menyala.</div>' +
+      '</div>' +
+      '<button type="button" class="btn-save" style="margin-bottom:8px;" onclick="requestMobileNotifPermission()">🔔 1. Aktifkan Izin Notifikasi HP</button>' +
+      '<button type="button" class="btn-outline" style="width:100%;margin-bottom:8px;border-color:var(--espresso);color:var(--espresso);" onclick="testExternalPhoneNotif()">📲 2. Tes Notif Luar HP (Jeda 4 Detik → Tekan Home)</button>' +
+      '<button type="button" class="btn-outline" style="width:100%;" onclick="triggerCafeTipNotification(\'TES NOTIF DALAM LAYAR\', false)">🧪 3. Tes Banner &amp; Suara Sekarang</button>' +
+    '</div>';
+  showSheetModal(false);
+};
 window.checkScheduledCafeTips = () => { try { const nowWIB = new Date(new Date().toLocaleString("en-US", { timeZone: "Asia/Jakarta" })); const hr = nowWIB.getHours(); if (hr !== 15 && hr !== 19) return; const dStr = nowWIB.getFullYear() + "-" + String(nowWIB.getMonth() + 1).padStart(2, "0") + "-" + String(nowWIB.getDate()).padStart(2, "0"); const key = "dc_tip_sent_" + dStr + "_" + hr; if (localStorage.getItem(key)) return; localStorage.setItem(key, "1"); triggerCafeTipNotification(hr === 15 ? "TIPS SORE • 15:00 WIB" : "TIPS MALAM • 19:00 WIB"); } catch {} };
 setInterval(checkScheduledCafeTips, 25000); document.addEventListener("visibilitychange", () => { if (!document.hidden) checkScheduledCafeTips(); }); setTimeout(checkScheduledCafeTips, 4000);
 
@@ -2612,7 +2668,7 @@ window.addEventListener("hashchange", () => { if (isAdmUrl()) openAdminFloat(); 
 if (isAdmUrl()) openAdminFloat();
 renderMenu();
 
-const APP_VER = "206";
+const APP_VER = "207";
 async function checkAppUpdate() {
   try {
     const res = await fetch("version.json?t=" + Date.now(), { cache: "no-store" });
