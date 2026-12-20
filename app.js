@@ -1469,7 +1469,16 @@ const CAFE_OWNER_TIPS = [
   { t: "Tips Kesiapan Printer Thermal", b: "Pastikan baterai & gulungan kertas thermal 58mm terisi cukup sebelum memasuki jam sibuk malam." }
 ];
 window.playCafeTipChime = () => { try { const Ctx = window.AudioContext || window.webkitAudioContext; if (!Ctx) return; const ctx = new Ctx(); [659.25, 830.61, 987.77, 1318.51].forEach((f, i) => { const o = ctx.createOscillator(), g = ctx.createGain(); o.type = i % 2 === 0 ? "sine" : "triangle"; o.frequency.setValueAtTime(f, ctx.currentTime + i * 0.11); g.gain.setValueAtTime(0.001, ctx.currentTime + i * 0.11); g.gain.exponentialRampToValueAtTime(0.16, ctx.currentTime + i * 0.11 + 0.03); g.gain.exponentialRampToValueAtTime(0.0008, ctx.currentTime + i * 0.11 + 0.65); o.connect(g); g.connect(ctx.destination); o.start(ctx.currentTime + i * 0.11); o.stop(ctx.currentTime + i * 0.11 + 0.68); }); } catch {} };
-window.showFloatingTipBanner = (tip, badgeTxt) => { let el = document.getElementById("dcTipBanner"); if (!el) { el = document.createElement("div"); el.id = "dcTipBanner"; el.onclick = () => el.classList.remove("show"); document.body.appendChild(el); } el.innerHTML = '<img src="./icon-192.png?v=2" style="width:42px;height:42px;border-radius:12px;object-fit:cover;flex-shrink:0;border:1px solid #E6D8C5;" /><div style="flex:1;min-width:0;"><div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:3px;"><span style="font-size:10px;font-weight:800;letter-spacing:.4px;color:#8C5828;background:#F3E6D5;padding:2px 8px;border-radius:99px;">' + (badgeTxt || "TIPS KASIR & OWNER") + '</span><span style="font-size:10.5px;color:#8B7E74;">Baru saja</span></div><div style="font-size:13px;font-weight:800;color:#2B1B12;margin-bottom:2px;">' + tip.t + '</div><div style="font-size:11.5px;line-height:1.42;color:#4E3D33;">' + tip.b + '</div></div>'; requestAnimationFrame(() => el.classList.add("show")); clearTimeout(window._dcTipTimer); window._dcTipTimer = setTimeout(() => el.classList.remove("show"), 8500); };
+window.showFloatingTipBanner = (tip, badgeTxt) => {
+  let el = document.getElementById("dcTipBanner");
+  if (!el) { el = document.createElement("div"); el.id = "dcTipBanner"; el.onclick = () => el.classList.remove("show"); document.body.appendChild(el); }
+  el.classList.remove("show");
+  void el.offsetWidth;
+  el.innerHTML = '<img src="./icon-192.png?v=3" style="width:44px;height:44px;border-radius:14px;object-fit:cover;flex-shrink:0;border:1px solid rgba(216,195,165,0.35);" /><div style="flex:1;min-width:0;"><div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:3px;"><span style="font-size:9.5px;font-weight:800;letter-spacing:.6px;color:#F3D5B5;background:rgba(212,163,115,0.18);padding:2px 8px;border-radius:99px;">' + (badgeTxt || "TIPS DOUBLE'S COFFEE") + '</span><span style="font-size:10px;color:rgba(250,246,240,0.55);">Ketuk tutup</span></div><div style="font-size:13px;font-weight:800;color:#FFFFFF;margin-bottom:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + tip.t + '</div><div style="font-size:11.5px;line-height:1.42;color:rgba(250,246,240,0.82);">' + tip.b + '</div></div>';
+  requestAnimationFrame(() => el.classList.add("show"));
+  clearTimeout(window._dcTipTimer);
+  window._dcTipTimer = setTimeout(() => el.classList.remove("show"), 8200);
+};
 window.triggerCafeTipNotification = async (slotLabel, forceSysOnly) => {
   const last = Number(localStorage.getItem("dc_last_tip_idx") || "-1");
   let idx = Math.floor(Math.random() * CAFE_OWNER_TIPS.length);
@@ -2675,7 +2684,7 @@ window.addEventListener("hashchange", () => { if (isAdmUrl()) openAdminFloat(); 
 if (isAdmUrl()) openAdminFloat();
 renderMenu();
 
-const APP_VER = "209";
+const APP_VER = "210";
 async function checkAppUpdate() {
   try {
     const res = await fetch("version.json?t=" + Date.now(), { cache: "no-store" });

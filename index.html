@@ -10,7 +10,7 @@
   <link rel="apple-touch-icon" href="icon-512.png?v=2" />
   <script>if("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js").catch(()=>{});</script>
 
-  <link rel="stylesheet" href="style.css?v=206" />
+  <link rel="stylesheet" href="style.css?v=210" />
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <script src="https://jsdelivr.netnpm/jsqr@1.4.0/dist/jsQR.min.js"></script>
 <script>
@@ -492,12 +492,22 @@
         </div>
 
                 <div id="gearSub-test" class="gear-sub" style="display:none;">
-          <div class="adm-box">
-            <h4 style="margin-bottom:4px;">Notifikasi &amp; Tips Harian (15:00 &amp; 19:00 WIB)</h4>
-            <p id="notifToolStatus" style="margin-bottom:10px;">Status: Memeriksa izin...</p>
-            <button type="button" class="btn-save" style="margin-bottom:8px;" onclick="requestMobileNotifPermission()">🔔 1. Aktifkan Izin Notifikasi HP</button>
-            <button type="button" class="btn-outline" style="width:100%;margin-bottom:8px;border-color:var(--espresso);color:var(--espresso);" onclick="testExternalPhoneNotif()">📲 2. Tes Notif Luar HP (Jeda 4 Detik → Tekan Home)</button>
-            <button type="button" class="btn-outline" style="width:100%;" onclick="triggerCafeTipNotification('TES NOTIFIKASI • SUARA LONCENG')">🧪 3. Tes Banner &amp; Suara Lonceng Kafe</button>
+                    <div class="adm-box">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;">
+              <h4 style="margin:0;">Pengingat &amp; Tips Harian</h4>
+              <span style="font-size:10.5px;font-weight:800;padding:3px 9px;border-radius:99px;background:var(--bg);border:1px solid var(--line);color:var(--espresso);">15:00 &amp; 19:00 WIB</span>
+            </div>
+            <p id="notifToolStatus" style="margin-bottom:11px;">Status: Memeriksa izin...</p>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+              <button type="button" onclick="triggerCafeTipNotification('TIPS KASIR • DOUBLE'S COFFEE', false)" style="display:flex;align-items:center;justify-content:center;gap:6px;padding:10px 8px;border-radius:13px;border:none;background:var(--espresso);color:#fff;font-size:12px;font-weight:800;cursor:pointer;">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+                <span>Tes Notif &amp; Suara</span>
+              </button>
+              <button type="button" onclick="requestMobileNotifPermission()" style="display:flex;align-items:center;justify-content:center;gap:6px;padding:10px 8px;border-radius:13px;border:1.5px solid var(--line);background:var(--bg);color:var(--espresso);font-size:12px;font-weight:800;cursor:pointer;">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+                <span>Izin Notif HP</span>
+              </button>
+            </div>
           </div>
           <div class="adm-box">
             <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
@@ -587,7 +597,7 @@
       document.getElementById("pinFloat").classList.add("open");
     }
   </script>
-  <script type="module" src="app.js?v=209"></script>
+  <script type="module" src="app.js?v=210"></script>
   <div id="aboutPageView">
     <div class="about-topbar">
       <button type="button" class="about-back-btn" onclick="closeAboutPage()" aria-label="Kembali">
