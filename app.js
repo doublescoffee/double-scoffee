@@ -1556,7 +1556,68 @@ window.forceManualAppUpdate = async () => {
   } catch {}
   setTimeout(() => { location.replace(location.pathname + "?v=" + Date.now() + (location.hash || "#admin")); }, 450);
 };
+window.animateStorageMeter = () => {
+  const root = document.getElementById("gearSub-storage") || Array.from(document.querySelectorAll(".gear-sub")).find(el => el.textContent.includes("Firebase Database"));
+  if (!root) return;
+  const dur = 820;
+  const start = performance.now();
+
+  // 1. Animasi batang segmen storage dari 0% ke lebar target
+  const bars = Array.from(root.querySelectorAll("div, span")).filter(el => {
+    const w = el.style && el.style.width;
+    return w && w.endsWith("%") && parseFloat(w) > 0 && parseFloat(w) < 100 && el.parentElement && el.parentElement.children.length >= 2;
+  });
+  const barTargets = bars.map(el => ({ el, target: el.style.width }));
+  barTargets.forEach(({ el }) => {
+    el.style.transition = "none";
+    el.style.width = "0%";
+  });
+  requestAnimationFrame(() => {
+    barTargets.forEach(({ el, target }) => {
+      el.style.transition = "width 0.85s cubic-bezier(0.22, 1, 0.36, 1)";
+      el.style.width = target;
+    });
+  });
+
+  // 2. Animasi hitung naik (count-up) semua angka ukuran (KB, MB, B) & jumlah item
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null);
+  const targets = [];
+  let node;
+  while ((node = walker.nextNode())) {
+    const raw = node.nodeValue;
+    if (!raw || !/\d/.test(raw) || raw.includes("1,00 GB") || raw.includes("30 Hari") || raw.includes("48 KB")) continue;
+    const m = raw.match(/(\d+(?:,\d+)?)(\s*(?:KB|MB|GB|B)\b)/);
+    if (m) {
+      const val = parseFloat(m[1].replace(",", "."));
+      const dec = (m[1].split(",")[1] || "").length;
+      if (val > 0) targets.push({ node, raw, full: m[0], val, dec, unit: m[2] });
+      continue;
+    }
+    const mc = raw.match(/\((\d+)\)/);
+    if (mc && parseInt(mc[1], 10) > 0) {
+      targets.push({ node, raw, full: mc[0], val: parseInt(mc[1], 10), dec: 0, isParen: true });
+    }
+  }
+
+  const tick = (now) => {
+    const p = Math.min(1, (now - start) / dur);
+    const ease = 1 - Math.pow(1 - p, 3);
+    targets.forEach(item => {
+      const cur = item.val * ease;
+      if (item.isParen) {
+        item.node.nodeValue = item.raw.replace(item.full, "(" + Math.round(cur) + ")");
+      } else {
+        const fmt = item.dec > 0 ? cur.toFixed(item.dec).replace(".", ",") : String(Math.round(cur));
+        item.node.nodeValue = item.raw.replace(item.full, fmt + item.unit);
+      }
+    });
+    if (p < 1) requestAnimationFrame(tick);
+  };
+  if (targets.length) requestAnimationFrame(tick);
+};
+
 window.openGearSub = (sub, title) => {
+  if (sub === 'storage') setTimeout(() => window.animateStorageMeter && window.animateStorageMeter(), 90);
   gearState = "sub";
   document.getElementById("gearHomeGrid").style.display = "none";
   document.querySelectorAll(".gear-sub").forEach(s => s.style.display = "none");
@@ -2685,7 +2746,7 @@ window.addEventListener("hashchange", () => { if (isAdmUrl()) openAdminFloat(); 
 if (isAdmUrl()) openAdminFloat();
 renderMenu();
 
-const APP_VER = "211";
+const APP_VER = "212";
 async function checkAppUpdate() {
   try {
     const res = await fetch("version.json?t=" + Date.now(), { cache: "no-store" });
