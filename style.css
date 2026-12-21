@@ -1047,3 +1047,18 @@ html, body {
     font-family: 'Courier New', Courier, monospace !important;
   }
 }
+
+.dc-prt-grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+.dc-prt-grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; margin-bottom: 12px; }
+.dc-prt-list { display: flex; flex-direction: column; gap: 7px; margin-bottom: 12px; }
+.dc-prt-opt {
+  padding: 10px 11px; border-radius: 13px; border: 1.5px solid var(--line);
+  background: var(--bg); color: var(--espresso); text-align: left;
+  cursor: pointer; transition: all 0.16s ease;
+}
+.dc-prt-opt.active {
+  background: var(--espresso); color: #FAF6F0; border-color: var(--espresso);
+  box-shadow: 0 6px 16px rgba(43, 27, 18, 0.18);
+}
+.dc-prt-opt .opt-title { font-size: 12.5px; font-weight: 800; display: block; }
+.dc-prt-opt .opt-sub { font-size: 10.5px; opacity: 0.78; display: block; margin-top: 1px; }

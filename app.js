@@ -2772,7 +2772,7 @@ window.addEventListener("hashchange", () => { if (isAdmUrl()) openAdminFloat(); 
 if (isAdmUrl()) openAdminFloat();
 renderMenu();
 
-const APP_VER = "220";
+const APP_VER = "221";
 async function checkAppUpdate() {
   try {
     const res = await fetch("version.json?t=" + Date.now(), { cache: "no-store" });
@@ -3012,6 +3012,15 @@ document.addEventListener("click", (ev) => {
 window.PRINT_SETTINGS = JSON.parse(localStorage.getItem("dc_print_settings") || '{"width":"58mm","fontSize":"12.5px","autoTrigger":"DIPROSES","footer":"Terima kasih telah berkunjung ke Double\'s Coffee!"}');
 window.SIM_PRINT_MODE = localStorage.getItem("dc_sim_print_mode") !== "false";
 
+
+window.selectPrinterOpt = (group, val) => {
+  const map = { width: "prtPaperWidth", fontSize: "prtFontSize", autoTrigger: "prtAutoTrigger" };
+  const inp = document.getElementById(map[group]);
+  if (inp) inp.value = val;
+  document.querySelectorAll('[data-prt-group="' + group + '"] .dc-prt-opt').forEach(btn => {
+    btn.classList.toggle("active", btn.dataset.val === val);
+  });
+};
 window.renderPrinterSettingsUI = () => {
   const w = document.getElementById("prtPaperWidth");
   const f = document.getElementById("prtFontSize");
@@ -3021,6 +3030,9 @@ window.renderPrinterSettingsUI = () => {
   if (f) f.value = window.PRINT_SETTINGS.fontSize || "12.5px";
   if (a) a.value = window.PRINT_SETTINGS.autoTrigger || "DIPROSES";
   if (ft) ft.value = window.PRINT_SETTINGS.footer || "";
+  selectPrinterOpt("width", window.PRINT_SETTINGS.width || "58mm");
+  selectPrinterOpt("fontSize", window.PRINT_SETTINGS.fontSize || "12.5px");
+  selectPrinterOpt("autoTrigger", window.PRINT_SETTINGS.autoTrigger || "DIPROSES");
 
   const btn = document.getElementById("simPrintToggleBtn");
   const desc = document.getElementById("simPrintStatusDesc");

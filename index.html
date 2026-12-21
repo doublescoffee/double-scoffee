@@ -10,7 +10,7 @@
   <link rel="apple-touch-icon" href="icon-512.png?v=2" />
   <script>if("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js").catch(()=>{});</script>
 
-  <link rel="stylesheet" href="style.css?v=220" />
+  <link rel="stylesheet" href="style.css?v=221" />
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <script src="https://jsdelivr.netnpm/jsqr@1.4.0/dist/jsQR.min.js"></script>
 <script>
@@ -580,27 +580,58 @@
           </div>
 
           <div class="adm-box">
-            <h4 style="margin-bottom:8px;">Ukuran Kertas &amp; Cetak Otomatis</h4>
-            <label style="display:block;font-size:11.5px;font-weight:700;color:var(--muted);margin-bottom:4px;">Lebar Kertas Thermal</label>
-            <select id="prtPaperWidth" style="width:100%;padding:10px 12px;border-radius:12px;border:1.5px solid var(--line);background:#fff;font-size:13px;font-weight:700;margin-bottom:10px;">
-              <option value="58mm">58 mm (Printer Kasir Mini Bluetooth — Standar)</option>
-              <option value="80mm">80 mm (Printer Kasir Meja Lebar)</option>
-            </select>
-            <label style="display:block;font-size:11.5px;font-weight:700;color:var(--muted);margin-bottom:4px;">Ukuran Huruf Struk</label>
-            <select id="prtFontSize" style="width:100%;padding:10px 12px;border-radius:12px;border:1.5px solid var(--line);background:#fff;font-size:13px;font-weight:700;margin-bottom:10px;">
-              <option value="11px">Kecil (Padat — Hemat Kertas)</option>
-              <option value="12.5px" selected>Sedang (Standar Jelas)</option>
-              <option value="14px">Besar (Tegas &amp; Mudah Dibaca)</option>
-            </select>
-            <label style="display:block;font-size:11.5px;font-weight:700;color:var(--muted);margin-bottom:4px;">Pemicu Cetak Struk Otomatis</label>
-            <select id="prtAutoTrigger" style="width:100%;padding:10px 12px;border-radius:12px;border:1.5px solid var(--line);background:#fff;font-size:13px;font-weight:700;margin-bottom:10px;">
-              <option value="DIPROSES">Otomatis saat ketuk Proses (Tiket Dapur/Barista)</option>
-              <option value="LUNAS">Otomatis saat ketuk Terima / Lunas (Struk Pelanggan)</option>
-              <option value="MANUAL">Manual Saja (Cetak lewat tombol Struk)</option>
-            </select>
-            <label style="display:block;font-size:11.5px;font-weight:700;color:var(--muted);margin-bottom:4px;">Catatan Bawah Struk (Footer)</label>
-            <input type="text" id="prtFooterText" placeholder="Terima kasih telah berkunjung ke Double's Coffee!" style="width:100%;padding:10px 12px;border-radius:12px;border:1.5px solid var(--line);background:#fff;font-size:12.5px;margin-bottom:10px;box-sizing:border-box;" />
-            <button type="button" class="btn-save" onclick="savePrinterSettings()">💾 Simpan Pengaturan Printer</button>
+            <h4 style="margin-bottom:10px;">Ukuran Kertas &amp; Cetak Otomatis</h4>
+
+            <label style="display:block;font-size:11.5px;font-weight:700;color:var(--muted);margin-bottom:5px;">Lebar Kertas Thermal</label>
+            <input type="hidden" id="prtPaperWidth" value="58mm" />
+            <div class="dc-prt-grid2" data-prt-group="width">
+              <button type="button" class="dc-prt-opt active" data-val="58mm" onclick="selectPrinterOpt('width','58mm')">
+                <span class="opt-title">58 mm</span>
+                <span class="opt-sub">Mini Bluetooth</span>
+              </button>
+              <button type="button" class="dc-prt-opt" data-val="80mm" onclick="selectPrinterOpt('width','80mm')">
+                <span class="opt-title">80 mm</span>
+                <span class="opt-sub">Meja Lebar</span>
+              </button>
+            </div>
+
+            <label style="display:block;font-size:11.5px;font-weight:700;color:var(--muted);margin-bottom:5px;">Ukuran Huruf Struk</label>
+            <input type="hidden" id="prtFontSize" value="12.5px" />
+            <div class="dc-prt-grid3" data-prt-group="fontSize">
+              <button type="button" class="dc-prt-opt" data-val="11px" style="text-align:center;" onclick="selectPrinterOpt('fontSize','11px')">
+                <span class="opt-title">Kecil</span>
+                <span class="opt-sub">Padat</span>
+              </button>
+              <button type="button" class="dc-prt-opt active" data-val="12.5px" style="text-align:center;" onclick="selectPrinterOpt('fontSize','12.5px')">
+                <span class="opt-title">Sedang</span>
+                <span class="opt-sub">Standar</span>
+              </button>
+              <button type="button" class="dc-prt-opt" data-val="14px" style="text-align:center;" onclick="selectPrinterOpt('fontSize','14px')">
+                <span class="opt-title">Besar</span>
+                <span class="opt-sub">Tegas</span>
+              </button>
+            </div>
+
+            <label style="display:block;font-size:11.5px;font-weight:700;color:var(--muted);margin-bottom:5px;">Pemicu Cetak Struk Otomatis</label>
+            <input type="hidden" id="prtAutoTrigger" value="DIPROSES" />
+            <div class="dc-prt-list" data-prt-group="autoTrigger">
+              <button type="button" class="dc-prt-opt active" data-val="DIPROSES" onclick="selectPrinterOpt('autoTrigger','DIPROSES')">
+                <span class="opt-title">Otomatis saat ketuk Proses</span>
+                <span class="opt-sub">Langsung mencetak tiket dapur untuk barista</span>
+              </button>
+              <button type="button" class="dc-prt-opt" data-val="LUNAS" onclick="selectPrinterOpt('autoTrigger','LUNAS')">
+                <span class="opt-title">Otomatis saat ketuk Terima / Lunas</span>
+                <span class="opt-sub">Langsung mencetak struk pembayaran pelanggan</span>
+              </button>
+              <button type="button" class="dc-prt-opt" data-val="MANUAL" onclick="selectPrinterOpt('autoTrigger','MANUAL')">
+                <span class="opt-title">Manual Saja</span>
+                <span class="opt-sub">Hanya mencetak ketika tombol Struk ditekan</span>
+              </button>
+            </div>
+
+            <label style="display:block;font-size:11.5px;font-weight:700;color:var(--muted);margin-bottom:5px;">Catatan Bawah Struk (Footer)</label>
+            <input type="text" id="prtFooterText" placeholder="Terima kasih telah berkunjung ke Double's Coffee!" style="width:100%;padding:11px 12px;border-radius:13px;border:1.5px solid var(--line);background:#fff;font-size:12.5px;margin-bottom:11px;box-sizing:border-box;" />
+            <button type="button" onclick="savePrinterSettings()" style="width:100%;padding:12px;border-radius:14px;border:none;background:var(--espresso);color:#fff;font-size:13px;font-weight:800;cursor:pointer;box-shadow:0 6px 18px rgba(43,27,18,0.18);">💾 Simpan Pengaturan Printer</button>
           </div>
 
           <div class="adm-box" style="background:var(--bg);">
@@ -665,7 +696,7 @@
       document.getElementById("pinFloat").classList.add("open");
     }
   </script>
-  <script type="module" src="app.js?v=220"></script>
+  <script type="module" src="app.js?v=221"></script>
   <div id="aboutPageView">
     <div class="about-topbar">
       <button type="button" class="about-back-btn" onclick="closeAboutPage()" aria-label="Kembali">
