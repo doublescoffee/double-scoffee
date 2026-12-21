@@ -2772,7 +2772,7 @@ window.addEventListener("hashchange", () => { if (isAdmUrl()) openAdminFloat(); 
 if (isAdmUrl()) openAdminFloat();
 renderMenu();
 
-const APP_VER = "216";
+const APP_VER = "217";
 async function checkAppUpdate() {
   try {
     const res = await fetch("version.json?t=" + Date.now(), { cache: "no-store" });
@@ -2820,9 +2820,15 @@ window.closeAboutPage = () => {
   }
 };
 
-window.renderResetBoxFeedback = (boxId, type, msg) => {
-  const box = document.getElementById(boxId) || document.getElementById("resetLiveStatus");
-  if (!box) return showToast(msg);
+window.showCardResetMsg = (cardEl, type, msg) => {
+  if (!cardEl) return showToast(msg);
+  let box = cardEl.querySelector(".dc-card-reset-msg");
+  if (!box) {
+    box = document.createElement("div");
+    box.className = "dc-card-reset-msg";
+    box.style.cssText = "padding:10px 12px;border-radius:12px;font-size:12px;font-weight:700;margin-top:9px;line-height:1.4;";
+    cardEl.appendChild(box);
+  }
   box.style.display = "block";
   if (type === "loading") {
     box.style.background = "#FFF6E0"; box.style.color = "#7A4F01"; box.style.border = "1px solid #F2D28B";
@@ -2837,25 +2843,37 @@ window.renderResetBoxFeedback = (boxId, type, msg) => {
   showToast(msg);
 };
 
-window.executeFullDataWipe = async (btnEl, pinVal, boxId) => {
-  if (!DEV_TEST_MODE) {
-    renderResetBoxFeedback(boxId, "err", "Aktifkan sakelar Status Mode Alat Test di paling atas menjadi AKTIF dulu!");
-    return false;
+window.handleResetCardClick = async (btnEl) => {
+  const card = btnEl ? btnEl.closest(".adm-box") : null;
+  const inp = card ? card.querySelector("input") : null;
+  const pinVal = String(inp ? inp.value : "").trim();
+
+  if (typeof DEV_TEST_MODE !== "undefined" && !DEV_TEST_MODE) {
+    showCardResetMsg(card, "err", "Aktifkan sakelar Status Mode Alat Test di paling atas menjadi AKTIF dulu!");
+    return;
   }
-  if (!pinVal || String(pinVal).trim() !== String(ADMIN_PIN)) {
-    renderResetBoxFeedback(boxId, "err", "Passcode kasir salah! Masukkan 4 digit Passcode Anda.");
-    return false;
+  let validPin = String(typeof ADMIN_PIN !== "undefined" ? ADMIN_PIN : (localStorage.getItem("dc_admin_pin") || "")).trim();
+  if (!validPin || pinVal !== validPin) {
+    try {
+      const snap = await get(ref(db, "settings/adminPin"));
+      if (snap && snap.exists()) validPin = String(snap.val()).trim();
+    } catch {}
   }
+  if (!pinVal || pinVal !== validPin) {
+    showCardResetMsg(card, "err", "Passcode kasir salah! Masukkan 4 digit Passcode Anda.");
+    return;
+  }
+
   const origHtml = btnEl ? btnEl.innerHTML : "";
   if (btnEl) {
     btnEl.disabled = true;
     btnEl.style.opacity = "0.88";
     btnEl.innerHTML = '<span class="dc-spinner"></span>Sedang menghapus data...';
   }
-  renderResetBoxFeedback(boxId, "loading", "Sedang menghapus seluruh transaksi, pembukuan & angka terjual...");
+  showCardResetMsg(card, "loading", "Sedang menghapus seluruh transaksi, pembukuan & angka terjual...");
   try {
     await set(ref(db, "orders"), null);
-    if (Array.isArray(MENU_ITEMS)) {
+    if (typeof MENU_ITEMS !== "undefined" && Array.isArray(MENU_ITEMS)) {
       for (const m of MENU_ITEMS) {
         m.sold = 0;
         if (m.id) await set(ref(db, "menus/" + m.id + "/sold"), 0);
@@ -2863,16 +2881,15 @@ window.executeFullDataWipe = async (btnEl, pinVal, boxId) => {
     }
     localStorage.removeItem("dc_my_orders");
     localStorage.removeItem("dc_downloaded_orders");
-    allOrdersCache = [];
+    if (typeof allOrdersCache !== "undefined") allOrdersCache = [];
+    if (inp) inp.value = "";
     if (typeof renderOrders === "function") renderOrders();
     if (typeof renderMenus === "function") renderMenus();
     if (typeof renderAdminMenus === "function") renderAdminMenus();
     if (typeof renderPembukuan === "function") renderPembukuan();
-    renderResetBoxFeedback(boxId, "ok", "Berhasil! Seluruh data pembukuan, transaksi & angka terjual telah direset ke 0.");
-    return true;
+    showCardResetMsg(card, "ok", "Selesai! Seluruh data pembukuan, transaksi & angka terjual telah direset ke 0.");
   } catch (err) {
-    renderResetBoxFeedback(boxId, "err", "Gagal menghapus: " + (err && err.message ? err.message : "Periksa koneksi internet"));
-    return false;
+    showCardResetMsg(card, "err", "Gagal menghapus: " + (err && err.message ? err.message : "Periksa koneksi internet"));
   } finally {
     if (btnEl) {
       btnEl.disabled = false;
@@ -2881,20 +2898,5 @@ window.executeFullDataWipe = async (btnEl, pinVal, boxId) => {
     }
   }
 };
-
-window.runResetBookkeepingData = async (btnEl) => {
-  const inp = document.getElementById("bookkeepingResetPinInp");
-  const pin = String(inp ? inp.value : "").trim();
-  const ok = await executeFullDataWipe(btnEl || document.getElementById("btnResetBookkeeping"), pin, "resetLiveStatus");
-  if (ok && inp) inp.value = "";
-};
-
-window.runTestResetAllData = async (btnEl) => {
-  const el = document.getElementById("testResetPinInp");
-  const pin = String(el ? (el.value !== undefined ? el.value : el.textContent) : "").trim();
-  const ok = await executeFullDataWipe(btnEl || document.getElementById("btnResetAllTest"), pin, "resetAllLiveStatus");
-  if (ok && el) {
-    if (el.value !== undefined) el.value = "";
-    else el.textContent = "";
-  }
-};
+window.runResetBookkeepingData = (btnEl) => window.handleResetCardClick(btnEl);
+window.runTestResetAllData = (btnEl) => window.handleResetCardClick(btnEl);
