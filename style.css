@@ -1036,3 +1036,5 @@ html, body {
   width: 100%; max-width: 360px; background: #FFFDF9; border: 1.5px solid #E5D7C6;
   border-radius: 22px; padding: 18px 18px 16px; box-shadow: 0 20px 48px rgba(0,0,0,0.32);
 }
+
+#sheetModal { z-index: 99995 !important; }
