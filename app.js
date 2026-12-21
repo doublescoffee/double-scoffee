@@ -2170,6 +2170,32 @@ window.simGenerateSampleOrders = async () => {
   }
   showToast("✅ " + created + " transaksi contoh (24 item) berhasil dibuat!");
 };
+window.runResetBookkeepingData = async () => {
+  if (!DEV_TEST_MODE) return showToast("Aktifkan Mode Alat Test dulu");
+  const inp = document.getElementById("bookkeepingResetPinInp");
+  const pin = String(inp ? inp.value : "").trim();
+  if (!pin || pin !== String(ADMIN_PIN)) return showToast("Passcode kasir salah!");
+  try {
+    await set(ref(db, "orders"), null);
+    if (Array.isArray(MENU_ITEMS)) {
+      for (const m of MENU_ITEMS) {
+        m.sold = 0;
+        if (m.id) await set(ref(db, "menus/" + m.id + "/sold"), 0);
+      }
+    }
+    localStorage.removeItem("dc_my_orders");
+    allOrdersCache = [];
+    if (inp) inp.value = "";
+    if (typeof renderOrders === "function") renderOrders();
+    if (typeof renderMenus === "function") renderMenus();
+    if (typeof renderAdminMenus === "function") renderAdminMenus();
+    if (typeof renderPembukuan === "function") renderPembukuan();
+    showToast("✅ Data pembukuan, transaksi & angka terjual berhasil direset ke 0!");
+  } catch (err) {
+    showToast("Gagal mereset pembukuan: " + (err && err.message ? err.message : "Coba lagi"));
+  }
+};
+
 window.runTestResetAllData = async () => {
   if (!DEV_TEST_MODE) return showToast("Aktifkan Mode Alat Test dulu");
   const pin = String(document.getElementById("testResetPinInp")?.textContent || "").trim();
@@ -2746,7 +2772,7 @@ window.addEventListener("hashchange", () => { if (isAdmUrl()) openAdminFloat(); 
 if (isAdmUrl()) openAdminFloat();
 renderMenu();
 
-const APP_VER = "212";
+const APP_VER = "213";
 async function checkAppUpdate() {
   try {
     const res = await fetch("version.json?t=" + Date.now(), { cache: "no-store" });

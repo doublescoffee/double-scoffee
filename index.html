@@ -509,6 +509,12 @@
               </button>
             </div>
           </div>
+                    <div class="adm-box" style="border:1.5px solid #E6C8C3;background:#FFF9F8;">
+            <h4 style="margin-bottom:4px;color:#8E2820;">Reset Data Pembukuan</h4>
+            <p style="margin-bottom:10px;">Kosongkan seluruh rekap omzet (Harian, Mingguan, Bulanan, Total), riwayat transaksi &amp; angka <strong>Terjual</strong> ke <strong>0</strong>. Daftar menu, foto &amp; pengaturan tetap aman.</p>
+            <input type="password" id="bookkeepingResetPinInp" inputmode="numeric" maxlength="4" placeholder="Masukkan 4 digit Passcode Kasir" style="width:100%;padding:10px 12px;border-radius:12px;border:1.5px solid var(--line);background:#fff;font-size:13px;font-weight:700;letter-spacing:3px;text-align:center;margin-bottom:8px;box-sizing:border-box;" />
+            <button type="button" onclick="runResetBookkeepingData()" style="width:100%;padding:11px;border-radius:13px;border:none;background:#B43228;color:#fff;font-size:12.5px;font-weight:800;cursor:pointer;">🗑️ Reset Pembukuan &amp; Transaksi ke 0</button>
+          </div>
           <div class="adm-box">
             <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
               <div>
@@ -597,7 +603,7 @@
       document.getElementById("pinFloat").classList.add("open");
     }
   </script>
-  <script type="module" src="app.js?v=212"></script>
+  <script type="module" src="app.js?v=213"></script>
   <div id="aboutPageView">
     <div class="about-topbar">
       <button type="button" class="about-back-btn" onclick="closeAboutPage()" aria-label="Kembali">
