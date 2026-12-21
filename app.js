@@ -2772,7 +2772,7 @@ window.addEventListener("hashchange", () => { if (isAdmUrl()) openAdminFloat(); 
 if (isAdmUrl()) openAdminFloat();
 renderMenu();
 
-const APP_VER = "226";
+const APP_VER = "227";
 async function checkAppUpdate() {
   try {
     const res = await fetch("version.json?t=" + Date.now(), { cache: "no-store" });
@@ -3083,138 +3083,18 @@ showToast("✅ Terhubung ke " + (dev.name || "Printer Bluetooth"));
 showToast("Pemindaian Bluetooth dibatalkan atau belum ada printer aktif");
 }
 };
-window.buildThermal58Html = (orderObj, isTest) => {
-  const cfg = window.PRINT_SETTINGS || { footer: "Terima kasih telah berkunjung ke Double\u0027s Coffee!" };
-  const o = orderObj || {
-    orderId: "DC-TEST01", queueNo: 1, customerName: "Pelanggan Uji Coba", tableNo: "04",
-    paymentMethod: "QRIS (LUNAS)", total: 43000,
-    items: [
-      { qty: 1, name: "Kopi Susu Gula Aren", price: 23000, note: "Less sugar" },
-      { qty: 1, name: "Kentang Goreng", price: 20000 }
-    ]
-  };
-  const qNo = o.queueNo ? "#" + String(o.queueNo).padStart(2, "0") : (o.orderId || "-");
-  const tgl = new Date(o.createdAt || o.timestamp || Date.now()).toLocaleString("id-ID", { day: "2-digit", month: "2-digit", year: "2-digit", hour: "2-digit", minute: "2-digit" });
-  const rows = (o.items || []).map(it =>
-    '<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin:4px 0;font-weight:700;font-size:11.5px;">' +
-      '<span style="flex:1;word-break:break-word;">' + (it.qty || 1) + 'x ' + it.name + '</span>' +
-      '<span style="white-space:nowrap;">' + ((it.price || 0) * (it.qty || 1)).toLocaleString("id-ID") + '</span>' +
-    '</div>' +
-    (it.note ? '<div style="font-size:10px;color:#333;margin:-1px 0 4px 10px;">* ' + it.note + '</div>' : '')
-  ).join("");
-
-  return '<div style="text-align:center;border-bottom:1.5px dashed #111;padding-bottom:8px;margin-bottom:8px;">' +
-      '<div style="font-weight:900;font-size:15px;letter-spacing:.6px;">DOUBLE\u0027S COFFEE</div>' +
-      '<div style="font-size:10px;letter-spacing:.3px;margin-top:2px;">' + (isTest ? "TES CETAK THERMAL 58 MM" : "BUKTI TRANSAKSI KASIR") + '</div>' +
-      '<div style="font-weight:900;font-size:15px;margin-top:6px;border:1.5px solid #111;display:inline-block;padding:3px 12px;border-radius:4px;">ANTREAN ' + qNo + '</div>' +
-    '</div>' +
-    '<div style="font-size:11px;margin-bottom:8px;line-height:1.5;">' +
-      '<div style="display:flex;justify-content:space-between;"><span>No. Ref</span><strong>' + (o.orderId || "-") + '</strong></div>' +
-      '<div style="display:flex;justify-content:space-between;"><span>Waktu</span><span>' + tgl + '</span></div>' +
-      '<div style="display:flex;justify-content:space-between;"><span>Pemesan</span><strong>' + (o.customerName || "Tamu") + '</strong></div>' +
-      '<div style="display:flex;justify-content:space-between;"><span>Meja</span><strong>' + (o.tableNo || "Takeaway") + '</strong></div>' +
-      '<div style="display:flex;justify-content:space-between;"><span>Metode</span><strong>' + (o.paymentMethod || o.status || "-") + '</strong></div>' +
-    '</div>' +
-    '<div style="border-top:1.5px dashed #111;border-bottom:1.5px dashed #111;padding:6px 0;margin-bottom:8px;">' + rows + '</div>' +
-    '<div style="display:flex;justify-content:space-between;align-items:center;font-weight:900;font-size:13.5px;margin-bottom:9px;">' +
-      '<span>TOTAL BAYAR</span><span>Rp ' + Number(o.total || 0).toLocaleString("id-ID") + '</span>' +
-    '</div>' +
-    '<div style="text-align:center;font-size:10px;border-top:1.5px dashed #111;padding-top:7px;line-height:1.45;">' +
-      (cfg.footer || "Terima kasih telah berkunjung ke Double\u0027s Coffee!") +
-    '</div>';
-};
-
-window.sendThermalViaRawBT = (orderObj) => {
-  const cfg = window.PRINT_SETTINGS || { footer: "Terima kasih telah berkunjung ke Double\u0027s Coffee!" };
-  const o = orderObj || window._activePrintOrder || { orderId: "DC-TEST01", queueNo: 1, customerName: "Pelanggan Uji Coba", tableNo: "04", paymentMethod: "QRIS", total: 43000, items: [{ qty: 1, name: "Kopi Susu Gula Aren", price: 23000 }, { qty: 1, name: "Kentang Goreng", price: 20000 }] };
-  const qNo = o.queueNo ? "#" + String(o.queueNo).padStart(2, "0") : (o.orderId || "-");
-  const lines = [
-    "       DOUBLE'S COFFEE",
-    "     ANTREAN " + qNo,
-    "--------------------------------",
-    "Ref    : " + (o.orderId || "-"),
-    "Pemesan: " + (o.customerName || "Tamu"),
-    "Meja   : " + (o.tableNo || "Takeaway"),
-    "Bayar  : " + (o.paymentMethod || "-"),
-    "--------------------------------"
-  ];
-  (o.items || []).forEach(it => {
-    lines.push((it.qty || 1) + "x " + it.name + " - Rp " + ((it.price || 0) * (it.qty || 1)).toLocaleString("id-ID"));
-    if (it.note) lines.push("   * " + it.note);
-  });
-  lines.push("--------------------------------");
-  lines.push("TOTAL  : Rp " + Number(o.total || 0).toLocaleString("id-ID"));
-  lines.push("--------------------------------");
-  lines.push(cfg.footer || "Terima kasih!");
-  lines.push("\n\n\n");
-  const rawTxt = lines.join("\n");
-  const b64 = btoa(unescape(encodeURIComponent(rawTxt)));
-  window.location.href = "rawbt:base64," + b64;
-  showToast("📲 Mengirim struk 58mm ke printer Bluetooth (RawBT)...");
-};
-
-window.triggerNativeSystemPrint = () => {
-  const modal = document.getElementById("dcReceiptPreviewModal");
-  if (modal) modal.classList.remove("open");
-  setTimeout(() => {
-    try {
-      window.print();
-    } catch {
-      showToast("Gunakan tombol Cetak Bluetooth (RawBT) untuk printer thermal HP");
-    }
-  }, 180);
-};
-
 window.printThermalReceiptReal = (orderObj, isTest) => {
   const targetOrd = orderObj || {
     orderId: "DC-TEST01", queueNo: 1, customerName: "Pelanggan Uji Coba", tableNo: "04",
-    paymentMethod: "QRIS (LUNAS)", total: 43000,
+    paymentMethod: "QRIS", status: "LUNAS", total: 43000, createdAt: Date.now(),
     items: [
       { qty: 1, name: "Kopi Susu Gula Aren", price: 23000, note: "Less sugar" },
       { qty: 1, name: "Kentang Goreng", price: 20000 }
     ]
   };
-  window._activePrintOrder = targetOrd;
-  const html58 = buildThermal58Html(targetOrd, isTest);
-
-  let sheet = document.getElementById("dcThermalPrintSheet");
-  if (!sheet) {
-    sheet = document.createElement("div");
-    sheet.id = "dcThermalPrintSheet";
-    document.body.appendChild(sheet);
+  if (typeof renderBuyerReceipt === "function") {
+    renderBuyerReceipt(targetOrd, true);
   }
-  sheet.innerHTML = html58;
-
-  let modal = document.getElementById("dcReceiptPreviewModal");
-  if (!modal) {
-    modal = document.createElement("div");
-    modal.id = "dcReceiptPreviewModal";
-    document.body.appendChild(modal);
-  }
-  modal.innerHTML =
-    '<div style="width:100%;max-width:356px;background:#FFFDF9;border-radius:24px;padding:16px;box-shadow:0 22px 54px rgba(0,0,0,.42);">' +
-      '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">' +
-        '<span style="font-size:12.5px;font-weight:800;color:#2B1B12;">' + (isTest ? "Pratinjau Struk Thermal 58 mm" : "Struk Transaksi • 58 mm") + '</span>' +
-        '<button type="button" onclick="document.getElementById(\'dcReceiptPreviewModal\').classList.remove(\'open\')" style="border:none;background:#EFE8DF;width:28px;height:28px;border-radius:99px;font-weight:800;cursor:pointer;">✕</button>' +
-      '</div>' +
-      '<div style="background:#fff;border:1px solid #E2D9CE;border-radius:12px;padding:14px 12px;width:100%;max-width:272px;margin:0 auto 12px;font-family:\'Courier New\',Courier,monospace;color:#111;box-shadow:0 4px 14px rgba(0,0,0,.06);">' +
-        html58 +
-      '</div>' +
-      '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;">' +
-        '<button type="button" onclick="sendThermalViaRawBT()" style="padding:10px 8px;border-radius:12px;border:none;background:#2B1B12;color:#fff;font-size:11.5px;font-weight:800;cursor:pointer;">📲 Cetak Bluetooth</button>' +
-        '<button type="button" onclick="triggerNativeSystemPrint()" style="padding:10px 8px;border-radius:12px;border:1.5px solid #2B1B12;background:#FAF6F0;color:#2B1B12;font-size:11.5px;font-weight:800;cursor:pointer;">🖨️ Print Sistem</button>' +
-      '</div>' +
-      '<button type="button" onclick="document.getElementById(\'dcReceiptPreviewModal\').classList.remove(\'open\')" style="width:100%;padding:9px;border-radius:11px;border:1px solid #E5D9CA;background:transparent;color:#6E5D52;font-size:11.5px;font-weight:700;cursor:pointer;">Tutup Pratinjau</button>' +
-    '</div>';
-  modal.classList.add("open");
-};
-
-window.openKasirReceipt = (orderId) => {
-  const o = (typeof allOrdersCache !== "undefined" ? allOrdersCache : []).find(x => x.orderId === orderId);
-  if (o) printThermalReceiptReal(o, false);
-};
-window.renderBuyerReceipt = (orderObj, isKasir) => {
-  if (orderObj) printThermalReceiptReal(orderObj, false);
 };
 
 const _origChangeOrderStatus = window.changeOrderStatus;
