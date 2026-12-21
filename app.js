@@ -2772,7 +2772,7 @@ window.addEventListener("hashchange", () => { if (isAdmUrl()) openAdminFloat(); 
 if (isAdmUrl()) openAdminFloat();
 renderMenu();
 
-const APP_VER = "221";
+const APP_VER = "222";
 async function checkAppUpdate() {
   try {
     const res = await fetch("version.json?t=" + Date.now(), { cache: "no-store" });
@@ -3049,14 +3049,14 @@ window.renderPrinterSettingsUI = () => {
 
 window.savePrinterSettings = async () => {
   window.PRINT_SETTINGS = {
-    width: document.getElementById("prtPaperWidth")?.value || "58mm",
-    fontSize: document.getElementById("prtFontSize")?.value || "12.5px",
+    width: "58mm",
+    fontSize: "12.5px",
     autoTrigger: document.getElementById("prtAutoTrigger")?.value || "DIPROSES",
-    footer: (document.getElementById("prtFooterText")?.value || "").trim() || "Terima kasih telah berkunjung ke Double's Coffee!"
+    footer: "Terima kasih telah berkunjung ke Double\u0027s Coffee!"
   };
   localStorage.setItem("dc_print_settings", JSON.stringify(window.PRINT_SETTINGS));
   try { await set(ref(db, "settings/printer"), window.PRINT_SETTINGS); } catch {}
-  showToast("✅ Pengaturan Struk & Ukuran (" + window.PRINT_SETTINGS.width + ") tersimpan!");
+  showToast("✅ Pengaturan Cetak Struk (58 mm Paten) tersimpan!");
 };
 
 window.toggleSimPrintMode = () => {

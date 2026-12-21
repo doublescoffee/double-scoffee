@@ -580,39 +580,16 @@
           </div>
 
           <div class="adm-box">
-            <h4 style="margin-bottom:10px;">Ukuran Kertas &amp; Cetak Otomatis</h4>
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;">
+              <h4 style="margin:0;">Cetak Struk Otomatis</h4>
+              <span style="font-size:10.5px;font-weight:800;padding:3px 9px;border-radius:99px;background:var(--bg);border:1px solid var(--line);color:var(--espresso);">58 mm • Paten</span>
+            </div>
 
-            <label style="display:block;font-size:11.5px;font-weight:700;color:var(--muted);margin-bottom:5px;">Lebar Kertas Thermal</label>
             <input type="hidden" id="prtPaperWidth" value="58mm" />
-            <div class="dc-prt-grid2" data-prt-group="width">
-              <button type="button" class="dc-prt-opt active" data-val="58mm" onclick="selectPrinterOpt('width','58mm')">
-                <span class="opt-title">58 mm</span>
-                <span class="opt-sub">Mini Bluetooth</span>
-              </button>
-              <button type="button" class="dc-prt-opt" data-val="80mm" onclick="selectPrinterOpt('width','80mm')">
-                <span class="opt-title">80 mm</span>
-                <span class="opt-sub">Meja Lebar</span>
-              </button>
-            </div>
-
-            <label style="display:block;font-size:11.5px;font-weight:700;color:var(--muted);margin-bottom:5px;">Ukuran Huruf Struk</label>
             <input type="hidden" id="prtFontSize" value="12.5px" />
-            <div class="dc-prt-grid3" data-prt-group="fontSize">
-              <button type="button" class="dc-prt-opt" data-val="11px" style="text-align:center;" onclick="selectPrinterOpt('fontSize','11px')">
-                <span class="opt-title">Kecil</span>
-                <span class="opt-sub">Padat</span>
-              </button>
-              <button type="button" class="dc-prt-opt active" data-val="12.5px" style="text-align:center;" onclick="selectPrinterOpt('fontSize','12.5px')">
-                <span class="opt-title">Sedang</span>
-                <span class="opt-sub">Standar</span>
-              </button>
-              <button type="button" class="dc-prt-opt" data-val="14px" style="text-align:center;" onclick="selectPrinterOpt('fontSize','14px')">
-                <span class="opt-title">Besar</span>
-                <span class="opt-sub">Tegas</span>
-              </button>
-            </div>
+            <input type="hidden" id="prtFooterText" value="Terima kasih telah berkunjung ke Double's Coffee!" />
 
-            <label style="display:block;font-size:11.5px;font-weight:700;color:var(--muted);margin-bottom:5px;">Pemicu Cetak Struk Otomatis</label>
+            <label style="display:block;font-size:11.5px;font-weight:700;color:var(--muted);margin-bottom:6px;">Pilih Waktu Cetak Otomatis</label>
             <input type="hidden" id="prtAutoTrigger" value="DIPROSES" />
             <div class="dc-prt-list" data-prt-group="autoTrigger">
               <button type="button" class="dc-prt-opt active" data-val="DIPROSES" onclick="selectPrinterOpt('autoTrigger','DIPROSES')">
@@ -629,17 +606,19 @@
               </button>
             </div>
 
-            <label style="display:block;font-size:11.5px;font-weight:700;color:var(--muted);margin-bottom:5px;">Catatan Bawah Struk (Footer)</label>
-            <input type="text" id="prtFooterText" placeholder="Terima kasih telah berkunjung ke Double's Coffee!" style="width:100%;padding:11px 12px;border-radius:13px;border:1.5px solid var(--line);background:#fff;font-size:12.5px;margin-bottom:11px;box-sizing:border-box;" />
-            <button type="button" onclick="savePrinterSettings()" style="width:100%;padding:12px;border-radius:14px;border:none;background:var(--espresso);color:#fff;font-size:13px;font-weight:800;cursor:pointer;box-shadow:0 6px 18px rgba(43,27,18,0.18);">💾 Simpan Pengaturan Printer</button>
+            <div style="padding:9px 11px;border-radius:12px;background:var(--bg);border:1px solid var(--line);font-size:11.5px;color:var(--muted);margin-bottom:11px;line-height:1.45;">
+              <strong>Format Paten:</strong> Kertas thermal <strong>58 mm</strong> • Footer: <em>"Terima kasih telah berkunjung ke Double's Coffee!"</em>
+            </div>
+
+            <button type="button" onclick="savePrinterSettings()" style="width:100%;padding:12px;border-radius:14px;border:none;background:var(--espresso);color:#fff;font-size:13px;font-weight:800;cursor:pointer;box-shadow:0 6px 18px rgba(43,27,18,0.18);">💾 Simpan Pengaturan</button>
           </div>
 
           <div class="adm-box" style="background:var(--bg);">
             <h4 style="margin-bottom:6px;">📖 Panduan Cara Kerja Printer Thermal</h4>
-            <p style="margin-bottom:6px;"><strong>1. Jenis Printer yang Cocok:</strong> Gunakan printer thermal Bluetooth atau USB ukuran <strong>58 mm</strong> atau <strong>80 mm</strong> (contoh: Panda, RPP02N, Eppos, VSC) tanpa tinta.</p>
+            <p style="margin-bottom:6px;"><strong>1. Jenis Printer yang Cocok:</strong> Gunakan printer thermal Bluetooth atau USB ukuran <strong>58 mm</strong> (contoh: Panda, RPP02N, Eppos, VSC) tanpa tinta.</p>
             <p style="margin-bottom:6px;"><strong>2. Cara Menyambungkan ke HP:</strong> Nyalakan Bluetooth HP → pasangkan (<em>Pair</em>) printer di Setelan Bluetooth HP → instal layanan cetak <strong>RawBT / Bluetooth Print Service</strong> di Play Store agar printer muncul otomatis di menu cetak Android.</p>
             <p style="margin-bottom:6px;"><strong>3. Mengaktifkan Cetak Otomatis Asli:</strong> Selama printer belum dibeli, biarkan sakelar <strong>#6 Mode Simulasi Struk</strong> di <em>Alat Test</em> tetap <strong>AKTIF</strong>. Begitu printer sudah dibeli, ubah sakelar tersebut ke <strong>NONAKTIF</strong> agar struk langsung tercetak otomatis.</p>
-            <p style="margin:0;"><strong>4. Uji Coba Kapan Saja:</strong> Anda dapat menekan <strong>Tes Cetak Struk</strong> di atas kapan pun untuk melihat ukuran asli 58mm/80mm sebelum membeli perangkat.</p>
+            <p style="margin:0;"><strong>4. Uji Coba Kapan Saja:</strong> Anda dapat menekan <strong>Tes Cetak Struk</strong> di atas kapan pun untuk melihat tampilan struk 58 mm sebelum membeli perangkat.</p>
           </div>
         </div>
 
@@ -696,7 +675,7 @@
       document.getElementById("pinFloat").classList.add("open");
     }
   </script>
-  <script type="module" src="app.js?v=221"></script>
+  <script type="module" src="app.js?v=222"></script>
   <div id="aboutPageView">
     <div class="about-topbar">
       <button type="button" class="about-back-btn" onclick="closeAboutPage()" aria-label="Kembali">
