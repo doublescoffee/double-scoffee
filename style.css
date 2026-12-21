@@ -1036,3 +1036,14 @@ html, body {
   width: 100%; max-width: 360px; background: #FFFDF9; border: 1.5px solid #E5D7C6;
   border-radius: 22px; padding: 18px 18px 16px; box-shadow: 0 20px 48px rgba(0,0,0,0.32);
 }
+
+#dcThermalPrintSheet { display: none; }
+@media print {
+  body > *:not(#dcThermalPrintSheet) { display: none !important; }
+  #dcThermalPrintSheet {
+    display: block !important; position: static !important;
+    margin: 0 auto !important; padding: 4mm 2mm !important;
+    background: #fff !important; color: #000 !important;
+    font-family: 'Courier New', Courier, monospace !important;
+  }
+}

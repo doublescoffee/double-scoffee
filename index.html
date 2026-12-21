@@ -10,7 +10,7 @@
   <link rel="apple-touch-icon" href="icon-512.png?v=2" />
   <script>if("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js").catch(()=>{});</script>
 
-  <link rel="stylesheet" href="style.css?v=219" />
+  <link rel="stylesheet" href="style.css?v=220" />
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <script src="https://jsdelivr.netnpm/jsqr@1.4.0/dist/jsQR.min.js"></script>
 <script>
@@ -290,6 +290,10 @@
             <div class="gear-icon-circle"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="6" rx="2"/><rect x="3" y="14" width="18" height="6" rx="2"/><line x1="7" y1="7" x2="7.01" y2="7"/><line x1="7" y1="17" x2="7.01" y2="17"/></svg></div>
             <span>Penyimpanan</span>
           </div>
+          <div class="gear-card-icon" onclick="openGearSub('printer', 'Struk &amp; Printer')">
+            <div class="gear-icon-circle"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg></div>
+            <span>Struk &amp; Printer</span>
+          </div>
           <div class="gear-card-icon" onclick="forceManualAppUpdate()">
             <div class="gear-icon-circle"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg></div>
             <span>Update Sistem</span>
@@ -553,6 +557,61 @@
           </div>
         </div>
 
+                  <div class="adm-box">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
+              <div>
+                <h4 style="margin-bottom:2px;">6. Mode Simulasi Cetak Struk</h4>
+                <p id="simPrintStatusDesc" style="margin:0;">AKTIF: Hanya simulasi di layar (matikan agar cetak struk asli otomatis jalan).</p>
+              </div>
+              <button type="button" id="simPrintToggleBtn" onclick="toggleSimPrintMode()" style="padding:8px 14px;border-radius:999px;border:none;background:var(--espresso);color:#fff;font-size:11.5px;font-weight:800;cursor:pointer;flex-shrink:0;">AKTIF</button>
+            </div>
+          </div>
+                <div id="gearSub-printer" class="gear-sub" style="display:none;">
+          <div class="adm-box">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;">
+              <h4 style="margin:0;">Status Koneksi Printer</h4>
+              <span id="printerConnBadge" style="font-size:10.5px;font-weight:800;padding:3px 9px;border-radius:99px;background:#FFF6E0;color:#7A4F01;border:1px solid #F2D28B;">Siap Layanan Cetak</span>
+            </div>
+            <p id="printerConnDesc" style="margin-bottom:10px;">Belum ada printer Bluetooth tertaut langsung. Ketuk tombol di bawah untuk memindai printer Bluetooth atau menguji dialog cetak Android.</p>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+              <button type="button" onclick="checkBluetoothPrinterConn()" style="padding:10px 8px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--espresso);font-size:12px;font-weight:800;cursor:pointer;">🔍 Cek Bluetooth</button>
+              <button type="button" onclick="printThermalReceiptReal(null, true)" style="padding:10px 8px;border-radius:12px;border:none;background:var(--espresso);color:#fff;font-size:12px;font-weight:800;cursor:pointer;">🖨️ Tes Cetak Struk</button>
+            </div>
+          </div>
+
+          <div class="adm-box">
+            <h4 style="margin-bottom:8px;">Ukuran Kertas &amp; Cetak Otomatis</h4>
+            <label style="display:block;font-size:11.5px;font-weight:700;color:var(--muted);margin-bottom:4px;">Lebar Kertas Thermal</label>
+            <select id="prtPaperWidth" style="width:100%;padding:10px 12px;border-radius:12px;border:1.5px solid var(--line);background:#fff;font-size:13px;font-weight:700;margin-bottom:10px;">
+              <option value="58mm">58 mm (Printer Kasir Mini Bluetooth — Standar)</option>
+              <option value="80mm">80 mm (Printer Kasir Meja Lebar)</option>
+            </select>
+            <label style="display:block;font-size:11.5px;font-weight:700;color:var(--muted);margin-bottom:4px;">Ukuran Huruf Struk</label>
+            <select id="prtFontSize" style="width:100%;padding:10px 12px;border-radius:12px;border:1.5px solid var(--line);background:#fff;font-size:13px;font-weight:700;margin-bottom:10px;">
+              <option value="11px">Kecil (Padat — Hemat Kertas)</option>
+              <option value="12.5px" selected>Sedang (Standar Jelas)</option>
+              <option value="14px">Besar (Tegas &amp; Mudah Dibaca)</option>
+            </select>
+            <label style="display:block;font-size:11.5px;font-weight:700;color:var(--muted);margin-bottom:4px;">Pemicu Cetak Struk Otomatis</label>
+            <select id="prtAutoTrigger" style="width:100%;padding:10px 12px;border-radius:12px;border:1.5px solid var(--line);background:#fff;font-size:13px;font-weight:700;margin-bottom:10px;">
+              <option value="DIPROSES">Otomatis saat ketuk Proses (Tiket Dapur/Barista)</option>
+              <option value="LUNAS">Otomatis saat ketuk Terima / Lunas (Struk Pelanggan)</option>
+              <option value="MANUAL">Manual Saja (Cetak lewat tombol Struk)</option>
+            </select>
+            <label style="display:block;font-size:11.5px;font-weight:700;color:var(--muted);margin-bottom:4px;">Catatan Bawah Struk (Footer)</label>
+            <input type="text" id="prtFooterText" placeholder="Terima kasih telah berkunjung ke Double's Coffee!" style="width:100%;padding:10px 12px;border-radius:12px;border:1.5px solid var(--line);background:#fff;font-size:12.5px;margin-bottom:10px;box-sizing:border-box;" />
+            <button type="button" class="btn-save" onclick="savePrinterSettings()">💾 Simpan Pengaturan Printer</button>
+          </div>
+
+          <div class="adm-box" style="background:var(--bg);">
+            <h4 style="margin-bottom:6px;">📖 Panduan Cara Kerja Printer Thermal</h4>
+            <p style="margin-bottom:6px;"><strong>1. Jenis Printer yang Cocok:</strong> Gunakan printer thermal Bluetooth atau USB ukuran <strong>58 mm</strong> atau <strong>80 mm</strong> (contoh: Panda, RPP02N, Eppos, VSC) tanpa tinta.</p>
+            <p style="margin-bottom:6px;"><strong>2. Cara Menyambungkan ke HP:</strong> Nyalakan Bluetooth HP → pasangkan (<em>Pair</em>) printer di Setelan Bluetooth HP → instal layanan cetak <strong>RawBT / Bluetooth Print Service</strong> di Play Store agar printer muncul otomatis di menu cetak Android.</p>
+            <p style="margin-bottom:6px;"><strong>3. Mengaktifkan Cetak Otomatis Asli:</strong> Selama printer belum dibeli, biarkan sakelar <strong>#6 Mode Simulasi Struk</strong> di <em>Alat Test</em> tetap <strong>AKTIF</strong>. Begitu printer sudah dibeli, ubah sakelar tersebut ke <strong>NONAKTIF</strong> agar struk langsung tercetak otomatis.</p>
+            <p style="margin:0;"><strong>4. Uji Coba Kapan Saja:</strong> Anda dapat menekan <strong>Tes Cetak Struk</strong> di atas kapan pun untuk melihat ukuran asli 58mm/80mm sebelum membeli perangkat.</p>
+          </div>
+        </div>
+
         <div id="gearSub-help" class="gear-sub" style="display:none;">
           <div class="adm-box">
             <div style="display:flex;align-items:center;gap:10px;padding-bottom:10px;border-bottom:1px solid var(--line);">
@@ -606,7 +665,7 @@
       document.getElementById("pinFloat").classList.add("open");
     }
   </script>
-  <script type="module" src="app.js?v=219"></script>
+  <script type="module" src="app.js?v=220"></script>
   <div id="aboutPageView">
     <div class="about-topbar">
       <button type="button" class="about-back-btn" onclick="closeAboutPage()" aria-label="Kembali">
