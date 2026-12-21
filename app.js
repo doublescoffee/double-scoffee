@@ -2772,7 +2772,7 @@ window.addEventListener("hashchange", () => { if (isAdmUrl()) openAdminFloat(); 
 if (isAdmUrl()) openAdminFloat();
 renderMenu();
 
-const APP_VER = "224";
+const APP_VER = "225";
 async function checkAppUpdate() {
   try {
     const res = await fetch("version.json?t=" + Date.now(), { cache: "no-store" });
@@ -3083,8 +3083,8 @@ showToast("✅ Terhubung ke " + (dev.name || "Printer Bluetooth"));
 showToast("Pemindaian Bluetooth dibatalkan atau belum ada printer aktif");
 }
 };
-window.printThermalReceiptReal = (orderObj, isTest) => {
-  const cfg = window.PRINT_SETTINGS || { width: "58mm", fontSize: "12px", footer: "Terima kasih telah berkunjung ke Double\u0027s Coffee!" };
+window.buildThermal58Html = (orderObj, isTest) => {
+  const cfg = window.PRINT_SETTINGS || { footer: "Terima kasih telah berkunjung ke Double\u0027s Coffee!" };
   const o = orderObj || {
     orderId: "DC-TEST01", queueNo: 1, customerName: "Pelanggan Uji Coba", tableNo: "04",
     paymentMethod: "QRIS", total: 43000,
@@ -3093,12 +3093,6 @@ window.printThermalReceiptReal = (orderObj, isTest) => {
       { qty: 1, name: "Kentang Goreng", price: 20000 }
     ]
   };
-  let sheet = document.getElementById("dcThermalPrintSheet");
-  if (!sheet) {
-    sheet = document.createElement("div");
-    sheet.id = "dcThermalPrintSheet";
-    document.body.appendChild(sheet);
-  }
   const qNo = o.queueNo ? "#" + String(o.queueNo).padStart(2, "0") : (o.orderId || "-");
   const tgl = new Date(o.createdAt || o.timestamp || Date.now()).toLocaleString("id-ID", { day: "2-digit", month: "2-digit", year: "2-digit", hour: "2-digit", minute: "2-digit" });
   const rows = (o.items || []).map(it =>
@@ -3109,8 +3103,7 @@ window.printThermalReceiptReal = (orderObj, isTest) => {
     (it.note ? '<div style="font-size:10.5px;margin:0 0 3px 8px;">* ' + it.note + '</div>' : '')
   ).join("");
 
-  sheet.innerHTML =
-    '<div style="text-align:center;border-bottom:1.5px dashed #000;padding-bottom:6px;margin-bottom:6px;">' +
+  return '<div style="text-align:center;border-bottom:1.5px dashed #000;padding-bottom:6px;margin-bottom:6px;">' +
       '<div style="font-weight:900;font-size:15px;letter-spacing:.5px;">DOUBLE\u0027S COFFEE</div>' +
       '<div style="font-size:10.5px;margin-top:1px;">' + (isTest ? "TES CETAK THERMAL 58MM" : "STRUK TRANSAKSI KASIR") + '</div>' +
       '<div style="font-weight:900;font-size:17px;margin-top:4px;border:1.5px solid #000;display:inline-block;padding:2px 10px;">ANTREAN ' + qNo + '</div>' +
@@ -3128,15 +3121,60 @@ window.printThermalReceiptReal = (orderObj, isTest) => {
     '<div style="text-align:center;font-size:10.5px;border-top:1.5px dashed #000;padding-top:6px;line-height:1.4;">' +
       (cfg.footer || "Terima kasih telah berkunjung ke Double\u0027s Coffee!") +
     '</div>';
+};
 
+window.triggerNativeSystemPrint = () => {
   setTimeout(() => {
-    try { window.print(); } catch { showToast("Pratinjau struk 58mm siap"); }
-  }, 160);
+    try { window.print(); } catch { showToast("Layanan cetak belum terhubung ke printer"); }
+  }, 150);
+};
+
+window.printThermalReceiptReal = (orderObj, isTest) => {
+  const html58 = buildThermal58Html(orderObj, isTest);
+  let sheet = document.getElementById("dcThermalPrintSheet");
+  if (!sheet) {
+    sheet = document.createElement("div");
+    sheet.id = "dcThermalPrintSheet";
+    document.body.appendChild(sheet);
+  }
+  sheet.innerHTML = html58;
+
+  if (!isTest) {
+    triggerNativeSystemPrint();
+    return;
+  }
+
+  let modal = document.getElementById("dcReceiptPreviewModal");
+  if (!modal) {
+    modal = document.createElement("div");
+    modal.id = "dcReceiptPreviewModal";
+    document.body.appendChild(modal);
+  }
+  modal.innerHTML =
+    '<div style="width:100%;max-width:340px;background:#FFFDF9;border-radius:22px;padding:16px;box-shadow:0 20px 50px rgba(0,0,0,.38);">' +
+      '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">' +
+        '<span style="font-size:12px;font-weight:800;color:#2B1B12;">Pratinjau Kertas Thermal 58 mm</span>' +
+        '<button type="button" onclick="document.getElementById(\'dcReceiptPreviewModal\').classList.remove(\'open\')" style="border:none;background:#EFE8DF;width:28px;height:28px;border-radius:99px;font-weight:800;cursor:pointer;">✕</button>' +
+      '</div>' +
+      '<div style="background:#fff;border:1px solid #DDD;border-radius:10px;padding:12px 10px;width:58mm;max-width:100%;margin:0 auto 12px;font-family:\'Courier New\',Courier,monospace;font-size:11.5px;color:#000;box-shadow:0 4px 12px rgba(0,0,0,.06);">' +
+        html58 +
+      '</div>' +
+      '<div style="display:grid;grid-template-columns:1fr 1.35fr;gap:8px;">' +
+        '<button type="button" onclick="document.getElementById(\'dcReceiptPreviewModal\').classList.remove(\'open\')" style="padding:10px;border-radius:12px;border:1.5px solid #DFD3C3;background:#FAF6F0;color:#2B1B12;font-size:12px;font-weight:800;cursor:pointer;">Tutup</button>' +
+        '<button type="button" onclick="triggerNativeSystemPrint()" style="padding:10px;border-radius:12px;border:none;background:#2B1B12;color:#fff;font-size:12px;font-weight:800;cursor:pointer;">🖨️ Kirim ke Printer</button>' +
+      '</div>' +
+    '</div>';
+  modal.classList.add("open");
 };
 
 window.openKasirReceipt = (orderId) => {
   const o = (typeof allOrdersCache !== "undefined" ? allOrdersCache : []).find(x => x.orderId === orderId);
-  if (o) printThermalReceiptReal(o, false);
+  if (!o) return;
+  if (typeof renderBuyerReceipt === "function") {
+    renderBuyerReceipt(o, true);
+  } else {
+    printThermalReceiptReal(o, true);
+  }
 };
 
 const _origChangeOrderStatus = window.changeOrderStatus;
