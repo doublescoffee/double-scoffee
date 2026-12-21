@@ -1014,3 +1014,10 @@ html, body {
 @keyframes dcTipBar { from { transform: scaleX(1); } to { transform: scaleX(0); } }
 
 @keyframes dcSpin{to{transform:rotate(360deg);}}.dc-spinner{display:inline-block;width:14px;height:14px;border:2px solid rgba(255,255,255,.35);border-top-color:#fff;border-radius:50%;animation:dcSpin .7s linear infinite;vertical-align:middle;margin-right:6px;}#toast{z-index:999999 !important;}
+
+@keyframes dcSpin{to{transform:rotate(360deg);}}
+@keyframes dcLoadSlide{0%{transform:translateX(-100%);}100%{transform:translateX(250%);}}
+.dc-spinner{display:inline-block;width:14px;height:14px;border:2.2px solid rgba(255,255,255,.35);border-top-color:#fff;border-radius:50%;animation:dcSpin .65s linear infinite;vertical-align:middle;margin-right:7px;}
+.dc-reset-progress{height:4px;width:100%;background:rgba(180,50,40,.15);border-radius:99px;overflow:hidden;margin-top:8px;}
+.dc-reset-progress>i{display:block;height:100%;width:42%;background:#B43228;border-radius:99px;animation:dcLoadSlide 1s ease-in-out infinite;}
+#toast{z-index:999999 !important;}
