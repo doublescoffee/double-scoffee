@@ -850,49 +850,44 @@ window.downloadReceiptPNG = (orderId) => {
 window.printReceiptClean = (orderId) => {
   const d = allOrdersCache.find(x => x.orderId === orderId);
   if (!d) return showToast("Data struk tidak ditemukan");
+
   const qStr = d.queueNo ? `#${String(d.queueNo).padStart(2, "0")}` : "-";
-  const itemsHtml = (d.items || []).map(i => `<div style="display:flex;justify-content:space-between;gap:6px;padding:3px 0;font-size:11px;font-weight:700;color:#000;"><span>${i.qty}x ${i.name}</span><span style="white-space:nowrap;">${rp(i.price * i.qty)}</span></div>`).join("");
+  const itemsHtml = (d.items || []).map(i =>
+    `<div style="display:flex;justify-content:space-between;gap:6px;padding:3px 0;font-size:11px;font-weight:700;color:#000;"><span>${i.qty}x ${i.name}</span><span style="white-space:nowrap;">${rp(i.price * i.qty)}</span></div>`
+  ).join("");
+
   const cashRows = d.method === "TUNAI" && Number(d.cashPaid || 0) > 0
-    ? `<div class="row"><span>Tunai Diterima</span><strong>${rp(d.cashPaid)}</strong></div><div class="row"><span>Kembalian</span><strong>${rp(d.cashChange || 0)}</strong></div>` : "";
-  const w = window.open("", "_blank", "width=260,height=600");
-  if (!w) return window.print();
-  w.document.write(`<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Struk ${orderId}</title>
-    <style>
-      @page { size: 58mm auto; margin: 0; }
-      * { box-sizing: border-box; color: #000 !important; background: #FFF !important; }
-      body { width: 58mm; margin: 0; padding: 3mm 2.5mm 6mm; font-family: sans-serif; }
-      .hdr { text-align: center; padding-bottom: 6px; border-bottom: 1.5px solid #000; }
-      .hdr h1 { margin: 0; font-family: Georgia, serif; font-size: 15px; letter-spacing: 0.6px; }
-      .hdr p { margin: 2px 0 0; font-size: 8.5px; letter-spacing: 0.8px; }
-      .ok { text-align: center; font-weight: 800; font-size: 10px; margin-top: 6px; }
-      .amt { text-align: center; font-size: 16px; font-weight: 800; margin: 2px 0; }
-      .dt { text-align: center; font-size: 8.5px; padding-bottom: 6px; border-bottom: 1px dashed #000; margin-bottom: 6px; }
-      .row { display: flex; justify-content: space-between; padding: 2px 0; font-size: 10px; }
-      .dash { border-top: 1px dashed #000; margin: 6px 0; }
-      .sec { font-size: 9px; font-weight: 800; margin-bottom: 3px; }
-      .tot { border-top: 1.5px solid #000; border-bottom: 1.5px solid #000; padding: 5px 0; display: flex; justify-content: space-between; font-size: 11.5px; font-weight: 800; margin-top: 6px; }
-      .ft { text-align: center; font-size: 8.5px; margin-top: 8px; }
-    </style></head><body>
-      <div class="hdr"><h1>DOUBLE'S COFFEE</h1><p>BUKTI TRANSAKSI</p></div>
-      <div class="ok">[✓] TRANSAKSI BERHASIL</div>
-      <div class="amt">${rp(d.total)}</div>
-      <div class="dt">${fmtWIB(d.createdAt, true)}</div>
-      <div class="row"><span>No. Ref</span><strong>${d.orderId}</strong></div>
-      <div class="row"><span>Antrean</span><strong>${qStr}</strong></div>
-      <div class="row"><span>Pemesan</span><strong>${d.customerName || "Pelanggan"}</strong></div>
-      <div class="row"><span>Meja</span><strong>${d.table || "-"}</strong></div>
-      <div class="row"><span>Metode</span><strong>${d.method} (LUNAS)</strong></div>
-      <div class="dash"></div>
-      <div class="sec">RINCIAN PESANAN</div>
-      ${itemsHtml}
-      <div class="tot"><span>Total Bayar</span><span>${rp(d.total)}</span></div>
-      ${cashRows}
-      <div class="ft">Terima kasih telah memesan di Double's Coffee</div>
-      <div class="ft" style="font-size:7px;margin-top:3px;">-Created by G &amp; Designed by M.A.Y-</div>
-    </body></html>`);
-  w.document.close();
-  w.focus();
-  setTimeout(() => { w.print(); w.close(); }, 300);
+    ? `<div class="row"><span>Tunai Diterima</span><strong>${rp(d.cashPaid)}</strong></div><div class="row"><span>Kembalian</span><strong>${rp(d.cashChange || 0)}</strong></div>`
+    : "";
+
+  let sheet = document.getElementById("dcReceiptPrintSheet");
+  if (!sheet) {
+    sheet = document.createElement("div");
+    sheet.id = "dcReceiptPrintSheet";
+    document.body.appendChild(sheet);
+  }
+
+  sheet.innerHTML = `
+    <div class="hdr"><h1>DOUBLE'S COFFEE</h1><p>BUKTI TRANSAKSI</p></div>
+    <div class="ok">[✓] TRANSAKSI BERHASIL</div>
+    <div class="amt">${rp(d.total)}</div>
+    <div class="dt">${fmtWIB(d.createdAt, true)}</div>
+    <div class="row"><span>No. Ref</span><strong>${d.orderId}</strong></div>
+    <div class="row"><span>Antrean</span><strong>${qStr}</strong></div>
+    <div class="row"><span>Pemesan</span><strong>${d.customerName || "Pelanggan"}</strong></div>
+    <div class="row"><span>Meja</span><strong>${d.table || "-"}</strong></div>
+    <div class="row"><span>Metode</span><strong>${d.method} (LUNAS)</strong></div>
+    <div class="dash"></div>
+    <div class="sec">RINCIAN PESANAN</div>
+    ${itemsHtml}
+    <div class="tot"><span>Total Bayar</span><span>${rp(d.total)}</span></div>
+    ${cashRows}
+    <div class="ft">Terima kasih telah memesan di Double's Coffee</div>
+    <div class="ft" style="font-size:7px;margin-top:3px;">-Created by G &amp; Designed by M.A.Y-</div>
+  `;
+
+  sheet.style.display = "none";
+  setTimeout(() => window.print(), 120);
 };
 
 window.renderBuyerReceipt = (data, isKasir = false) => {

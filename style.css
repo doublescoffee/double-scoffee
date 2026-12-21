@@ -540,7 +540,7 @@ body {
 
 @media print {
   @page { margin: 4mm; }
-  body > *:not(#checkoutModal) { display: none !important; }
+  body > *:not(#checkoutModal):not(#dcReceiptPrintSheet) { display: none !important; }
   #checkoutModal { position: static !important; background: none !important; padding: 0 !important; display: block !important; }
   .sheet { box-shadow: none !important; padding: 0 !important; max-height: none !important; overflow: visible !important; }
   .sheet-head, .sheet > div:last-child { display: none !important; }
@@ -675,7 +675,7 @@ input, textarea, select {
 
 @media print {
   @page { margin: 4mm; }
-  body > *:not(#checkoutModal) { display: none !important; }
+  body > *:not(#checkoutModal):not(#dcReceiptPrintSheet) { display: none !important; }
   #checkoutModal { position: static !important; background: none !important; padding: 0 !important; display: block !important; }
   .sheet { box-shadow: none !important; max-height: none !important; border-radius: 0 !important; }
   .sheet-sticky-head, .sheet-scroll-body > *:not(#printArea) { display: none !important; }
@@ -1038,3 +1038,118 @@ html, body {
 }
 
 #sheetModal { z-index: 99995 !important; }
+
+/* Cetak struk transaksi manual melalui halaman utama */
+@media print {
+  @page {
+    size: 58mm auto;
+    margin: 0;
+  }
+
+  body > #checkoutModal {
+    display: block !important;
+    position: static !important;
+    width: 58mm !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: #fff !important;
+  }
+
+  #checkoutModal > .sheet {
+    display: none !important;
+  }
+
+  #dcReceiptPrintSheet {
+    display: block !important;
+    visibility: visible !important;
+    width: 58mm !important;
+    margin: 0 !important;
+    padding: 3mm 2.5mm 6mm !important;
+    box-sizing: border-box !important;
+    background: #fff !important;
+    color: #000 !important;
+    font-family: sans-serif !important;
+  }
+
+  #dcReceiptPrintSheet * {
+    box-sizing: border-box !important;
+    color: #000 !important;
+    background: #fff !important;
+  }
+
+  #dcReceiptPrintSheet .hdr {
+    text-align: center;
+    padding-bottom: 6px;
+    border-bottom: 1.5px solid #000;
+  }
+
+  #dcReceiptPrintSheet .hdr h1 {
+    margin: 0;
+    font-family: Georgia, serif;
+    font-size: 15px;
+    letter-spacing: .6px;
+  }
+
+  #dcReceiptPrintSheet .hdr p {
+    margin: 2px 0 0;
+    font-size: 8.5px;
+    letter-spacing: .8px;
+  }
+
+  #dcReceiptPrintSheet .ok {
+    text-align: center;
+    font-weight: 800;
+    font-size: 10px;
+    margin-top: 6px;
+  }
+
+  #dcReceiptPrintSheet .amt {
+    text-align: center;
+    font-size: 16px;
+    font-weight: 800;
+    margin: 2px 0;
+  }
+
+  #dcReceiptPrintSheet .dt {
+    text-align: center;
+    font-size: 8.5px;
+    padding-bottom: 6px;
+    border-bottom: 1px dashed #000;
+    margin-bottom: 6px;
+  }
+
+  #dcReceiptPrintSheet .row {
+    display: flex;
+    justify-content: space-between;
+    padding: 2px 0;
+    font-size: 10px;
+  }
+
+  #dcReceiptPrintSheet .dash {
+    border-top: 1px dashed #000;
+    margin: 6px 0;
+  }
+
+  #dcReceiptPrintSheet .sec {
+    font-size: 9px;
+    font-weight: 800;
+    margin-bottom: 3px;
+  }
+
+  #dcReceiptPrintSheet .tot {
+    border-top: 1.5px solid #000;
+    border-bottom: 1.5px solid #000;
+    padding: 5px 0;
+    display: flex;
+    justify-content: space-between;
+    font-size: 11.5px;
+    font-weight: 800;
+    margin-top: 6px;
+  }
+
+  #dcReceiptPrintSheet .ft {
+    text-align: center;
+    font-size: 8.5px;
+    margin-top: 8px;
+  }
+}
