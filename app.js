@@ -2772,7 +2772,7 @@ window.addEventListener("hashchange", () => { if (isAdmUrl()) openAdminFloat(); 
 if (isAdmUrl()) openAdminFloat();
 renderMenu();
 
-const APP_VER = "217";
+const APP_VER = "218";
 async function checkAppUpdate() {
   try {
     const res = await fetch("version.json?t=" + Date.now(), { cache: "no-store" });
@@ -2843,10 +2843,11 @@ window.showCardResetMsg = (cardEl, type, msg) => {
   showToast(msg);
 };
 
-window.handleResetCardClick = async (btnEl) => {
+window.handleResetCardClick = async (btnEl, mode) => {
   const card = btnEl ? btnEl.closest(".adm-box") : null;
   const inp = card ? card.querySelector("input") : null;
   const pinVal = String(inp ? inp.value : "").trim();
+  const targetMode = mode || (btnEl && btnEl.id === "btnResetAllTest" ? "sold" : "bookkeeping");
 
   if (typeof DEV_TEST_MODE !== "undefined" && !DEV_TEST_MODE) {
     showCardResetMsg(card, "err", "Aktifkan sakelar Status Mode Alat Test di paling atas menjadi AKTIF dulu!");
@@ -2870,26 +2871,30 @@ window.handleResetCardClick = async (btnEl) => {
     btnEl.style.opacity = "0.88";
     btnEl.innerHTML = '<span class="dc-spinner"></span>Sedang menghapus data...';
   }
-  showCardResetMsg(card, "loading", "Sedang menghapus seluruh transaksi, pembukuan & angka terjual...");
+  showCardResetMsg(card, "loading", targetMode === "sold" ? "Sedang mereset angka Terjual produk ke 0..." : "Sedang menghapus data Pembukuan & transaksi ke Rp 0...");
   try {
-    await set(ref(db, "orders"), null);
-    if (typeof MENU_ITEMS !== "undefined" && Array.isArray(MENU_ITEMS)) {
-      for (const m of MENU_ITEMS) {
-        m.sold = 0;
-        if (m.id) await set(ref(db, "menus/" + m.id + "/sold"), 0);
+    if (targetMode === "sold") {
+      if (typeof MENU_ITEMS !== "undefined" && Array.isArray(MENU_ITEMS)) {
+        for (const m of MENU_ITEMS) {
+          m.sold = 0;
+          if (m.id) await set(ref(db, "menus/" + m.id + "/sold"), 0);
+        }
       }
+      if (typeof renderMenus === "function") renderMenus();
+      if (typeof renderAdminMenus === "function") renderAdminMenus();
+      showCardResetMsg(card, "ok", "Selesai! Angka Terjual semua produk direset ke 0 (Pembukuan tetap aman).");
+    } else {
+      await set(ref(db, "orders"), null);
+      localStorage.removeItem("dc_my_orders");
+      localStorage.removeItem("dc_downloaded_orders");
+      if (typeof allOrdersCache !== "undefined") allOrdersCache = [];
+      if (typeof renderOrders === "function") renderOrders();
+      if (typeof renderPembukuan === "function") renderPembukuan();
+      showCardResetMsg(card, "ok", "Selesai! Seluruh data Pembukuan & riwayat transaksi direset ke Rp 0 (Terjual produk tetap aman).");
     }
-    localStorage.removeItem("dc_my_orders");
-    localStorage.removeItem("dc_downloaded_orders");
-    if (typeof allOrdersCache !== "undefined") allOrdersCache = [];
     if (inp) inp.value = "";
-    if (typeof renderOrders === "function") renderOrders();
-    if (typeof renderMenus === "function") renderMenus();
-    if (typeof renderAdminMenus === "function") renderAdminMenus();
-    if (typeof renderPembukuan === "function") renderPembukuan();
-    showCardResetMsg(card, "ok", "Selesai! Seluruh data pembukuan, transaksi & angka terjual telah direset ke 0.");
   } catch (err) {
-    showCardResetMsg(card, "err", "Gagal menghapus: " + (err && err.message ? err.message : "Periksa koneksi internet"));
+    showCardResetMsg(card, "err", "Gagal mereset: " + (err && err.message ? err.message : "Periksa koneksi internet"));
   } finally {
     if (btnEl) {
       btnEl.disabled = false;
@@ -2898,5 +2903,5 @@ window.handleResetCardClick = async (btnEl) => {
     }
   }
 };
-window.runResetBookkeepingData = (btnEl) => window.handleResetCardClick(btnEl);
-window.runTestResetAllData = (btnEl) => window.handleResetCardClick(btnEl);
+window.runResetBookkeepingData = (btnEl) => window.handleResetCardClick(btnEl, "bookkeeping");
+window.runTestResetAllData = (btnEl) => window.handleResetCardClick(btnEl, "sold");
