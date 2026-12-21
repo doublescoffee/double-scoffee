@@ -1012,3 +1012,5 @@ html, body {
   animation: dcTipBar 8.2s linear forwards;
 }
 @keyframes dcTipBar { from { transform: scaleX(1); } to { transform: scaleX(0); } }
+
+@keyframes dcSpin{to{transform:rotate(360deg);}}.dc-spinner{display:inline-block;width:14px;height:14px;border:2px solid rgba(255,255,255,.35);border-top-color:#fff;border-radius:50%;animation:dcSpin .7s linear infinite;vertical-align:middle;margin-right:6px;}#toast{z-index:999999 !important;}

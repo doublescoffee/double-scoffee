@@ -2772,7 +2772,7 @@ window.addEventListener("hashchange", () => { if (isAdmUrl()) openAdminFloat(); 
 if (isAdmUrl()) openAdminFloat();
 renderMenu();
 
-const APP_VER = "213";
+const APP_VER = "215";
 async function checkAppUpdate() {
   try {
     const res = await fetch("version.json?t=" + Date.now(), { cache: "no-store" });
@@ -2818,4 +2818,59 @@ window.closeAboutPage = () => {
     const af = document.getElementById("adminFloat");
     if (af) af.classList.add("open");
   }
+};
+
+window.setResetCardStatus = (type, msg) => {
+  const box = document.getElementById("resetLiveStatus");
+  if (!box) return showToast(msg);
+  box.style.display = "block";
+  if (type === "loading") {
+    box.style.background = "#FFF3CD"; box.style.color = "#7A4F01"; box.style.border = "1px solid #F5D98E";
+    box.innerHTML = '<span class="dc-spinner" style="border-color:rgba(122,79,1,.25);border-top-color:#7A4F01;"></span>' + msg;
+  } else if (type === "err") {
+    box.style.background = "#FDECEA"; box.style.color = "#9E2A22"; box.style.border = "1px solid #F5C2BE";
+    box.textContent = "⚠️ " + msg;
+  } else {
+    box.style.background = "#E8F7EE"; box.style.color = "#1B6B3A"; box.style.border = "1px solid #B7E4C7";
+    box.textContent = "✅ " + msg;
+  }
+  showToast(msg);
+};
+window.executeFullDataWipe = async (btnEl, pinVal) => {
+  if (!DEV_TEST_MODE) { setResetCardStatus("err", "Aktifkan sakelar Mode Alat Test di paling atas dulu!"); return; }
+  if (!pinVal || String(pinVal).trim() !== String(ADMIN_PIN)) { setResetCardStatus("err", "Passcode kasir salah! Masukkan 4 digit sandi yang benar."); return; }
+  const origHtml = btnEl ? btnEl.innerHTML : "";
+  if (btnEl) { btnEl.disabled = true; btnEl.style.opacity = "0.85"; btnEl.innerHTML = '<span class="dc-spinner"></span>Sedang menghapus data...'; }
+  setResetCardStatus("loading", "Sedang menghapus seluruh transaksi, pembukuan & angka terjual...");
+  try {
+    await set(ref(db, "orders"), null);
+    if (Array.isArray(MENU_ITEMS)) {
+      for (const m of MENU_ITEMS) {
+        m.sold = 0;
+        if (m.id) await set(ref(db, "menus/" + m.id + "/sold"), 0);
+      }
+    }
+    localStorage.removeItem("dc_my_orders");
+    allOrdersCache = [];
+    if (typeof renderOrders === "function") renderOrders();
+    if (typeof renderMenus === "function") renderMenus();
+    if (typeof renderAdminMenus === "function") renderAdminMenus();
+    if (typeof renderPembukuan === "function") renderPembukuan();
+    setResetCardStatus("ok", "Selesai! Seluruh data pembukuan, transaksi & angka terjual telah direset ke 0.");
+  } catch (err) {
+    setResetCardStatus("err", "Gagal menghapus: " + (err && err.message ? err.message : "Periksa koneksi internet"));
+  } finally {
+    if (btnEl) { btnEl.disabled = false; btnEl.style.opacity = "1"; btnEl.innerHTML = origHtml; }
+  }
+};
+window.runResetBookkeepingData = async (btnEl) => {
+  const inp = document.getElementById("bookkeepingResetPinInp");
+  const pin = String(inp ? inp.value : "").trim();
+  await executeFullDataWipe(btnEl || document.getElementById("btnResetBookkeeping"), pin);
+  if (inp && pin === String(ADMIN_PIN)) inp.value = "";
+};
+window.runTestResetAllData = async (btnEl) => {
+  const el = document.getElementById("testResetPinInp");
+  const pin = String(el ? (el.value !== undefined ? el.value : el.textContent) : "").trim();
+  await executeFullDataWipe(btnEl || document.getElementById("btnResetAllTest"), pin);
 };
