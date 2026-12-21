@@ -747,7 +747,7 @@ window.downloadReceiptPNG = (orderId) => {
   // Header Banner Espresso ala Bukti Transaksi Bank
   ctx.fillStyle = "#2B1B12"; ctx.fillRect(0, 0, W, 330);
   ctx.fillStyle = "#F7F4EF"; ctx.textAlign = "center";
-  ctx.font = "bold 46px Georgia, serif"; ctx.fillText("DOUBLE\u0027S COFFEE", W / 2, 125);
+  ctx.font = "bold 46px Georgia, serif"; ctx.fillText("DOUBLE'S COFFEE", W / 2, 125);
   ctx.font = "24px sans-serif"; ctx.fillStyle = "rgba(247,244,239,0.75)";
   ctx.fillText("BUKTI TRANSAKSI PEMBAYARAN", W / 2, 172);
 
@@ -873,7 +873,7 @@ window.printReceiptClean = (orderId) => {
       .tot { border-top: 1.5px solid #000; border-bottom: 1.5px solid #000; padding: 5px 0; display: flex; justify-content: space-between; font-size: 11.5px; font-weight: 800; margin-top: 6px; }
       .ft { text-align: center; font-size: 8.5px; margin-top: 8px; }
     </style></head><body>
-      <div class="hdr"><h1>DOUBLE\u0027S COFFEE</h1><p>BUKTI TRANSAKSI</p></div>
+      <div class="hdr"><h1>DOUBLE'S COFFEE</h1><p>BUKTI TRANSAKSI</p></div>
       <div class="ok">[✓] TRANSAKSI BERHASIL</div>
       <div class="amt">${rp(d.total)}</div>
       <div class="dt">${fmtWIB(d.createdAt, true)}</div>
@@ -938,7 +938,7 @@ window.renderBuyerReceipt = (data, isKasir = false) => {
   document.getElementById("sheetContent").innerHTML = `<div class="sheet-sticky-head"><div class="sheet-head" style="margin-bottom:0;"><h2 style="font-size:16px;">Lacak & Struk Digital</h2><button class="close-btn" onclick="closeModal()">✕</button></div></div><div class="sheet-scroll-body">
     ${trackerTop}
     <div class="receipt-box" id="printArea"><img src="logo1.jpg" style="width:44px;height:44px;border-radius:50%;object-fit:cover;margin:0 auto 6px;display:block;" />
-    <strong style="font-family:'Playfair Display',serif;font-size:16px;">DOUBLE\u0027S COFFEE</strong>
+    <strong style="font-family:'Playfair Display',serif;font-size:16px;">DOUBLE'S COFFEE</strong>
     <div style="font-size:11px;color:var(--muted);">${data.orderId} • Antrean #${myQ} • ${data.customerName || "Pelanggan"} (${data.table})<div style="font-size:10px;margin-top:2px;">${fmtWIB(data.createdAt, true)}</div></div>
     <div class="badge-lunas">LUNAS (${data.method})</div><div style="text-align:left;margin-top:10px;">${lines}</div>
     <div class="order-row" style="font-size:14px;margin-top:6px;${data.method !== 'TUNAI' ? 'border:none;' : ''}"><strong>Total Bayar</strong><strong>${rp(data.total)}</strong></div>${data.method === "TUNAI" && Number(data.cashPaid || 0) > 0 ? `<div class="order-row" style="font-size:12px;"><span>Tunai Diterima</span><strong>${rp(data.cashPaid)}</strong></div><div class="order-row" style="border:none;font-size:12px;"><span>Kembalian</span><strong style="color:#2E7D32;">${rp(data.cashChange || 0)}</strong></div>` : ""}
@@ -1474,7 +1474,7 @@ window.showFloatingTipBanner = (tip, badgeTxt) => {
   if (!el) { el = document.createElement("div"); el.id = "dcTipBanner"; el.onclick = () => el.classList.remove("show"); document.body.appendChild(el); }
   el.classList.remove("show");
   void el.offsetWidth;
-  el.innerHTML = '<img src="./icon-192.png?v=3" style="width:44px;height:44px;border-radius:14px;object-fit:cover;flex-shrink:0;border:1px solid rgba(216,195,165,0.35);" /><div style="flex:1;min-width:0;"><div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:3px;"><span style="font-size:9.5px;font-weight:800;letter-spacing:.6px;color:#F3D5B5;background:rgba(212,163,115,0.18);padding:2px 8px;border-radius:99px;">' + (badgeTxt || "TIPS DOUBLE\u0027S COFFEE") + '</span><span style="font-size:10px;color:rgba(250,246,240,0.55);">Ketuk tutup</span></div><div style="font-size:13px;font-weight:800;color:#FFFFFF;margin-bottom:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + tip.t + '</div><div style="font-size:11.5px;line-height:1.42;color:rgba(250,246,240,0.82);">' + tip.b + '</div></div>';
+  el.innerHTML = '<img src="./icon-192.png?v=3" style="width:44px;height:44px;border-radius:14px;object-fit:cover;flex-shrink:0;border:1px solid rgba(216,195,165,0.35);" /><div style="flex:1;min-width:0;"><div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:3px;"><span style="font-size:9.5px;font-weight:800;letter-spacing:.6px;color:#F3D5B5;background:rgba(212,163,115,0.18);padding:2px 8px;border-radius:99px;">' + (badgeTxt || "TIPS DOUBLE'S COFFEE") + '</span><span style="font-size:10px;color:rgba(250,246,240,0.55);">Ketuk tutup</span></div><div style="font-size:13px;font-weight:800;color:#FFFFFF;margin-bottom:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + tip.t + '</div><div style="font-size:11.5px;line-height:1.42;color:rgba(250,246,240,0.82);">' + tip.b + '</div></div>';
   requestAnimationFrame(() => el.classList.add("show"));
   clearTimeout(window._dcTipTimer);
   window._dcTipTimer = setTimeout(() => el.classList.remove("show"), 8200);
@@ -1487,7 +1487,7 @@ window.triggerCafeTipNotification = async (slotLabel, forceSysOnly) => {
   localStorage.setItem("dc_last_tip_idx", String(idx));
   const tip = CAFE_OWNER_TIPS[idx];
   playCafeTipChime();
-  if (!forceSysOnly) showFloatingTipBanner(tip, slotLabel || "TIPS DOUBLE\u0027S COFFEE");
+  if (!forceSysOnly) showFloatingTipBanner(tip, slotLabel || "TIPS DOUBLE'S COFFEE");
   try {
     if ("Notification" in window) {
       if (Notification.permission === "default") await Notification.requestPermission();
@@ -1510,7 +1510,7 @@ window.testExternalPhoneNotif = async () => {
     return showToast("⚠️ Buka Info Aplikasi Double's Coffee → Notifikasi → Izinkan dulu");
   }
   showToast("⏳ Tekan tombol HOME sekarang! Notif luar HP muncul dalam 4 detik...");
-  setTimeout(() => { triggerCafeTipNotification("TIPS DOUBLE\u0027S COFFEE", true); }, 4000);
+  setTimeout(() => { triggerCafeTipNotification("TIPS DOUBLE'S COFFEE", true); }, 4000);
 };
 window.refreshNotifToolStatus = () => {
   const el = document.getElementById("notifToolStatus");
@@ -1981,7 +1981,7 @@ window.executeBookCSVDownload = () => {
   const qRp = (n) => '"' + rp(n) + '"';
   const esc = (v) => '"' + String(v || "").replace(/"/g, '""') + '"';
   let csv = "\uFEFFsep=,\n";
-  csv += "LAPORAN PEMBUKUAN DOUBLE\u0027S COFFEE\n";
+  csv += "LAPORAN PEMBUKUAN DOUBLE'S COFFEE\n";
   csv += "Periode Laporan," + esc(activeBookPeriod.toUpperCase()) + "\n";
   csv += "Waktu Unduh (WIB)," + esc(fmtWIB(new Date().toISOString(), true)) + "\n";
   csv += "Total Transaksi Lunas," + esc(list.length + " Struk") + "\n";
@@ -2772,7 +2772,7 @@ window.addEventListener("hashchange", () => { if (isAdmUrl()) openAdminFloat(); 
 if (isAdmUrl()) openAdminFloat();
 renderMenu();
 
-const APP_VER = "227";
+const APP_VER = "228";
 async function checkAppUpdate() {
   try {
     const res = await fetch("version.json?t=" + Date.now(), { cache: "no-store" });
@@ -3008,105 +3008,3 @@ document.addEventListener("click", (ev) => {
     }
   });
 }, true);
-
-window.PRINT_SETTINGS = JSON.parse(localStorage.getItem("dc_print_settings") || '{"width":"58mm","fontSize":"12.5px","autoTrigger":"DIPROSES","footer":"Terima kasih telah berkunjung ke Double\'s Coffee!"}');
-window.SIM_PRINT_MODE = localStorage.getItem("dc_sim_print_mode") !== "false";
-
-
-window.selectPrinterOpt = (group, val) => {
-  const map = { width: "prtPaperWidth", fontSize: "prtFontSize", autoTrigger: "prtAutoTrigger" };
-  const inp = document.getElementById(map[group]);
-  if (inp) inp.value = val;
-  document.querySelectorAll('[data-prt-group="' + group + '"] .dc-prt-opt').forEach(btn => {
-    btn.classList.toggle("active", btn.dataset.val === val);
-  });
-};
-window.renderPrinterSettingsUI = () => {
-  const w = document.getElementById("prtPaperWidth");
-  const f = document.getElementById("prtFontSize");
-  const a = document.getElementById("prtAutoTrigger");
-  const ft = document.getElementById("prtFooterText");
-  if (w) w.value = window.PRINT_SETTINGS.width || "58mm";
-  if (f) f.value = window.PRINT_SETTINGS.fontSize || "12.5px";
-  if (a) a.value = window.PRINT_SETTINGS.autoTrigger || "DIPROSES";
-  if (ft) ft.value = window.PRINT_SETTINGS.footer || "";
-  selectPrinterOpt("width", window.PRINT_SETTINGS.width || "58mm");
-  selectPrinterOpt("fontSize", window.PRINT_SETTINGS.fontSize || "12.5px");
-  selectPrinterOpt("autoTrigger", window.PRINT_SETTINGS.autoTrigger || "DIPROSES");
-
-  const btn = document.getElementById("simPrintToggleBtn");
-  const desc = document.getElementById("simPrintStatusDesc");
-  if (btn) {
-    btn.textContent = window.SIM_PRINT_MODE ? "AKTIF" : "NONAKTIF";
-    btn.style.background = window.SIM_PRINT_MODE ? "var(--espresso)" : "#1B6B3A";
-  }
-  if (desc) {
-    desc.textContent = window.SIM_PRINT_MODE
-      ? "AKTIF: Hanya simulasi layar (matikan jika printer sudah siap)."
-      : "NONAKTIF (MODE ASLI): Cetak struk otomatis langsung aktif!";
-  }
-};
-
-window.savePrinterSettings = async () => {
-  window.PRINT_SETTINGS = {
-    width: "58mm",
-    fontSize: "12.5px",
-    autoTrigger: document.getElementById("prtAutoTrigger")?.value || "DIPROSES",
-    footer: "Terima kasih telah berkunjung ke Double\u0027s Coffee!"
-  };
-  localStorage.setItem("dc_print_settings", JSON.stringify(window.PRINT_SETTINGS));
-  try { await set(ref(db, "settings/printer"), window.PRINT_SETTINGS); } catch {}
-  showToast("✅ Pengaturan Cetak Struk (58 mm Paten) tersimpan!");
-};
-
-window.toggleSimPrintMode = () => {
-  window.SIM_PRINT_MODE = !window.SIM_PRINT_MODE;
-localStorage.setItem("dc_sim_print_mode", window.SIM_PRINT_MODE ? "true" : "false");
-renderPrinterSettingsUI();
-showToast(window.SIM_PRINT_MODE ? "Simulasi Cetak Struk DIAKTIFKAN" : "🖨️ Mode Cetak Struk Asli DIAKTIFKAN!");
-};
-window.checkBluetoothPrinterConn = async () => {
-const badge = document.getElementById("printerConnBadge");
-const desc = document.getElementById("printerConnDesc");
-if (!navigator.bluetooth || !navigator.bluetooth.requestDevice) {
-if (badge) { badge.textContent = "Layanan Cetak Android"; badge.style.background = "#E8F7EE"; badge.style.color = "#1B6B3A"; }
-if (desc) desc.textContent = "Perangkat ini menggunakan Layanan Cetak Sistem Android (RawBT / Bluetooth Print). Ketuk Tes Cetak Struk untuk melihat daftar printer terpasang.";
-return showToast("Gunakan tombol Tes Cetak Struk untuk memilih printer Android");
-}try {
-const dev = await navigator.bluetooth.requestDevice({ acceptAllDevices: true });
-if (dev) {
-if (badge) { badge.textContent = "🟢 Tersambung"; badge.style.background = "#E8F7EE"; badge.style.color = "#1B6B3A"; }
-if (desc) desc.textContent = "Printer terdeteksi: " + (dev.name || "Printer Thermal Bluetooth") + " • Siap mencetak ukuran " + (window.PRINT_SETTINGS.width || "58mm") + ".";
-showToast("✅ Terhubung ke " + (dev.name || "Printer Bluetooth"));
-}
-} catch {
-showToast("Pemindaian Bluetooth dibatalkan atau belum ada printer aktif");
-}
-};
-window.printThermalReceiptReal = (orderObj, isTest) => {
-  const targetOrd = orderObj || {
-    orderId: "DC-TEST01", queueNo: 1, customerName: "Pelanggan Uji Coba", tableNo: "04",
-    paymentMethod: "QRIS", status: "LUNAS", total: 43000, createdAt: Date.now(),
-    items: [
-      { qty: 1, name: "Kopi Susu Gula Aren", price: 23000, note: "Less sugar" },
-      { qty: 1, name: "Kentang Goreng", price: 20000 }
-    ]
-  };
-  if (typeof renderBuyerReceipt === "function") {
-    renderBuyerReceipt(targetOrd, true);
-  }
-};
-
-const _origChangeOrderStatus = window.changeOrderStatus;
-window.changeOrderStatus = async (orderId, newStatus) => {
-await _origChangeOrderStatus(orderId, newStatus);
-const trigger = (window.PRINT_SETTINGS && window.PRINT_SETTINGS.autoTrigger) || "DIPROSES";
-if (!window.SIM_PRINT_MODE && trigger !== "MANUAL" && newStatus === trigger) {
-const ord = (typeof allOrdersCache !== "undefined" ? allOrdersCache : []).find(x => x.orderId === orderId);
-if (ord) printThermalReceiptReal(ord, false);
-}
-};const _origOpenGearSubPrint = window.openGearSub;
-window.openGearSub = (sub, title) => {
-_origOpenGearSubPrint(sub, title);
-if (sub === "printer" || sub === "test") renderPrinterSettingsUI();
-};
