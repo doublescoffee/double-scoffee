@@ -2772,7 +2772,7 @@ window.addEventListener("hashchange", () => { if (isAdmUrl()) openAdminFloat(); 
 if (isAdmUrl()) openAdminFloat();
 renderMenu();
 
-const APP_VER = "228";
+const APP_VER = "229";
 async function checkAppUpdate() {
   try {
     const res = await fetch("version.json?t=" + Date.now(), { cache: "no-store" });
@@ -3008,3 +3008,25 @@ document.addEventListener("click", (ev) => {
     }
   });
 }, true);
+
+// Jembatan Cetak Sistem Android (Median WebView / Chrome) tanpa mengubah style struk asli
+const _origWindowPrint = typeof window.print === "function" ? window.print.bind(window) : null;
+window.print = () => {
+  const ua = navigator.userAgent || "";
+  const isMedian = /Median|GoNative/i.test(ua) || !!(window.median || window.gonative);
+  if (isMedian) {
+    try {
+      if (window.median && typeof window.median.print === "function") {
+        window.median.print();
+        return;
+      }
+      if (window.gonative && typeof window.gonative.print === "function") {
+        window.gonative.print();
+        return;
+      }
+    } catch {}
+    window.location.href = "median://print";
+    return;
+  }
+  if (_origWindowPrint) _origWindowPrint();
+};
