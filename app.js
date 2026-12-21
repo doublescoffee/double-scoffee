@@ -2772,7 +2772,7 @@ window.addEventListener("hashchange", () => { if (isAdmUrl()) openAdminFloat(); 
 if (isAdmUrl()) openAdminFloat();
 renderMenu();
 
-const APP_VER = "222";
+const APP_VER = "224";
 async function checkAppUpdate() {
   try {
     const res = await fetch("version.json?t=" + Date.now(), { cache: "no-store" });
@@ -3084,40 +3084,61 @@ showToast("Pemindaian Bluetooth dibatalkan atau belum ada printer aktif");
 }
 };
 window.printThermalReceiptReal = (orderObj, isTest) => {
-const cfg = window.PRINT_SETTINGS || { width: "58mm", fontSize: "12.5px", footer: "Terima kasih telah berkunjung!" };
-const o = orderObj || {
-orderId: "DC-TEST01", queueNo: 1, customerName: "Pelanggan Uji Coba", tableNo: "04",
-paymentMethod: "QRIS", total: 43000,
-items: [{ qty: 1, name: "Kopi Susu Gula Aren", price: 23000, note: "Less sugar" }, { qty: 1, name: "Kentang Goreng", price: 20000 }]
-};let sheet = document.getElementById("dcThermalPrintSheet");
-if (!sheet) {
-sheet = document.createElement("div");
-sheet.id = "dcThermalPrintSheet";
-document.body.appendChild(sheet);
-}
-const qNo = o.queueNo ? "#" + String(o.queueNo).padStart(2, "0") : (o.orderId || "-");
-const rows = (o.items || []).map(it =>
-'' + it.qty + 'x ' + it.name + '' + ((it.price || 0) * (it.qty || 1)).toLocaleString("id-ID") + '' +
-(it.note ? '* ' + it.note + '' : '')
-).join("");
-sheet.style.width = cfg.width === "80mm" ? "76mm" : "54mm";
-sheet.style.fontSize = cfg.fontSize || "12.5px";
-sheet.innerHTML =
-'' +
-'DOUBLE\u0027S COFFEE' +
-'' + (isTest ? "TES CETAK STRUK (" + cfg.width + ")" : "STRUK PESANAN KASIR") + '' +
-'ANTREAN ' + qNo + '' +
-'' +
-'' +
-'Pemesan : ' + (o.customerName || "Tamu") + '' +
-'Meja    : ' + (o.tableNo || "Takeaway") + '' +
-'Metode  : ' + (o.paymentMethod || "-") + '' +
-'' +
-'' + rows + '' +
-'TOTALRp ' + Number(o.total || 0).toLocaleString("id-ID") + '' +
-'' + cfg.footer + '';
-setTimeout(() => { try { window.print(); } catch { showToast("Pratinjau struk siap (" + cfg.width + ")"); } }, 120);
+  const cfg = window.PRINT_SETTINGS || { width: "58mm", fontSize: "12px", footer: "Terima kasih telah berkunjung ke Double\u0027s Coffee!" };
+  const o = orderObj || {
+    orderId: "DC-TEST01", queueNo: 1, customerName: "Pelanggan Uji Coba", tableNo: "04",
+    paymentMethod: "QRIS", total: 43000,
+    items: [
+      { qty: 1, name: "Kopi Susu Gula Aren", price: 23000, note: "Less sugar" },
+      { qty: 1, name: "Kentang Goreng", price: 20000 }
+    ]
+  };
+  let sheet = document.getElementById("dcThermalPrintSheet");
+  if (!sheet) {
+    sheet = document.createElement("div");
+    sheet.id = "dcThermalPrintSheet";
+    document.body.appendChild(sheet);
+  }
+  const qNo = o.queueNo ? "#" + String(o.queueNo).padStart(2, "0") : (o.orderId || "-");
+  const tgl = new Date(o.createdAt || o.timestamp || Date.now()).toLocaleString("id-ID", { day: "2-digit", month: "2-digit", year: "2-digit", hour: "2-digit", minute: "2-digit" });
+  const rows = (o.items || []).map(it =>
+    '<div style="display:flex;justify-content:space-between;gap:4px;margin:3px 0;font-weight:700;">' +
+      '<span style="flex:1;">' + (it.qty || 1) + 'x ' + it.name + '</span>' +
+      '<span>' + ((it.price || 0) * (it.qty || 1)).toLocaleString("id-ID") + '</span>' +
+    '</div>' +
+    (it.note ? '<div style="font-size:10.5px;margin:0 0 3px 8px;">* ' + it.note + '</div>' : '')
+  ).join("");
+
+  sheet.innerHTML =
+    '<div style="text-align:center;border-bottom:1.5px dashed #000;padding-bottom:6px;margin-bottom:6px;">' +
+      '<div style="font-weight:900;font-size:15px;letter-spacing:.5px;">DOUBLE\u0027S COFFEE</div>' +
+      '<div style="font-size:10.5px;margin-top:1px;">' + (isTest ? "TES CETAK THERMAL 58MM" : "STRUK TRANSAKSI KASIR") + '</div>' +
+      '<div style="font-weight:900;font-size:17px;margin-top:4px;border:1.5px solid #000;display:inline-block;padding:2px 10px;">ANTREAN ' + qNo + '</div>' +
+    '</div>' +
+    '<div style="font-size:11px;margin-bottom:6px;line-height:1.45;">' +
+      '<div>Waktu   : ' + tgl + '</div>' +
+      '<div>Pemesan : ' + (o.customerName || "Tamu") + '</div>' +
+      '<div>Meja    : ' + (o.tableNo || "Takeaway") + '</div>' +
+      '<div>Bayar   : ' + (o.paymentMethod || "-") + '</div>' +
+    '</div>' +
+    '<div style="border-top:1.5px dashed #000;border-bottom:1.5px dashed #000;padding:5px 0;margin-bottom:6px;">' + rows + '</div>' +
+    '<div style="display:flex;justify-content:space-between;font-weight:900;font-size:14px;margin-bottom:8px;">' +
+      '<span>TOTAL</span><span>Rp ' + Number(o.total || 0).toLocaleString("id-ID") + '</span>' +
+    '</div>' +
+    '<div style="text-align:center;font-size:10.5px;border-top:1.5px dashed #000;padding-top:6px;line-height:1.4;">' +
+      (cfg.footer || "Terima kasih telah berkunjung ke Double\u0027s Coffee!") +
+    '</div>';
+
+  setTimeout(() => {
+    try { window.print(); } catch { showToast("Pratinjau struk 58mm siap"); }
+  }, 160);
 };
+
+window.openKasirReceipt = (orderId) => {
+  const o = (typeof allOrdersCache !== "undefined" ? allOrdersCache : []).find(x => x.orderId === orderId);
+  if (o) printThermalReceiptReal(o, false);
+};
+
 const _origChangeOrderStatus = window.changeOrderStatus;
 window.changeOrderStatus = async (orderId, newStatus) => {
 await _origChangeOrderStatus(orderId, newStatus);
