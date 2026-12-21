@@ -2772,7 +2772,7 @@ window.addEventListener("hashchange", () => { if (isAdmUrl()) openAdminFloat(); 
 if (isAdmUrl()) openAdminFloat();
 renderMenu();
 
-const APP_VER = "218";
+const APP_VER = "219";
 async function checkAppUpdate() {
   try {
     const res = await fetch("version.json?t=" + Date.now(), { cache: "no-store" });
@@ -2905,3 +2905,106 @@ window.handleResetCardClick = async (btnEl, mode) => {
 };
 window.runResetBookkeepingData = (btnEl) => window.handleResetCardClick(btnEl, "bookkeeping");
 window.runTestResetAllData = (btnEl) => window.handleResetCardClick(btnEl, "sold");
+
+window.openConfirm2Step = ({ badge, title, desc, confirmText, danger, onConfirm }) => {
+  let wrap = document.getElementById("dcConfirm2Step");
+  if (!wrap) {
+    wrap = document.createElement("div");
+    wrap.id = "dcConfirm2Step";
+    document.body.appendChild(wrap);
+  }
+  const btnBg = danger ? "#B43228" : "var(--espresso, #2B1B12)";
+  wrap.innerHTML =
+    '<div class="dc-c2-card">' +
+      '<div style="display:inline-block;font-size:10px;font-weight:800;letter-spacing:.5px;padding:3px 9px;border-radius:99px;background:' + (danger ? '#FDECEA;color:#9E2A22;' : '#F3E6D5;color:#7A4B22;') + 'margin-bottom:8px;">' + (badge || "VERIFIKASI 2 LANGKAH") + '</div>' +
+      '<h3 style="margin:0 0 6px;font-size:16px;color:#2B1B12;">' + title + '</h3>' +
+      '<p style="margin:0 0 14px;font-size:12.5px;line-height:1.45;color:#5A4A40;">' + desc + '</p>' +
+      '<div id="dcC2Loading" style="display:none;padding:9px 11px;border-radius:11px;background:#FFF6E0;color:#7A4F01;border:1px solid #F2D28B;font-size:12px;font-weight:700;margin-bottom:10px;"><span class="dc-spinner" style="border-color:rgba(122,79,1,.25);border-top-color:#7A4F01;"></span>Sedang memproses pembersihan...</div>' +
+      '<div style="display:grid;grid-template-columns:1fr 1.25fr;gap:8px;">' +
+        '<button type="button" id="dcC2Cancel" style="padding:10px;border-radius:12px;border:1.5px solid #DFD3C3;background:#FAF6F0;color:#2B1B12;font-size:12.5px;font-weight:800;cursor:pointer;">Batal</button>' +
+        '<button type="button" id="dcC2Ok" style="padding:10px;border-radius:12px;border:none;background:' + btnBg + ';color:#fff;font-size:12.5px;font-weight:800;cursor:pointer;">' + (confirmText || "Ya, Lanjutkan") + '</button>' +
+      '</div>' +
+    '</div>';
+  wrap.classList.add("open");
+  const closeC2 = () => wrap.classList.remove("open");
+  document.getElementById("dcC2Cancel").onclick = closeC2;
+  document.getElementById("dcC2Ok").onclick = async () => {
+    const okBtn = document.getElementById("dcC2Ok");
+    const cancelBtn = document.getElementById("dcC2Cancel");
+    const ld = document.getElementById("dcC2Loading");
+    okBtn.disabled = true; cancelBtn.disabled = true;
+    okBtn.innerHTML = '<span class="dc-spinner"></span>Memproses...';
+    if (ld) ld.style.display = "block";
+    try {
+      await onConfirm();
+    } finally {
+      closeC2();
+    }
+  };
+};
+
+// Bungkus fungsi reset Alat Test (#3 & #4) dengan Verifikasi 2 Langkah
+const _origHandleResetCardClick = window.handleResetCardClick;
+window.handleResetCardClick = async (btnEl, mode) => {
+  const card = btnEl ? btnEl.closest(".adm-box") : null;
+  const inp = card ? card.querySelector("input") : null;
+  const pinVal = String(inp ? inp.value : "").trim();
+  const targetMode = mode || (btnEl && btnEl.id === "btnResetAllTest" ? "sold" : "bookkeeping");
+
+  if (typeof DEV_TEST_MODE !== "undefined" && !DEV_TEST_MODE) {
+    showCardResetMsg(card, "err", "Aktifkan sakelar Status Mode Alat Test di paling atas menjadi AKTIF dulu!");
+    return;
+  }
+  let validPin = String(typeof ADMIN_PIN !== "undefined" ? ADMIN_PIN : (localStorage.getItem("dc_admin_pin") || "")).trim();
+  if (!validPin || pinVal !== validPin) {
+    try {
+      const snap = await get(ref(db, "settings/adminPin"));
+      if (snap && snap.exists()) validPin = String(snap.val()).trim();
+    } catch {}
+  }
+  if (!pinVal || pinVal !== validPin) {
+    showCardResetMsg(card, "err", "Passcode kasir salah! Masukkan 4 digit Passcode Anda.");
+    return;
+  }
+
+  const isSold = targetMode === "sold";
+  openConfirm2Step({
+    badge: "VERIFIKASI 2 LANGKAH • TAHAP FINAL",
+    title: isSold ? "Yakin Reset Jumlah Terjual ke 0?" : "Yakin Reset Data Pembukuan ke 0?",
+    desc: isSold
+      ? "Seluruh angka <strong>Terjual</strong> pada semua produk akan dikembalikan ke <strong>0</strong>. Rekap omzet di Pembukuan tetap aman."
+      : "Seluruh catatan omzet &amp; riwayat transaksi di <strong>Pembukuan</strong> akan dihapus permanen menjadi <strong>Rp 0</strong>. Angka Terjual &amp; menu tetap aman.",
+    confirmText: isSold ? "Ya, Reset Terjual" : "Ya, Hapus Pembukuan",
+    danger: true,
+    onConfirm: async () => {
+      await _origHandleResetCardClick(btnEl, targetMode);
+    }
+  });
+};
+
+// Pasang Verifikasi 2 Langkah & Animasi Loading pada 4 tombol Rekomendasi di Penyimpanan Data
+document.addEventListener("click", (ev) => {
+  const btn = ev.target && ev.target.closest("#gearSub-storage button");
+  if (!btn || btn.dataset.c2Bypass === "1") return;
+  const label = (btn.textContent || "").trim();
+  if (!/(Bersihkan|Hapus|Optimalkan)/i.test(label)) return;
+  ev.preventDefault();
+  ev.stopPropagation();
+  const row = btn.closest("div[style]") || btn.parentElement;
+  const titleEl = row ? row.querySelector("h4, strong, div") : null;
+  const featName = titleEl ? titleEl.textContent.trim().split("\n")[0] : "Pembersihan Penyimpanan";
+  openConfirm2Step({
+    badge: "KONFIRMASI PENYIMPANAN",
+    title: "Jalankan " + featName + "?",
+    desc: "Sistem akan memproses pembersihan pada kategori <strong>" + featName + "</strong> dan menyegarkan indikator kapasitas server.",
+    confirmText: "Ya, Jalankan",
+    danger: /Hapus/i.test(label),
+    onConfirm: async () => {
+      btn.dataset.c2Bypass = "1";
+      try { btn.click(); } finally { delete btn.dataset.c2Bypass; }
+      await new Promise(r => setTimeout(r, 650));
+      if (typeof window.animateStorageMeter === "function") window.animateStorageMeter();
+      showToast("✅ " + featName + " selesai diproses!");
+    }
+  });
+}, true);

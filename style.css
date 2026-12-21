@@ -1021,3 +1021,18 @@ html, body {
 .dc-reset-progress{height:4px;width:100%;background:rgba(180,50,40,.15);border-radius:99px;overflow:hidden;margin-top:8px;}
 .dc-reset-progress>i{display:block;height:100%;width:42%;background:#B43228;border-radius:99px;animation:dcLoadSlide 1s ease-in-out infinite;}
 #toast{z-index:999999 !important;}
+
+#gearSub-storage button:active, #gearSub-test button:active, #dcConfirm2Step button:active {
+  transform: scale(0.95) !important;
+  transition: transform 0.09s ease !important;
+}
+#dcConfirm2Step {
+  position: fixed; inset: 0; z-index: 999999;
+  background: rgba(20, 15, 12, 0.62); backdrop-filter: blur(6px);
+  display: none; align-items: center; justify-content: center; padding: 20px;
+}
+#dcConfirm2Step.open { display: flex; animation: dcSmoothReveal 0.22s ease-out; }
+.dc-c2-card {
+  width: 100%; max-width: 360px; background: #FFFDF9; border: 1.5px solid #E5D7C6;
+  border-radius: 22px; padding: 18px 18px 16px; box-shadow: 0 20px 48px rgba(0,0,0,0.32);
+}
