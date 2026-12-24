@@ -1153,3 +1153,14 @@ html, body {
     margin-top: 8px;
   }
 }
+
+/* Dashboard Kasir - Laptop dan PC */
+@media screen and (min-width: 1024px) {
+  #adminFloat .float-window.adm-large {
+    width: 94% !important;
+    max-width: 1100px !important;
+    height: 90vh !important;
+    max-height: 950px !important;
+    margin: 0 auto !important;
+  }
+}
