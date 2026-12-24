@@ -2439,11 +2439,9 @@ window.openAdminFloat = () => {
   if (!lockTimer) lockTimer = setInterval(() => { if (!checkLockState()) { clearInterval(lockTimer); lockTimer = null; } }, 1000);
 };
 window.tapPin = (el, d) => {
-  if (el) { el.classList.add("key-lit"); setTimeout(() => el.classList.remove("key-lit"), 85); }
   pressPin(d);
 };
 window.tapDelPin = (el) => {
-  if (el) { el.classList.add("key-lit"); setTimeout(() => el.classList.remove("key-lit"), 85); }
   delPin();
 };
 const welcomeAudio = new Audio("musik3.mp3?v=197");

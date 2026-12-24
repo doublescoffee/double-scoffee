@@ -1164,3 +1164,23 @@ html, body {
     margin: 0 auto !important;
   }
 }
+
+
+/* PIN - respons sentuhan dan mouse */
+.ios-pad .ios-key:not(.empty) {
+  transition:
+    transform 0.12s cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 0.12s ease,
+    color 0.12s ease;
+}
+
+.ios-pad .ios-key:not(.empty):active {
+  transition: none;
+  background: var(--espresso);
+  color: var(--bg);
+  transform: scale(0.94);
+}
+
+.ios-pad .ios-key:active span.sub {
+  color: rgba(247, 244, 239, 0.75);
+}
