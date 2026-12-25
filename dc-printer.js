@@ -94,7 +94,7 @@
         : encoder.encode(text);
       const cfg = window.getDcPrinterSettings();
       const feedLevel = Math.max(0, Math.min(10, Number(cfg.feed) || 0));
-      const feed = new Uint8Array([0x1B, 0x64, 3 + Math.round(feedLevel * 2)]);
+      const feed = new Uint8Array(6 + Math.round(feedLevel * 2)).fill(0x0A);
 
       const data = new Uint8Array(init.length + body.length + feed.length);
       data.set(init, 0);
