@@ -2067,26 +2067,121 @@ window.executePrintBook58mm = () => {
     '<div style="text-align:center;font-size:7px;margin-top:8px;">-Created by G &amp; Designed by M.A.Y-</div></body></html>');
   w.document.close(); w.focus(); setTimeout(() => { w.print(); w.close(); }, 300);
 };
+
 window.printBookClosing58mm = () => {
   const list = getBookOrders();
-  let tot = 0, cash = 0, qris = 0;
+  let tot = 0, cash = 0, qris = 0, qty = 0;
+  const cats = new Map();
+  const products = new Map();
+
+  const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;",
+    '"': "&quot;", "'": "&#39;"
+  }[c]));
+
   list.forEach(o => {
-    tot += Number(o.total || 0);
-    if (o.method === "QRIS") qris += Number(o.total || 0); else cash += Number(o.total || 0);
+    const total = Number(o.total || 0);
+    tot += total;
+    if (o.method === "QRIS") qris += total;
+    else if (o.method === "TUNAI") cash += total;
+
+    (o.items || []).forEach(i => {
+      const n = Number(i.qty || 0);
+      const amount = Number(i.price || 0) * n;
+      const name = String(i.name || "Produk");
+      const cat = String(i.category || i.cat || "Lainnya");
+      qty += n;
+
+      const c = cats.get(cat) || {qty: 0, amount: 0};
+      c.qty += n;
+      c.amount += amount;
+      cats.set(cat, c);
+
+      const item = products.get(name) || {qty: 0, amount: 0};
+      item.qty += n;
+      item.amount += amount;
+      products.set(name, item);
+    });
   });
-  document.getElementById("sheetContent").innerHTML =
-    '<div class="sheet-sticky-head"><div class="sheet-head" style="margin-bottom:0;"><h2 style="font-size:16px;">Cetak Struk Tutup Kasir</h2><button class="close-btn" onclick="closeModal()">✕</button></div></div>' +
-    '<div class="sheet-scroll-body">' +
-    '<div style="background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:12px;font-size:12px;">' +
-    '<div style="display:flex;justify-content:space-between;padding:3px 0;"><span>Periode Rekap</span><strong>' + activeBookPeriod.toUpperCase() + '</strong></div>' +
-    '<div style="display:flex;justify-content:space-between;padding:3px 0;"><span>Uang Tunai</span><strong>' + rp(cash) + '</strong></div>' +
-    '<div style="display:flex;justify-content:space-between;padding:3px 0;"><span>Uang QRIS</span><strong>' + rp(qris) + '</strong></div>' +
-    '<div style="display:flex;justify-content:space-between;padding:6px 0 2px;margin-top:4px;border-top:1px dashed var(--line);font-size:13.5px;"><span>Total Omzet</span><strong>' + rp(tot) + '</strong></div></div>' +
-    '<div style="display:flex;gap:8px;">' +
-    '<button type="button" onclick="closeModal()" style="flex:1;padding:12px;border-radius:12px;border:1.5px solid var(--line);background:var(--surface);color:var(--muted);font-weight:700;font-size:13px;cursor:pointer;">Batal</button>' +
-    '<button type="button" onclick="executePrintBook58mm()" style="flex:1.4;padding:12px;border-radius:12px;border:none;background:var(--espresso);color:var(--bg);font-weight:700;font-size:13px;cursor:pointer;">🖨️ Cetak 58mm</button></div></div>';
+
+  const labels = {
+    today: "Hari ini", "7d": "7 hari terakhir",
+    month: "Bulan ini", all: "Semua transaksi",
+    custom: "Tanggal custom"
+  };
+
+  const period = labels[activeBookPeriod] || activeBookPeriod;
+  const customDate = activeBookPeriod === "custom"
+    ? document.getElementById("bookDateInp")?.value || ""
+    : "";
+
+  const row = (label, value) =>
+    `<div style="display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px dashed #ded4c9;font-size:13px;">
+      <span>${esc(label)}</span><strong>${esc(value)}</strong>
+    </div>`;
+
+  const section = label =>
+    `<div style="font-size:11px;letter-spacing:1px;font-weight:800;color:#805638;margin:18px 0 4px;">${label}</div>`;
+
+  const catRows = [...cats.entries()].map(([name, v]) =>
+    row(name + " (" + v.qty + " item)", rp(v.amount))
+  ).join("");
+
+  const productRows = [...products.entries()]
+    .sort((a,b) => b[1].qty - a[1].qty)
+    .map(([name, v]) => row(v.qty + "x " + name, rp(v.amount)))
+    .join("");
+
+  document.getElementById("sheetContent").innerHTML = `
+    <div class="sheet-sticky-head">
+      <div class="sheet-head" style="margin-bottom:0;">
+        <h2 style="font-size:16px;">Struk Pembukuan</h2>
+        <button class="close-btn" onclick="closeModal()">✕</button>
+      </div>
+    </div>
+    <div class="sheet-scroll-body">
+      <div style="background:#fffaf4;color:#302017;border:1px solid #dfd2c4;border-radius:18px;padding:18px;">
+        <div style="text-align:center;border-bottom:2px solid #805638;padding-bottom:14px;">
+          <img src="logo1.jpg" style="width:58px;height:58px;object-fit:cover;border-radius:50%;margin-bottom:6px;">
+          <div style="font-family:Georgia,serif;font-size:21px;font-weight:800;">DOUBLE'S COFFEE</div>
+          <div style="font-size:11px;letter-spacing:1.5px;color:#805638;font-weight:700;margin-top:4px;">REKAP PEMBUKUAN</div>
+          <div style="font-size:11px;color:#806b5c;margin-top:7px;">${esc(fmtWIB(new Date().toISOString(), true))}</div>
+        </div>
+
+        <div style="background:#efe4d6;border-radius:12px;padding:12px;margin:12px 0;text-align:center;">
+          <div style="font-size:11px;color:#805638;font-weight:700;">TOTAL OMZET</div>
+          <div style="font-size:26px;font-weight:800;color:#392417;">${rp(tot)}</div>
+        </div>
+
+        ${section("INFORMASI REKAP")}
+        ${row("Periode", period)}
+        ${customDate ? row("Tanggal", customDate) : ""}
+        ${row("Jumlah transaksi", list.length)}
+        ${row("Item terjual", qty)}
+
+        ${section("METODE PEMBAYARAN")}
+        ${row("Tunai", rp(cash))}
+        ${row("QRIS", rp(qris))}
+
+        ${section("PENJUALAN PER KATEGORI")}
+        ${catRows || '<p>Belum ada penjualan.</p>'}
+
+        ${section("RINCIAN PRODUK")}
+        ${productRows || '<p>Belum ada produk terjual.</p>'}
+
+        <div style="text-align:center;font-size:10px;color:#805638;margin-top:18px;border-top:1px dashed #b8a08c;padding-top:10px;">
+          Double's Coffee<br>
+          Created by G &amp; Designed by M.A.Y
+        </div>
+      </div>
+      <div style="display:flex;gap:8px;margin-top:12px;">
+        <button class="btn-primary" style="flex:1;margin:0;" onclick="closeModal()">Tutup</button>
+        <button class="btn-primary" style="flex:1.6;margin:0;" onclick="executePrintBook58mm()">Cetak Struk</button>
+      </div>
+    </div>`;
   showSheetModal(false);
 };
+
 window.resetBookSalesData = async () => {
   const pin = String(document.getElementById("bookResetPinInp")?.textContent || "").trim();
   if (!pin || pin !== String(ADMIN_PIN)) return showToast("Passcode kasir salah!");

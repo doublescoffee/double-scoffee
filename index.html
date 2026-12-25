@@ -290,6 +290,18 @@
             <div class="gear-icon-circle"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="6" rx="2"/><rect x="3" y="14" width="18" height="6" rx="2"/><line x1="7" y1="7" x2="7.01" y2="7"/><line x1="7" y1="17" x2="7.01" y2="17"/></svg></div>
             <span>Penyimpanan</span>
           </div>
+          
+          <div class="gear-card-icon" onclick="openGearSub('printer', 'Pengaturan Printer')">
+            <div class="gear-icon-circle">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="6 9 6 2 18 2 18 9"/>
+                <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/>
+                <rect x="6" y="14" width="12" height="8"/>
+                <line x1="18" y1="12" x2="19" y2="12"/>
+              </svg>
+            </div>
+            <span>Printer</span>
+          </div>
           <div class="gear-card-icon" onclick="forceManualAppUpdate()">
             <div class="gear-icon-circle"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg></div>
             <span>Update Sistem</span>
@@ -297,6 +309,31 @@
           <div class="gear-card-icon" onclick="openAboutPage(true)">
             <div class="gear-icon-circle"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg></div>
             <span>Tentang Kami</span>
+          </div>
+        </div>
+
+        
+        <div id="gearSub-printer" class="gear-sub" style="display:none;">
+          <div class="adm-box">
+            <h4>Pengaturan Printer Thermal</h4>
+            <p style="margin-bottom:12px;">Atur ukuran kertas dan preferensi cetak struk kasir.</p>
+
+            <label for="dcPaperWidth" style="font-weight:700;font-size:12px;">Ukuran Kertas</label>
+            <select id="dcPaperWidth" class="note-input" style="width:100%;margin:6px 0 12px;">
+              <option value="58">58 mm</option>
+              <option value="80">80 mm</option>
+            </select>
+
+            <label for="dcFeedLines" style="font-weight:700;font-size:12px;">Jarak Akhir Struk (baris)</label>
+            <input id="dcFeedLines" type="number" min="0" max="10" value="2" class="note-input" style="width:100%;margin:6px 0 12px;">
+            <p style="font-size:11px;">Preferensi jarak setelah tulisan terakhir. Efeknya bergantung pada printer dan metode cetak.</p>
+
+            <label style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin:12px 0;font-weight:700;font-size:12px;">
+              Cetak Otomatis Saat ACC
+              <input type="checkbox" id="dcAutoPrint">
+            </label>
+
+            <button type="button" class="btn-primary" onclick="saveDcPrinterSettings()">Simpan Pengaturan</button>
           </div>
         </div>
 
