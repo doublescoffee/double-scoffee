@@ -847,6 +847,144 @@ window.downloadReceiptPNG = (orderId) => {
   showToast("Bukti transaksi full layar HD didownload!");
 };
 
+
+function buildThermalReceipt(d) {
+  const c = document.createElement("canvas");
+  const W = 384;
+  c.width = W;
+  c.height = 3000;
+  const ctx = c.getContext("2d");
+  ctx.fillStyle = "#fff";
+  ctx.fillRect(0, 0, W, c.height);
+  let y = 0;
+
+  function font(size, bold = false) {
+    ctx.font = (bold ? "bold " : "") + size + "px Arial";
+  }
+
+  function center(t, size, bold = false) {
+    font(size, bold);
+    ctx.fillStyle = "#000";
+    ctx.textAlign = "center";
+    ctx.fillText(String(t), W / 2, y + size);
+    y += size + 7;
+  }
+
+  function line() {
+    y += 7;
+    ctx.fillStyle = "#000";
+    ctx.fillRect(12, y, W - 24, 2);
+    y += 12;
+  }
+
+  function wrap(t, max) {
+    const out = [];
+    let row = "";
+    for (const word of String(t).split(/\s+/)) {
+      const next = row ? row + " " + word : word;
+      if (ctx.measureText(next).width <= max) {
+        row = next;
+      } else {
+        if (row) out.push(row);
+        row = "";
+        for (const ch of word) {
+          if (row && ctx.measureText(row + ch).width > max) {
+            out.push(row);
+            row = "";
+          }
+          row += ch;
+        }
+      }
+    }
+    if (row) out.push(row);
+    return out.length ? out : [""];
+  }
+
+  function pair(left, right, bold = false) {
+    font(20, bold);
+    ctx.fillStyle = "#000";
+    const r = String(right);
+    const rw = Math.min(ctx.measureText(r).width, 170);
+    const leftLines = wrap(left, W - 32 - rw - 10);
+    const rightLines = wrap(r, 170);
+    const count = Math.max(leftLines.length, rightLines.length);
+    for (let i = 0; i < count; i++) {
+      ctx.textAlign = "left";
+      ctx.fillText(leftLines[i] || "", 12, y + 20);
+      ctx.textAlign = "right";
+      ctx.fillText(rightLines[i] || "", W - 12, y + 20);
+      y += 26;
+    }
+  }
+
+  function paragraph(t, size = 19, bold = false) {
+    font(size, bold);
+    for (const row of wrap(t, W - 24)) center(row, size, bold);
+  }
+
+  ctx.fillStyle = "#000";
+  ctx.fillRect(0, 0, W, 82);
+  ctx.fillStyle = "#fff";
+  ctx.textAlign = "center";
+  font(30, true);
+  ctx.fillText("DOUBLE'S COFFEE", W / 2, 36);
+  font(17);
+  ctx.fillText("BUKTI TRANSAKSI PEMBAYARAN", W / 2, 64);
+  y = 94;
+
+  center("TRANSAKSI BERHASIL", 21, true);
+  center(rp(d.total), 34, true);
+  center(fmtWIB(d.createdAt, true), 17);
+  line();
+
+  pair("No. Referensi", d.orderId);
+  pair("Nomor Antrean", d.queueNo
+    ? "#" + String(d.queueNo).padStart(2, "0") : "-");
+  pair("Nama Pemesan", d.customerName || "Pelanggan");
+  pair("Nomor Meja", d.table || "-");
+  pair("Metode Bayar", (d.method || "-") + " (LUNAS)");
+  line();
+
+  font(21, true);
+  ctx.textAlign = "left";
+  ctx.fillText("RINCIAN PESANAN", 12, y + 21);
+  y += 32;
+
+  for (const i of (d.items || [])) {
+    pair(i.qty + "x " + i.name, rp(i.price * i.qty));
+  }
+
+  line();
+  pair("Total Bayar", rp(d.total), true);
+
+  if (d.method === "TUNAI" && Number(d.cashPaid || 0) > 0) {
+    pair("Tunai Diterima", rp(d.cashPaid));
+    pair("Kembalian", rp(d.cashChange || 0));
+  }
+
+  line();
+  paragraph("Terima kasih telah memesan di Double's Coffee");
+  y += 4;
+  paragraph("-Created by G & Designed by M.A.Y-", 15);
+
+  const h = Math.min(c.height, y + 12);
+  const pixels = ctx.getImageData(0, 0, W, h).data;
+  const bytes = W / 8;
+  const out = new Uint8Array(8 + bytes * h);
+  out.set([0x1D, 0x76, 0x30, 0,
+    bytes & 255, bytes >> 8, h & 255, h >> 8]);
+
+  for (let yy = 0; yy < h; yy++) {
+    for (let x = 0; x < W; x++) {
+      const k = (yy * W + x) * 4;
+      if (pixels[k] < 128) {
+        out[8 + yy * bytes + (x >> 3)] |= 0x80 >> (x & 7);
+      }
+    }
+  }
+  return out;
+}
+
 window.printReceiptClean = (orderId) => {
   const d = allOrdersCache.find(x => x.orderId === orderId);
   if (!d) return showToast("Data struk tidak ditemukan");
@@ -888,39 +1026,7 @@ window.printReceiptClean = (orderId) => {
 
   sheet.style.display = "none";
 
-  const receiptLines = [
-    "          DOUBLE'S COFFEE",
-    "           BUKTI TRANSAKSI",
-    "--------------------------------",
-    "       [ TRANSAKSI BERHASIL ]",
-    "",
-    "Total: " + rp(d.total),
-    "Tanggal: " + fmtWIB(d.createdAt, true),
-    "No. Ref: " + d.orderId,
-    "Antrean: " + qStr,
-    "Pemesan: " + (d.customerName || "Pelanggan"),
-    "Meja: " + (d.table || "-"),
-    "Metode: " + d.method + " (LUNAS)",
-    "--------------------------------",
-    "RINCIAN PESANAN",
-    ...(d.items || []).map(i =>
-      i.qty + "x " + i.name + "  " + rp(i.price * i.qty)
-    ),
-    "--------------------------------",
-    "TOTAL BAYAR: " + rp(d.total),
-    ...(d.method === "TUNAI" && Number(d.cashPaid || 0) > 0
-      ? [
-          "Tunai diterima: " + rp(d.cashPaid),
-          "Kembalian: " + rp(d.cashChange || 0)
-        ]
-      : []),
-    "--------------------------------",
-    "Terima kasih telah memesan",
-    "di Double's Coffee",
-    "",
-    "-Created by G & Designed by M.A.Y-"
-  ].join("\\n");
-
+  const receiptLines = buildThermalReceipt(d);
   if (!window.DCPrinter) {
     return showToast("Sistem printer belum dimuat. Muat ulang halaman.");
   }

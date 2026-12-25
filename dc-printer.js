@@ -89,7 +89,9 @@
 
       const encoder = new TextEncoder();
       const init = new Uint8Array([0x1B, 0x40]);
-      const body = encoder.encode(text);
+      const body = text instanceof Uint8Array
+        ? text
+        : encoder.encode(text);
       const feed = new Uint8Array([0x0A, 0x0A, 0x0A]);
 
       const data = new Uint8Array(init.length + body.length + feed.length);
