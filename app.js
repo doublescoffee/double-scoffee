@@ -2204,20 +2204,20 @@ window.executePrintBook58mm = () => {
     });
   });
   const rows = Object.entries(vm).sort((a, b) => b[1].q - a[1].q).map(([k, v]) =>
-    '<div style="display:flex;justify-content:space-between;font-size:10px;padding:2px 0;"><span>' + v.q + 'x ' + k + '</span><strong>' + rp(v.a) + '</strong></div>'
+    '<div style="display:flex;justify-content:space-between;font-size:14px;padding:3px 0;"><span>' + v.q + 'x ' + k + '</span><strong>' + rp(v.a) + '</strong></div>'
   ).join("");
   const w = window.open("", "_blank", "width=260,height=600");
   if (!w) return window.print();
-  w.document.write('<!DOCTYPE html><html><head><meta charset="UTF-8"><style>@page{size:" + cfg.width + "mm auto;margin:0;}*{box-sizing:border-box;color:#000!important;background:#FFF!important;}body{width:" + cfg.width + "mm;margin:0;padding:3mm 2.5mm " + (6 + cfg.feed * 3) + "mm;font-family:sans-serif;}.h{text-align:center;border-bottom:1.5px solid #000;padding-bottom:5px;margin-bottom:6px;}.r{display:flex;justify-content:space-between;font-size:10px;padding:2px 0;}.t{border-top:1.5px solid #000;border-bottom:1.5px solid #000;padding:5px 0;margin-top:6px;display:flex;justify-content:space-between;font-size:11.5px;font-weight:800;}</style></head><body>' +
-    '<div class="h"><strong style="font-size:14px;">DOUBLE&apos;S COFFEE</strong><div style="font-size:9px;">REKAP TUTUP KASIR (' + activeBookPeriod.toUpperCase() + ')</div></div>' +
+  w.document.write('<!DOCTYPE html><html><head><meta charset="UTF-8"><style>@page{size:" + cfg.width + "mm auto;margin:0;}*{box-sizing:border-box;color:#000!important;background:#FFF!important;}body{width:" + cfg.width + "mm;margin:0;padding:3mm 2.5mm " + (6 + cfg.feed * 3) + "mm;font-family:sans-serif;}.h{text-align:center;border-bottom:1.5px solid #000;padding-bottom:7px;margin-bottom:6px;}.r{display:flex;justify-content:space-between;font-size:14px;padding:3px 0;}.t{border-top:1.5px solid #000;border-bottom:1.5px solid #000;padding:7px 0;margin-top:6px;display:flex;justify-content:space-between;font-size:17px;font-weight:800;}</style></head><body>' +
+    '<div class="h"><strong style="font-size:20px;">DOUBLE&apos;S COFFEE</strong><div style="font-size:13px;">REKAP TUTUP KASIR (' + activeBookPeriod.toUpperCase() + ')</div></div>' +
     '<div class="r"><span>Waktu Cetak</span><strong>' + fmtWIB(new Date().toISOString(), true) + '</strong></div>' +
     '<div class="r"><span>Transaksi Lunas</span><strong>' + list.length + ' Struk</strong></div>' +
     '<div class="r"><span>Uang Tunai</span><strong>' + rp(cash) + '</strong></div>' +
     '<div class="r"><span>Uang QRIS</span><strong>' + rp(qris) + '</strong></div>' +
-    '<div style="border-top:1px dashed #000;margin:6px 0;"></div><div style="font-size:9px;font-weight:800;margin-bottom:3px;">RINCIAN TERJUAL PER VARIAN</div>' +
-    (rows || '<div style="font-size:10px;">Belum ada penjualan</div>') +
+    '<div style="border-top:1px dashed #000;margin:6px 0;"></div><div style="font-size:13px;font-weight:800;margin-bottom:3px;">RINCIAN TERJUAL PER VARIAN</div>' +
+    (rows || '<div style="font-size:14px;">Belum ada penjualan</div>') +
     '<div class="t"><span>TOTAL (' + qtyAll + 'x)</span><span>' + rp(tot) + '</span></div>' +
-    '<div style="text-align:center;font-size:7px;margin-top:8px;">-Created by G &amp; Designed by M.A.Y-</div></body></html>');
+    '<div style="text-align:center;font-size:10px;margin-top:8px;">-Created by G &amp; Designed by M.A.Y-</div></body></html>');
   w.document.close(); w.focus(); setTimeout(() => { w.print(); w.close(); }, 300);
 };
 
