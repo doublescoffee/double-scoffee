@@ -783,5 +783,35 @@
     </div>
     <div id="helpPageBody" style="flex:1;overflow-y:auto;padding:14px 16px 28px;max-width:480px;width:100%;margin:0 auto;"></div>
   </div>
-</body>
+
+<button id="tesBluetoothMedian" onclick="tesPrinterMedian()"
+style="position:fixed;bottom:80px;right:15px;z-index:99999;
+background:#1685df;color:white;padding:12px;
+border:0;border-radius:10px;">
+Tes Bluetooth
+</button>
+
+<script>
+async function tesPrinterMedian() {
+  if (!navigator.bluetooth) {
+    alert("Web Bluetooth tidak tersedia di APK Median.");
+    return;
+  }
+
+  try {
+    const device = await navigator.bluetooth.requestDevice({
+      acceptAllDevices: true,
+      optionalServices: [0xff00, 0x18f0]
+    });
+
+    const server = await device.gatt.connect();
+
+    alert("Printer: " + device.name +
+          "\\nTerhubung: " + server.connected);
+  } catch (err) {
+    alert("Gagal: " + err.message);
+  }
+}
+</script>
+\n</body>
 </html>
