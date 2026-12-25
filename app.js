@@ -901,7 +901,7 @@ function buildThermalReceipt(d) {
   }
 
   function pair(left, right, bold = false) {
-    font(20, bold);
+    font(24, bold);
     ctx.fillStyle = "#000";
     const r = String(right);
     const rw = Math.min(ctx.measureText(r).width, 170);
@@ -910,14 +910,14 @@ function buildThermalReceipt(d) {
     const count = Math.max(leftLines.length, rightLines.length);
     for (let i = 0; i < count; i++) {
       ctx.textAlign = "left";
-      ctx.fillText(leftLines[i] || "", 12, y + 20);
+      ctx.fillText(leftLines[i] || "", 12, y + 24);
       ctx.textAlign = "right";
-      ctx.fillText(rightLines[i] || "", W - 12, y + 20);
-      y += 26;
+      ctx.fillText(rightLines[i] || "", W - 12, y + 24);
+      y += 32;
     }
   }
 
-  function paragraph(t, size = 19, bold = false) {
+  function paragraph(t, size = 23, bold = false) {
     font(size, bold);
     for (const row of wrap(t, W - 24)) center(row, size, bold);
   }
@@ -926,15 +926,15 @@ function buildThermalReceipt(d) {
   ctx.fillRect(0, 0, W, 82);
   ctx.fillStyle = "#000";
   ctx.textAlign = "center";
-  font(30, true);
-  ctx.fillText("DOUBLE'S COFFEE", W / 2, 36);
-  font(17);
-  ctx.fillText("BUKTI TRANSAKSI PEMBAYARAN", W / 2, 64);
-  y = 94;
+  font(36, true);
+  ctx.fillText("DOUBLE'S COFFEE", W / 2, 42);
+  font(21);
+  ctx.fillText("BUKTI TRANSAKSI PEMBAYARAN", W / 2, 74);
+  y = 104;
 
-  center("TRANSAKSI BERHASIL", 21, true);
-  center(rp(d.total), 34, true);
-  center(fmtWIB(d.createdAt, true), 17);
+  center("TRANSAKSI BERHASIL", 26, true);
+  center(rp(d.total), 42, true);
+  center(fmtWIB(d.createdAt, true), 21);
   line();
 
   pair("No. Referensi", d.orderId);
@@ -945,10 +945,10 @@ function buildThermalReceipt(d) {
   pair("Metode Bayar", (d.method || "-") + " (LUNAS)");
   line();
 
-  font(21, true);
+  font(26, true);
   ctx.textAlign = "left";
-  ctx.fillText("RINCIAN PESANAN", 12, y + 21);
-  y += 32;
+  ctx.fillText("RINCIAN PESANAN", 12, y + 26);
+  y += 38;
 
   for (const i of (d.items || [])) {
     pair(i.qty + "x " + i.name, rp(i.price * i.qty));
@@ -965,7 +965,7 @@ function buildThermalReceipt(d) {
   line();
   paragraph("Terima kasih telah memesan di Double's Coffee");
   y += 4;
-  paragraph("-Created by G & Designed by M.A.Y-", 15);
+  paragraph("-Created by G & Designed by M.A.Y-", 18);
 
   const h = Math.min(c.height, y + 12);
   const pixels = ctx.getImageData(0, 0, W, h).data;
