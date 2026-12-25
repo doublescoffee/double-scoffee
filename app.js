@@ -986,7 +986,9 @@ function buildThermalReceipt(d) {
 }
 
 window.printReceiptClean = (orderId) => {
-  const d = allOrdersCache.find(x => x.orderId === orderId);
+  const d = allOrdersCache.find(x => x.orderId === orderId)
+    || (typeof allPaidEver !== "undefined" && Array.isArray(allPaidEver)
+      ? allPaidEver.find(x => x.orderId === orderId) : null);
   if (!d) return showToast("Data struk tidak ditemukan");
 
   const qStr = d.queueNo ? `#${String(d.queueNo).padStart(2, "0")}` : "-";
@@ -2810,11 +2812,7 @@ window.changeOrderStatus = async (orderId, newStatus) => {
   await set(ref(db, `orders/${orderId}/status`), newStatus);
   if (newStatus === "DIPROSES") {
     const qLabel = existing && existing.queueNo ? `Antrean #${String(existing.queueNo).padStart(2, "0")}` : orderId;
-    if (window.getDcPrinterSettings().auto) {
-      window.printReceiptClean(orderId);
-    } else {
-      showToast("Pesanan berhasil di-ACC");
-    }
+    window.printReceiptClean(orderId);
   } else {
     showToast(newStatus === "LUNAS" ? "Lunas • Masuk daftar Antrean ACC" : "Pesanan selesai disajikan");
   }
