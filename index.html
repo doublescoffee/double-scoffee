@@ -318,6 +318,13 @@
             <h4>Pengaturan Printer Thermal</h4>
             <p style="margin-bottom:12px;">Atur ukuran kertas dan preferensi cetak struk kasir.</p>
 
+            <div style="padding:12px;border:1px solid var(--line);border-radius:14px;margin:12px 0;background:var(--bg);">
+              <div style="font-size:13px;font-weight:800;margin-bottom:5px;">Koneksi Printer Bluetooth</div>
+              <div id="dcPrinterStatus" role="status" style="font-size:11.5px;color:var(--muted);margin-bottom:10px;">Printer belum dihubungkan.</div>
+              <button type="button" class="btn-primary" onclick="connectDcPrinter()" style="width:100%;">Hubungkan Printer</button>
+              <div id="dcPrinterDetails" style="font-size:10.5px;white-space:pre-wrap;word-break:break-word;margin-top:9px;"></div>
+            </div>
+
             <label for="dcPaperWidth" style="font-weight:700;font-size:12px;">Ukuran Kertas</label>
             <select id="dcPaperWidth" class="note-input" style="width:100%;margin:6px 0 12px;">
               <option value="58">58 mm</option>
@@ -654,7 +661,8 @@
       document.getElementById("pinFloat").classList.add("open");
     }
   </script>
-  <script type="module" src="app.js?v=231"></script>
+  <script src="dc-printer.js?v=1"></script>
+    <script type="module" src="app.js?v=231"></script>
   <div id="aboutPageView">
     <div class="about-topbar">
       <button type="button" class="about-back-btn" onclick="closeAboutPage()" aria-label="Kembali">
