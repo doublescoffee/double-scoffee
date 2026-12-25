@@ -1612,6 +1612,7 @@ window.animateStorageMeter = () => {
 };
 
 window.openGearSub = (sub, title) => {
+  if (sub === "printer") window.loadDcPrinterSettings();
   if (sub === 'storage') setTimeout(() => window.animateStorageMeter && window.animateStorageMeter(), 90);
   gearState = "sub";
   document.getElementById("gearHomeGrid").style.display = "none";
@@ -2035,6 +2036,7 @@ window.downloadBookCSV = () => {
   showSheetModal(false);
 };
 window.executePrintBook58mm = () => {
+  const cfg = window.getDcPrinterSettings();
   closeModal();
   const list = getBookOrders();
   let tot = 0, cash = 0, qris = 0, qtyAll = 0;
@@ -2055,7 +2057,7 @@ window.executePrintBook58mm = () => {
   ).join("");
   const w = window.open("", "_blank", "width=260,height=600");
   if (!w) return window.print();
-  w.document.write('<!DOCTYPE html><html><head><meta charset="UTF-8"><style>@page{size:58mm auto;margin:0;}*{box-sizing:border-box;color:#000!important;background:#FFF!important;}body{width:58mm;margin:0;padding:3mm 2.5mm 6mm;font-family:sans-serif;}.h{text-align:center;border-bottom:1.5px solid #000;padding-bottom:5px;margin-bottom:6px;}.r{display:flex;justify-content:space-between;font-size:10px;padding:2px 0;}.t{border-top:1.5px solid #000;border-bottom:1.5px solid #000;padding:5px 0;margin-top:6px;display:flex;justify-content:space-between;font-size:11.5px;font-weight:800;}</style></head><body>' +
+  w.document.write('<!DOCTYPE html><html><head><meta charset="UTF-8"><style>@page{size:" + cfg.width + "mm auto;margin:0;}*{box-sizing:border-box;color:#000!important;background:#FFF!important;}body{width:" + cfg.width + "mm;margin:0;padding:3mm 2.5mm " + (6 + cfg.feed * 3) + "mm;font-family:sans-serif;}.h{text-align:center;border-bottom:1.5px solid #000;padding-bottom:5px;margin-bottom:6px;}.r{display:flex;justify-content:space-between;font-size:10px;padding:2px 0;}.t{border-top:1.5px solid #000;border-bottom:1.5px solid #000;padding:5px 0;margin-top:6px;display:flex;justify-content:space-between;font-size:11.5px;font-weight:800;}</style></head><body>' +
     '<div class="h"><strong style="font-size:14px;">DOUBLE&apos;S COFFEE</strong><div style="font-size:9px;">REKAP TUTUP KASIR (' + activeBookPeriod.toUpperCase() + ')</div></div>' +
     '<div class="r"><span>Waktu Cetak</span><strong>' + fmtWIB(new Date().toISOString(), true) + '</strong></div>' +
     '<div class="r"><span>Transaksi Lunas</span><strong>' + list.length + ' Struk</strong></div>' +
@@ -2659,7 +2661,11 @@ window.changeOrderStatus = async (orderId, newStatus) => {
   await set(ref(db, `orders/${orderId}/status`), newStatus);
   if (newStatus === "DIPROSES") {
     const qLabel = existing && existing.queueNo ? `Antrean #${String(existing.queueNo).padStart(2, "0")}` : orderId;
-    showToast(`🖨️ Simulasi Tiket Dapur Tercetak (${qLabel})`);
+    if (window.getDcPrinterSettings().auto) {
+      window.printReceiptClean(orderId);
+    } else {
+      showToast("Pesanan berhasil di-ACC");
+    }
   } else {
     showToast(newStatus === "LUNAS" ? "Lunas • Masuk daftar Antrean ACC" : "Pesanan selesai disajikan");
   }
@@ -3097,3 +3103,65 @@ document.addEventListener("click", (ev) => {
   });
 }, true);
 
+
+
+// Pengaturan printer lokal
+window.getDcPrinterSettings = () => {
+  let cfg = {};
+  try {
+    cfg = JSON.parse(localStorage.getItem("dc_printer_settings") || "{}") || {};
+  } catch {}
+  return {
+    width: Number(cfg.width) === 80 ? 80 : 58,
+    feed: Number.isInteger(cfg.feed) ? Math.max(0, Math.min(10, cfg.feed)) : 2,
+    auto: cfg.auto === true
+  };
+};
+
+window.loadDcPrinterSettings = () => {
+  const cfg = window.getDcPrinterSettings();
+  const width = document.getElementById("dcPaperWidth");
+  const feed = document.getElementById("dcFeedLines");
+  const auto = document.getElementById("dcAutoPrint");
+  if (width) width.value = String(cfg.width);
+  if (feed) feed.value = cfg.feed;
+  if (auto) auto.checked = cfg.auto;
+};
+
+window.saveDcPrinterSettings = () => {
+  const width = Number(document.getElementById("dcPaperWidth").value);
+  const raw = document.getElementById("dcFeedLines").value;
+  const feed = Number(raw);
+  if (![58, 80].includes(width) || raw === "" ||
+      !Number.isInteger(feed) || feed < 0 || feed > 10) {
+    return showToast("Jarak akhir harus 0 sampai 10 baris");
+  }
+  const auto = document.getElementById("dcAutoPrint").checked;
+  try {
+    localStorage.setItem("dc_printer_settings", JSON.stringify({width, feed, auto}));
+    showToast("Pengaturan printer disimpan");
+  } catch {
+    showToast("Pengaturan gagal disimpan");
+  }
+};
+
+window.applyDcPrinterSettings = () => {
+  const cfg = window.getDcPrinterSettings();
+  let style = document.getElementById("dcPrinterDynamicStyle");
+  if (!style) {
+    style = document.createElement("style");
+    style.id = "dcPrinterDynamicStyle";
+    document.head.appendChild(style);
+  }
+  style.textContent = `
+    @media print {
+      @page { size: ${cfg.width}mm auto; margin: 0; }
+      #dcReceiptPrintSheet {
+        width: ${cfg.width}mm !important;
+        padding-bottom: ${6 + cfg.feed * 3}mm !important;
+      }
+    }
+  `;
+};
+
+window.applyDcPrinterSettings();
