@@ -848,17 +848,7 @@ window.downloadReceiptPNG = (orderId) => {
 };
 
 
-
-function loadDcReceiptLogo() {
-  return new Promise(resolve => {
-    const img = new Image();
-    img.onload = () => resolve(img);
-    img.onerror = () => resolve(null);
-    img.src = "logo1.jpg";
-  });
-}
-
-async function buildThermalReceipt(d) {
+function buildThermalReceipt(d) {
   const c = document.createElement("canvas");
   const W = 384;
   c.width = W;
@@ -933,26 +923,14 @@ async function buildThermalReceipt(d) {
   }
 
   ctx.fillStyle = "#fff";
-  ctx.fillRect(0, 0, W, 145);
-
-  const logo = await loadDcReceiptLogo();
-  if (logo) {
-    const size = 48;
-    ctx.save();
-    ctx.beginPath();
-    ctx.arc(W / 2, 29, size / 2, 0, Math.PI * 2);
-    ctx.clip();
-    ctx.drawImage(logo, W / 2 - size / 2, 29 - size / 2, size, size);
-    ctx.restore();
-  }
-
+  ctx.fillRect(0, 0, W, 82);
   ctx.fillStyle = "#000";
   ctx.textAlign = "center";
-  font(32, true);
-  ctx.fillText("DOUBLE'S COFFEE", W / 2, 91);
-  font(20);
-  ctx.fillText("BUKTI TRANSAKSI PEMBAYARAN", W / 2, 120);
-  y = 150;
+  font(36, true);
+  ctx.fillText("DOUBLE'S COFFEE", W / 2, 42);
+  font(21);
+  ctx.fillText("BUKTI TRANSAKSI PEMBAYARAN", W / 2, 74);
+  y = 104;
 
   center("TRANSAKSI BERHASIL", 26, true);
   center(rp(d.total), 42, true);
@@ -1007,7 +985,7 @@ async function buildThermalReceipt(d) {
   return out;
 }
 
-window.printReceiptClean = async (orderId) => {
+window.printReceiptClean = (orderId) => {
   const d = allOrdersCache.find(x => x.orderId === orderId)
     || (typeof allPaidEver !== "undefined" && Array.isArray(allPaidEver)
       ? allPaidEver.find(x => x.orderId === orderId) : null);
@@ -1050,7 +1028,7 @@ window.printReceiptClean = async (orderId) => {
 
   sheet.style.display = "none";
 
-  const receiptLines = await buildThermalReceipt(d);
+  const receiptLines = buildThermalReceipt(d);
   if (!window.DCPrinter) {
     return showToast("Sistem printer belum dimuat. Muat ulang halaman.");
   }
@@ -2208,134 +2186,39 @@ window.downloadBookCSV = () => {
     '<button type="button" onclick="executeBookCSVDownload()" style="flex:1.4;padding:12px;border-radius:12px;border:none;background:var(--espresso);color:var(--bg);font-weight:700;font-size:13px;cursor:pointer;">⬇️ Download</button></div></div>';
   showSheetModal(false);
 };
-window.executePrintBook58mm = async () => {
+window.executePrintBook58mm = () => {
   const cfg = window.getDcPrinterSettings();
+  closeModal();
   const list = getBookOrders();
-
-  if (!window.DCPrinter) {
-    return showToast("Sistem printer belum dimuat. Muat ulang halaman.");
-  }
-
   let tot = 0, cash = 0, qris = 0, qtyAll = 0;
   const vm = {};
-
   list.forEach(o => {
     tot += Number(o.total || 0);
-    if (o.method === "QRIS") qris += Number(o.total || 0);
-    else cash += Number(o.total || 0);
-
+    if (o.method === "QRIS") qris += Number(o.total || 0); else cash += Number(o.total || 0);
     (o.items || []).forEach(it => {
       const k = String(it.name || "").replace(" (Regular)", "");
       const q = Number(it.qty || 0);
       qtyAll += q;
       if (!vm[k]) vm[k] = { q: 0, a: 0 };
-      vm[k].q += q;
-      vm[k].a += Number(it.price || 0) * q;
+      vm[k].q += q; vm[k].a += Number(it.price || 0) * q;
     });
   });
-
-  const W = 384;
-  const c = document.createElement("canvas");
-  c.width = W;
-  c.height = Math.max(1200, 700 + Object.keys(vm).length * 45);
-  const ctx = c.getContext("2d");
-  ctx.fillStyle = "#fff";
-  ctx.fillRect(0, 0, W, c.height);
-
-  let y = 10;
-  const font = (size, bold = false) => {
-    ctx.font = (bold ? "bold " : "") + size + "px Arial";
-    ctx.fillStyle = "#000";
-  };
-  const center = (t, size = 21, bold = false) => {
-    font(size, bold);
-    ctx.textAlign = "center";
-    ctx.fillText(String(t), W / 2, y + size);
-    y += size + 8;
-  };
-  const line = () => {
-    y += 5;
-    ctx.fillRect(12, y, W - 24, 2);
-    y += 13;
-  };
-  const pair = (left, right, bold = false) => {
-    font(21, bold);
-    ctx.textAlign = "left";
-    ctx.fillText(String(left), 12, y + 21, 225);
-    ctx.textAlign = "right";
-    ctx.fillText(String(right), W - 12, y + 21, 140);
-    y += 31;
-  };
-
-  const logo = await loadDcReceiptLogo();
-  if (logo) {
-    const size = 48;
-    ctx.save();
-    ctx.beginPath();
-    ctx.arc(W / 2, y + size / 2, size / 2, 0, Math.PI * 2);
-    ctx.clip();
-    ctx.drawImage(logo, W / 2 - size / 2, y, size, size);
-    ctx.restore();
-    y += size + 8;
-  }
-
-  center("DOUBLE'S COFFEE", 30, true);
-  center("REKAP TUTUP KASIR", 23, true);
-  center(String(activeBookPeriod).toUpperCase(), 19);
-  center(fmtWIB(new Date().toISOString(), true), 17);
-  line();
-
-  pair("Transaksi Lunas", list.length + " Struk");
-  pair("Uang Tunai", rp(cash));
-  pair("Uang QRIS", rp(qris));
-  line();
-
-  font(22, true);
-  ctx.textAlign = "left";
-  ctx.fillText("RINCIAN TERJUAL PER VARIAN", 12, y + 22);
-  y += 34;
-
-  const rows = Object.entries(vm).sort((a, b) => b[1].q - a[1].q);
-  if (!rows.length) {
-    pair("Belum ada penjualan", "");
-  } else {
-    rows.forEach(([name, v]) => pair(v.q + "x " + name, rp(v.a)));
-  }
-
-  line();
-  pair("TOTAL (" + qtyAll + "x)", rp(tot), true);
-  line();
-  center("Terima kasih telah berkunjung", 19);
-  center("-Created by G & Designed by M.A.Y-", 15);
-
-  const h = Math.min(c.height, Math.ceil(y + 12));
-  const pixels = ctx.getImageData(0, 0, W, h).data;
-  const bytes = W / 8;
-  const out = new Uint8Array(8 + bytes * h);
-
-  out.set([
-    0x1D, 0x76, 0x30, 0,
-    bytes & 255, bytes >> 8,
-    h & 255, h >> 8
-  ]);
-
-  for (let yy = 0; yy < h; yy++) {
-    for (let x = 0; x < W; x++) {
-      const k = (yy * W + x) * 4;
-      if (pixels[k] < 150) {
-        out[8 + yy * bytes + (x >> 3)] |= 0x80 >> (x & 7);
-      }
-    }
-  }
-
-  try {
-    await window.DCPrinter.printText(out);
-    closeModal();
-    showToast("Struk Pembukuan berhasil dikirim ke printer Bluetooth");
-  } catch (error) {
-    console.error("DC Printer Pembukuan:", error);
-    showToast("Cetak gagal: " + (error.message || error));
-  }
+  const rows = Object.entries(vm).sort((a, b) => b[1].q - a[1].q).map(([k, v]) =>
+    '<div style="display:flex;justify-content:space-between;font-size:14px;padding:3px 0;"><span>' + v.q + 'x ' + k + '</span><strong>' + rp(v.a) + '</strong></div>'
+  ).join("");
+  const w = window.open("", "_blank", "width=260,height=600");
+  if (!w) return window.print();
+  w.document.write('<!DOCTYPE html><html><head><meta charset="UTF-8"><style>@page{size:" + cfg.width + "mm auto;margin:0;}*{box-sizing:border-box;color:#000!important;background:#FFF!important;}body{width:" + cfg.width + "mm;margin:0;padding:3mm 2.5mm " + (6 + cfg.feed * 3) + "mm;font-family:sans-serif;}.h{text-align:center;border-bottom:1.5px solid #000;padding-bottom:7px;margin-bottom:6px;}.r{display:flex;justify-content:space-between;font-size:14px;padding:3px 0;}.t{border-top:1.5px solid #000;border-bottom:1.5px solid #000;padding:7px 0;margin-top:6px;display:flex;justify-content:space-between;font-size:17px;font-weight:800;}</style></head><body>' +
+    '<div class="h"><strong style="font-size:20px;">DOUBLE&apos;S COFFEE</strong><div style="font-size:13px;">REKAP TUTUP KASIR (' + activeBookPeriod.toUpperCase() + ')</div></div>' +
+    '<div class="r"><span>Waktu Cetak</span><strong>' + fmtWIB(new Date().toISOString(), true) + '</strong></div>' +
+    '<div class="r"><span>Transaksi Lunas</span><strong>' + list.length + ' Struk</strong></div>' +
+    '<div class="r"><span>Uang Tunai</span><strong>' + rp(cash) + '</strong></div>' +
+    '<div class="r"><span>Uang QRIS</span><strong>' + rp(qris) + '</strong></div>' +
+    '<div style="border-top:1px dashed #000;margin:6px 0;"></div><div style="font-size:13px;font-weight:800;margin-bottom:3px;">RINCIAN TERJUAL PER VARIAN</div>' +
+    (rows || '<div style="font-size:14px;">Belum ada penjualan</div>') +
+    '<div class="t"><span>TOTAL (' + qtyAll + 'x)</span><span>' + rp(tot) + '</span></div>' +
+    '<div style="text-align:center;font-size:10px;margin-top:8px;">-Created by G &amp; Designed by M.A.Y-</div></body></html>');
+  w.document.close(); w.focus(); setTimeout(() => { w.print(); w.close(); }, 300);
 };
 
 window.printBookClosing58mm = () => {
