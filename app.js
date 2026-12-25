@@ -3281,14 +3281,16 @@ window.saveDcPrinterSettings = () => {
   const feed = Number(raw);
   if (![58, 80].includes(width) || raw === "" ||
       !Number.isInteger(feed) || feed < 0 || feed > 10) {
-    return showToast("Jarak akhir harus 0 sampai 10 baris");
+    { showToast("Jarak akhir harus 0 sampai 10 baris"); return false; }
   }
   const auto = document.getElementById("dcAutoPrint").checked;
   try {
     localStorage.setItem("dc_printer_settings", JSON.stringify({width, feed, auto}));
     showToast("Pengaturan printer disimpan");
+    return true;
   } catch {
     showToast("Pengaturan gagal disimpan");
+    return false;
   }
 };
 

@@ -94,7 +94,7 @@
         : encoder.encode(text);
       const cfg = window.getDcPrinterSettings();
       const feedLevel = Math.max(0, Math.min(10, Number(cfg.feed) || 0));
-      const feed = new Uint8Array(6 + Math.round(feedLevel * 2)).fill(0x0A);
+      const feed = new Uint8Array(Math.round(feedLevel)).fill(0x0A);
 
       const data = new Uint8Array(init.length + body.length + feed.length);
       data.set(init, 0);
@@ -132,9 +132,11 @@
           "Kanal cetak: " + result.writeUUID +
           "\nPrinter siap menerima data struk.";
       }
+      return true;
     } catch (error) {
       status("Koneksi gagal: " + (error.message || error));
       if (details) details.textContent = "Periksa Bluetooth dan koneksi printer.";
+      return false;
     }
   };
 })();
