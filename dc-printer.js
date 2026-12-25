@@ -1,8 +1,12 @@
 (function () {
-  const UUIDS = [
+  const SERVICE_UUIDS = [
     "0000ff00-0000-1000-8000-00805f9b34fb",
-    "0000ffe0-0000-1000-8000-00805f9b34fb",
     "000018f0-0000-1000-8000-00805f9b34fb"
+  ];
+
+  const WRITE_UUIDS = [
+    "0000ff02-0000-1000-8000-00805f9b34fb",
+    "00002af1-0000-1000-8000-00805f9b34fb"
   ];
 
   const status = (message) => {
@@ -13,28 +17,28 @@
   window.DCPrinter = {
     device: null,
     server: null,
-    services: [],
+    characteristic: null,
 
     async connect() {
       if (!navigator.bluetooth) {
-        throw new Error("Web Bluetooth tidak tersedia. Buka web melalui Chrome Android dan HTTPS.");
+        throw new Error("Web Bluetooth tidak tersedia. Gunakan Chrome Android melalui HTTPS.");
       }
 
       const device = await navigator.bluetooth.requestDevice({
         acceptAllDevices: true,
-        optionalServices: UUIDS
+        optionalServices: SERVICE_UUIDS
       });
 
-      if (!device.gatt) {
-        throw new Error("Perangkat tidak menyediakan koneksi BLE GATT. Bisa jadi printer menggunakan Bluetooth Classic.");
-      }
+      if (!device.gatt) throw new Error("Printer tidak mendukung BLE GATT.");
 
       const server = await device.gatt.connect();
       const services = await server.getPrimaryServices();
+      let writable = null;
       const found = [];
 
       for (const service of services) {
         const chars = await service.getCharacteristics();
+
         found.push({
           uuid: service.uuid,
           characteristics: chars.map(c => ({
@@ -44,36 +48,89 @@
             notify: c.properties.notify
           }))
         });
+
+        for (const uuid of WRITE_UUIDS) {
+          const match = chars.find(c =>
+            c.uuid.toLowerCase() === uuid &&
+            (c.properties.write || c.properties.writeWithoutResponse)
+          );
+          if (match && !writable) writable = match;
+        }
+      }
+
+      if (!writable) {
+        throw new Error("Karakteristik Bluetooth untuk mengirim data tidak ditemukan.");
       }
 
       this.device = device;
       this.server = server;
-      this.services = found;
+      this.characteristic = writable;
 
       device.addEventListener("gattserverdisconnected", () => {
-        status("Koneksi printer terputus.");
+        this.characteristic = null;
+        status("Koneksi printer terputus. Hubungkan kembali.");
       });
 
-      return { name: device.name || "Printer Bluetooth", services: found };
+      return {
+        name: device.name || "Printer Bluetooth",
+        writeUUID: writable.uuid,
+        services: found
+      };
+    },
+
+    async printText(text) {
+      if (!this.device || !this.device.gatt || !this.device.gatt.connected) {
+        throw new Error("Printer belum terhubung. Hubungkan printer terlebih dahulu.");
+      }
+
+      if (!this.characteristic) {
+        throw new Error("Karakteristik printer belum siap.");
+      }
+
+      const encoder = new TextEncoder();
+      const init = new Uint8Array([0x1B, 0x40]);
+      const body = encoder.encode(text);
+      const feed = new Uint8Array([0x0A, 0x0A, 0x0A]);
+
+      const data = new Uint8Array(init.length + body.length + feed.length);
+      data.set(init, 0);
+      data.set(body, init.length);
+      data.set(feed, init.length + body.length);
+
+      const chunkSize = 180;
+
+      for (let i = 0; i < data.length; i += chunkSize) {
+        const chunk = data.slice(i, i + chunkSize);
+
+        if (this.characteristic.properties.writeWithoutResponse) {
+          await this.characteristic.writeValueWithoutResponse(chunk);
+        } else {
+          await this.characteristic.writeValueWithResponse(chunk);
+        }
+
+        await new Promise(resolve => setTimeout(resolve, 30));
+      }
+
+      return true;
     }
   };
 
   window.connectDcPrinter = async () => {
     const details = document.getElementById("dcPrinterDetails");
-    status("Mencari perangkat Bluetooth...");
+    status("Menghubungkan printer...");
     if (details) details.textContent = "";
 
     try {
       const result = await window.DCPrinter.connect();
       status("Terhubung ke " + result.name);
       if (details) {
-        details.textContent = result.services.length
-          ? JSON.stringify(result.services, null, 2)
-          : "Tidak ditemukan layanan Bluetooth yang dapat diakses.";
+        details.textContent =
+          "Kanal cetak: " + result.writeUUID +
+          "\nPrinter siap menerima data struk.";
       }
     } catch (error) {
       status("Koneksi gagal: " + (error.message || error));
-      if (details) details.textContent = "Periksa Bluetooth, izin perangkat, dan kompatibilitas BLE.";
+      if (details) details.textContent = "Periksa Bluetooth dan koneksi printer.";
     }
   };
 })();

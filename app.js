@@ -887,7 +887,50 @@ window.printReceiptClean = (orderId) => {
   `;
 
   sheet.style.display = "none";
-  setTimeout(() => window.print(), 120);
+
+  const receiptLines = [
+    "          DOUBLE'S COFFEE",
+    "           BUKTI TRANSAKSI",
+    "--------------------------------",
+    "       [ TRANSAKSI BERHASIL ]",
+    "",
+    "Total: " + rp(d.total),
+    "Tanggal: " + fmtWIB(d.createdAt, true),
+    "No. Ref: " + d.orderId,
+    "Antrean: " + qStr,
+    "Pemesan: " + (d.customerName || "Pelanggan"),
+    "Meja: " + (d.table || "-"),
+    "Metode: " + d.method + " (LUNAS)",
+    "--------------------------------",
+    "RINCIAN PESANAN",
+    ...(d.items || []).map(i =>
+      i.qty + "x " + i.name + "  " + rp(i.price * i.qty)
+    ),
+    "--------------------------------",
+    "TOTAL BAYAR: " + rp(d.total),
+    ...(d.method === "TUNAI" && Number(d.cashPaid || 0) > 0
+      ? [
+          "Tunai diterima: " + rp(d.cashPaid),
+          "Kembalian: " + rp(d.cashChange || 0)
+        ]
+      : []),
+    "--------------------------------",
+    "Terima kasih telah memesan",
+    "di Double's Coffee",
+    "",
+    "-Created by G & Designed by M.A.Y-"
+  ].join("\\n");
+
+  if (!window.DCPrinter) {
+    return showToast("Sistem printer belum dimuat. Muat ulang halaman.");
+  }
+
+  window.DCPrinter.printText(receiptLines)
+    .then(() => showToast("Perintah cetak struk berhasil dikirim"))
+    .catch(error => {
+      console.error("DC Printer:", error);
+      showToast("Cetak gagal: " + (error.message || error));
+    });
 };
 
 window.renderBuyerReceipt = (data, isKasir = false) => {
