@@ -92,7 +92,9 @@
       const body = text instanceof Uint8Array
         ? text
         : encoder.encode(text);
-      const feed = new Uint8Array([0x0A, 0x0A, 0x0A]);
+      const cfg = window.getDcPrinterSettings();
+      const feedLevel = Math.max(0, Math.min(10, Number(cfg.feed) || 0));
+      const feed = new Uint8Array([0x1B, 0x64, 3 + Math.round(feedLevel * 2)]);
 
       const data = new Uint8Array(init.length + body.length + feed.length);
       data.set(init, 0);
