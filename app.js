@@ -985,6 +985,148 @@ function buildThermalReceipt(d) {
   return out;
 }
 
+function buildThermalKitchenReceipt(d) {
+  const c = document.createElement("canvas");
+  const W = 384;
+  c.width = W;
+  c.height = 3000;
+  const ctx = c.getContext("2d");
+  ctx.fillStyle = "#fff";
+  ctx.fillRect(0, 0, W, c.height);
+  let y = 0;
+
+  function font(size, bold = false) {
+    ctx.font = (bold ? "bold " : "") + size + "px Arial";
+  }
+
+  function center(t, size, bold = false) {
+    font(size, bold);
+    ctx.fillStyle = "#000";
+    ctx.textAlign = "center";
+    ctx.fillText(String(t), W / 2, y + size);
+    y += size + 7;
+  }
+
+  function line() {
+    y += 7;
+    ctx.fillStyle = "#000";
+    ctx.fillRect(12, y, W - 24, 2);
+    y += 12;
+  }
+
+  function wrap(t, max) {
+    const out = [];
+    let row = "";
+    for (const word of String(t).split(/\s+/)) {
+      const next = row ? row + " " + word : word;
+      if (ctx.measureText(next).width <= max) {
+        row = next;
+      } else {
+        if (row) out.push(row);
+        row = "";
+        for (const ch of word) {
+          if (row && ctx.measureText(row + ch).width > max) {
+            out.push(row);
+            row = "";
+          }
+          row += ch;
+        }
+      }
+    }
+    if (row) out.push(row);
+    return out.length ? out : [""];
+  }
+
+  function pair(left, right, bold = false) {
+    font(24, bold);
+    ctx.fillStyle = "#000";
+    const r = String(right);
+    const rw = Math.min(ctx.measureText(r).width, 170);
+    const leftLines = wrap(left, W - 32 - rw - 10);
+    const rightLines = wrap(r, 170);
+    const count = Math.max(leftLines.length, rightLines.length);
+    for (let i = 0; i < count; i++) {
+      ctx.textAlign = "left";
+      ctx.fillText(leftLines[i] || "", 12, y + 24);
+      ctx.textAlign = "right";
+      ctx.fillText(rightLines[i] || "", W - 12, y + 24);
+      y += 32;
+    }
+  }
+
+  function paragraph(t, size = 23, bold = false) {
+    font(size, bold);
+    for (const row of wrap(t, W - 24)) center(row, size, bold);
+  }
+
+  ctx.fillStyle = "#fff";
+  ctx.fillRect(0, 0, W, 82);
+  ctx.fillStyle = "#000";
+  ctx.textAlign = "center";
+  font(36, true);
+  ctx.fillText("DOUBLE'S COFFEE", W / 2, 42);
+  font(21);
+  ctx.fillText("TIKET DAPUR", W / 2, 74);
+  y = 104;
+
+
+  center("NOMOR ANTREAN", 26, true);
+  center(d.queueNo ? "#" + String(d.queueNo).padStart(2, "0") : "-", 48, true);
+  line();
+
+  paragraph("Nama: " + (d.customerName || "Pelanggan"), 26, true);
+  paragraph("Meja: " + (d.table || "-"), 24);
+  line();
+
+  paragraph("PESANAN DAPUR", 26, true);
+  y += 6;
+
+  for (const i of (d.items || [])) {
+    paragraph(i.qty + "x " + i.name, 28, true);
+    y += 6;
+  }
+
+  if (d.note && String(d.note).trim() !== "-") {
+    line();
+    paragraph("Catatan: " + d.note, 23);
+  }
+
+  line();
+  paragraph("-Created by G & Designed by M.A.Y-", 18);
+
+  const h = Math.min(c.height, y + 12);
+  const pixels = ctx.getImageData(0, 0, W, h).data;
+  const bytes = W / 8;
+  const out = new Uint8Array(8 + bytes * h);
+  out.set([0x1D, 0x76, 0x30, 0,
+    bytes & 255, bytes >> 8, h & 255, h >> 8]);
+
+  for (let yy = 0; yy < h; yy++) {
+    for (let x = 0; x < W; x++) {
+      const k = (yy * W + x) * 4;
+      if (pixels[k] < 128) {
+        out[8 + yy * bytes + (x >> 3)] |= 0x80 >> (x & 7);
+      }
+    }
+  }
+  return out;
+}
+
+window.printKitchenReceipt = async (orderId) => {
+  const d = allOrdersCache.find(x => x.orderId === orderId);
+  if (!d) return showToast("Data pesanan dapur tidak ditemukan");
+  if (!window.DCPrinter) return showToast("Printer belum siap");
+
+  try {
+    await window.DCPrinter.printText(buildThermalKitchenReceipt(d));
+    showToast("Struk dapur berhasil dikirim ke printer");
+  } catch (error) {
+    console.error("Printer dapur:", error);
+    showToast("Cetak dapur gagal: " + (error.message || error));
+  }
+};
+
+
 window.printReceiptClean = (orderId) => {
   const d = allOrdersCache.find(x => x.orderId === orderId)
     || (typeof allPaidEver !== "undefined" && Array.isArray(allPaidEver)
@@ -2812,6 +2954,9 @@ window.changeOrderStatus = async (orderId, newStatus) => {
   await set(ref(db, `orders/${orderId}/status`), newStatus);
   if (newStatus === "DIPROSES") {
     const qLabel = existing && existing.queueNo ? `Antrean #${String(existing.queueNo).padStart(2, "0")}` : orderId;
+    window.printKitchenReceipt(orderId);
+  } else if (newStatus === "SELESAI") {
+    showToast("Pesanan selesai disajikan");
     window.printReceiptClean(orderId);
   } else {
     showToast(newStatus === "LUNAS" ? "Lunas • Masuk daftar Antrean ACC" : "Pesanan selesai disajikan");
