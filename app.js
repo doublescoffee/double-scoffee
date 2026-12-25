@@ -922,9 +922,9 @@ function buildThermalReceipt(d) {
     for (const row of wrap(t, W - 24)) center(row, size, bold);
   }
 
-  ctx.fillStyle = "#000";
-  ctx.fillRect(0, 0, W, 82);
   ctx.fillStyle = "#fff";
+  ctx.fillRect(0, 0, W, 82);
+  ctx.fillStyle = "#000";
   ctx.textAlign = "center";
   font(30, true);
   ctx.fillText("DOUBLE'S COFFEE", W / 2, 36);
