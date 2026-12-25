@@ -943,7 +943,7 @@ window.renderBuyerReceipt = (data, isKasir = false) => {
         ? `<button class="btn-primary" style="background:var(--surface);color:var(--espresso);border:1.5px solid var(--espresso);margin-top:0;font-size:12px;" onclick="printReceiptClean('${data.orderId}')">Cetak Struk</button>`
         : `<button class="btn-primary" style="background:var(--surface);color:var(--espresso);border:1.5px solid var(--espresso);margin-top:0;font-size:12px;" onclick="downloadReceiptPNG('${data.orderId}')">Download Struk</button>`}
       ${isAdmUrl() ? `<button class="btn-primary" style="background:var(--espresso);color:var(--bg);margin-top:0;font-size:12px;" onclick="jumpToAdminFromCart()">Dashboard Kasir</button>` : ""}
-      <button class="btn-primary" style="background:var(--roast);margin-top:0;font-size:12px;" onclick="closeModal()">Tutup</button>
+      <button class="btn-primary" style="background:var(--roast);margin-top:0;font-size:12px;" onclick="closeModal()">Kembali</button>
     </div></div>`;
   showSheetModal(false);
 };
@@ -2784,7 +2784,7 @@ onValue(ref(db, "orders"), (snap) => {
         <div class="ord-items">${fmtOrdItems(o.items)}</div>
         <div class="ord-meta">${fmtWIB(o.createdAt)} • ${o.orderId} • Catatan: ${o.note || "-"} • <strong>${o.method} (${rp(o.total)})</strong></div>
         <div class="ord-actions">
-          <button class="obtn obtn-out" style="flex:0.85;" onclick="printReceiptClean('${o.orderId}')">🖨️ Cetak</button>
+          <button class="obtn obtn-out" style="flex:0.85;" onclick="openKasirReceipt('${o.orderId}')">🖨️ Cetak</button>
           <button class="obtn obtn-out" style="flex:0.85;" onclick="openKasirReceipt('${o.orderId}')">👁️ Struk</button>
           <button class="obtn obtn-dark" style="flex:1.3;" onclick="changeOrderStatus('${o.orderId}', 'SELESAI')">✓ Selesai</button>
         </div>
