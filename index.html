@@ -574,11 +574,16 @@
             </div>
 
             <div class="adm-box" style="margin-top:10px;border:1.5px solid #FFCDD2;">
-              <h4 style="color:#C62828;">3. Reset Semua Data Penjualan / Tes</h4>
-              <p style="margin-bottom:8px;">Hapus seluruh riwayat transaksi uji coba &amp; kembalikan hitungan <strong>Terjual</strong> ke <strong>0</strong> sebelum diserahkan ke owner.</p>
-              <div id="testResetPinInp" contenteditable="true" inputmode="numeric" role="textbox" class="note-input ce-input" style="margin-top:0;" data-placeholder="Masukkan passcode kasir..." onkeydown="if(event.keyCode===13){event.preventDefault();runTestResetAllData();}"></div>
+              <h4 style="color:#C62828;">3. Reset Jumlah Terjual Produk</h4>
+              <p style="margin-bottom:8px;">Kembalikan jumlah <strong>Terjual</strong> seluruh produk ke <strong>0</strong> tanpa menghapus data Pembukuan.</p>
+              <input type="password" id="testResetPinInp"
+inputmode="numeric" maxlength="4"
+autocomplete="off"
+placeholder="Masukkan 4 digit Passcode Kasir"
+style="width:100%;padding:10px 12px;border-radius:12px;border:1.5px solid var(--line);background:#fff;font-size:13px;font-weight:700;letter-spacing:3px;text-align:center;margin-bottom:8px;box-sizing:border-box;"
+onkeydown="if(event.key==='Enter'){event.preventDefault();document.getElementById('btnResetAllTest').click();}" />
               <div id="resetAllLiveStatus" style="display:none;padding:9px 11px;border-radius:11px;font-size:12px;font-weight:700;margin-bottom:8px;"></div>
-            <button type="button" class="btn-primary" style="margin-top:8px;background:#C62828;color:#FFF;padding:10px;font-size:12px;" data-reset-card="3" id="btnResetAllTest" onclick="handleResetCardClick(this, \'sold\')">🗑️ Reset Jumlah Terjual Produk ke 0</button>
+            <button type="button" class="btn-primary" style="margin-top:8px;background:#C62828;color:#FFF;padding:10px;font-size:12px;" data-reset-card="3" id="btnResetAllTest" onclick="handleResetCardClick(this, 'sold')">🗑️ Reset Jumlah Terjual Produk ke 0</button>
             </div>
           </div>
         
