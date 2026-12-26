@@ -201,6 +201,7 @@
           <span style="font-size:9.5px;letter-spacing:2.5px;color:var(--roast);font-weight:700;">DOUBLE'S COFFEE</span>
         </div>
         <div class="head-icons">
+            <span id="dcCashierHeaderName" style="display:none;font-size:10px;font-weight:700;color:var(--roast);max-width:105px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"></span>
           <button id="gearToggleBtn" class="icon-circle-btn" onclick="toggleGearPage()" title="Pengaturan Toko"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
           <button class="icon-circle-btn" onclick="closeFloat('adminFloat')" title="Lihat Web">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
@@ -291,6 +292,10 @@
             <span>Penyimpanan</span>
           </div>
           
+          <div class="gear-card-icon" onclick="openGearSub('cashier', 'Nama Kasir')">
+            <div class="gear-icon-circle"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/></svg></div>
+            <span>Nama Kasir</span>
+          </div>
           <div class="gear-card-icon" onclick="openGearSub('printer', 'Pengaturan Printer')">
             <div class="gear-icon-circle">
               <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
@@ -313,6 +318,16 @@
         </div>
 
         
+        <div id="gearSub-cashier" class="gear-sub" style="display:none;">
+          <div class="adm-box">
+            <h4>Identitas Kasir</h4>
+            <p style="font-size:11.5px;margin:6px 0 12px;">Nama ini akan tampil di dashboard kasir dan struk pembayaran setiap pesanan yang Anda proses dari perangkat ini.</p>
+            <input id="dcCashierNameInput" type="text" maxlength="40" autocomplete="name" class="note-input" placeholder="Masukkan nama kasir" style="margin-bottom:10px;" />
+            <button type="button" class="btn-primary" onclick="saveDcCashierName()">Simpan Nama Kasir</button>
+            <div id="dcCashierSaveInfo" style="font-size:10.5px;color:var(--muted);margin-top:9px;">Nama disimpan di perangkat ini.</div>
+          </div>
+        </div>
+
         <div id="gearSub-printer" class="gear-sub" style="display:none;">
           <div class="adm-box">
             <h4>Pengaturan Printer Thermal</h4>
@@ -667,7 +682,7 @@ onkeydown="if(event.key==='Enter'){event.preventDefault();document.getElementByI
     }
   </script>
   <script src="dc-printer.js?v=1"></script>
-    <script type="module" src="app.js?v=231"></script>
+    <script type="module" src="app.js?v=232"></script>
   <div id="aboutPageView">
     <div class="about-topbar">
       <button type="button" class="about-back-btn" onclick="closeAboutPage()" aria-label="Kembali">

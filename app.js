@@ -777,6 +777,7 @@ window.downloadReceiptPNG = (orderId) => {
   // Tabel Detail Transaksi ala Bank
   const qStr = d.queueNo ? `#${String(d.queueNo).padStart(2, "0")}` : "-";
   const metaRows = [
+    ["Nama Kasir", d.cashierName || "-"],
     ["No. Referensi", d.orderId],
     ["Nomor Antrean", qStr],
     ["Nama Pemesan", d.customerName || "Pelanggan"],
@@ -942,6 +943,7 @@ function buildThermalReceipt(d) {
   center(fmtWIB(d.createdAt, true), 21);
   line();
 
+  pair("Nama Kasir", d.cashierName || "-");
   pair("No. Referensi", d.orderId);
   pair("Nomor Antrean", d.queueNo
     ? "#" + String(d.queueNo).padStart(2, "0") : "-");
@@ -1275,6 +1277,7 @@ window.renderBuyerReceipt = (data, isKasir = false) => {
     ${trackerTop}
     <div class="receipt-box" id="printArea"><img src="logo1.jpg" style="width:44px;height:44px;border-radius:50%;object-fit:cover;margin:0 auto 6px;display:block;" />
     <strong style="font-family:'Playfair Display',serif;font-size:16px;">DOUBLE'S COFFEE</strong>
+    <div style="font-size:11px;font-weight:700;margin-top:5px;color:var(--roast);">Kasir: ${dcEscapeHtml(data.cashierName || "-")}</div>
     <div style="font-size:11px;color:var(--muted);">${data.orderId} • Antrean #${myQ} • ${data.customerName || "Pelanggan"} (${data.table})<div style="font-size:10px;margin-top:2px;">${fmtWIB(data.createdAt, true)}</div></div>
     <div class="badge-lunas">LUNAS (${data.method})</div><div style="text-align:left;margin-top:10px;">${lines}</div>
     <div class="order-row" style="font-size:14px;margin-top:6px;${data.method !== 'TUNAI' ? 'border:none;' : ''}"><strong>Total Bayar</strong><strong>${rp(data.total)}</strong></div>${data.method === "TUNAI" && Number(data.cashPaid || 0) > 0 ? `<div class="order-row" style="font-size:12px;"><span>Tunai Diterima</span><strong>${rp(data.cashPaid)}</strong></div><div class="order-row" style="border:none;font-size:12px;"><span>Kembalian</span><strong style="color:#2E7D32;">${rp(data.cashChange || 0)}</strong></div>` : ""}
@@ -1954,8 +1957,59 @@ window.animateStorageMeter = () => {
   if (targets.length) requestAnimationFrame(tick);
 };
 
+const DC_CASHIER_STORAGE_KEY = "dc_cashier_name";
+
+function dcGetCashierName() {
+  try {
+    return String(localStorage.getItem(DC_CASHIER_STORAGE_KEY) || "").trim().slice(0, 40);
+  } catch (e) {
+    return "";
+  }
+}
+
+function dcEscapeHtml(value) {
+  return String(value ?? "").replace(/[&<>"']/g, ch => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+  })[ch]);
+}
+
+window.dcUpdateCashierHeader = () => {
+  const el = document.getElementById("dcCashierHeaderName");
+  if (!el) return;
+  const name = dcGetCashierName();
+  el.textContent = name ? "Kasir: " + name : "";
+  el.style.display = name ? "inline-block" : "none";
+};
+
+window.saveDcCashierName = () => {
+  const input = document.getElementById("dcCashierNameInput");
+  const info = document.getElementById("dcCashierSaveInfo");
+  const name = String(input?.value || "").trim().replace(/\\s+/g, " ").slice(0, 40);
+
+  if (!name) {
+    if (info) info.textContent = "Nama kasir tidak boleh kosong.";
+    input?.focus();
+    return;
+  }
+
+  try {
+    localStorage.setItem(DC_CASHIER_STORAGE_KEY, name);
+    window.dcUpdateCashierHeader();
+    if (info) info.textContent = "Nama kasir berhasil disimpan di perangkat ini.";
+    if (typeof showToast === "function") showToast("Nama kasir berhasil disimpan");
+  } catch (e) {
+    if (info) info.textContent = "Gagal menyimpan nama di perangkat.";
+  }
+};
+
+window.dcUpdateCashierHeader();
+
 window.openGearSub = (sub, title) => {
   if (sub === "printer") window.loadDcPrinterSettings();
+  if (sub === "cashier") {
+    const input = document.getElementById("dcCashierNameInput");
+    if (input) input.value = dcGetCashierName();
+  }
   if (sub === 'storage') setTimeout(() => window.animateStorageMeter && window.animateStorageMeter(), 90);
   gearState = "sub";
   document.getElementById("gearHomeGrid").style.display = "none";
@@ -3218,6 +3272,12 @@ window.changeOrderStatus = async (orderId, newStatus) => {
     const qNo = getNextQueueNumber();
     await set(ref(db, `orders/${orderId}/queueNo`), qNo);
     masukSearchQuery = "";
+  }
+  if (newStatus === "DIPROSES") {
+    const cashierName = dcGetCashierName();
+    if (cashierName) {
+      await set(ref(db, `orders/${orderId}/cashierName`), cashierName);
+    }
   }
   await set(ref(db, `orders/${orderId}/status`), newStatus);
   if (newStatus === "DIPROSES") {
