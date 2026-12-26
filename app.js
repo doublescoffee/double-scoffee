@@ -967,7 +967,7 @@ function buildThermalReceipt(d) {
   y += 4;
   paragraph("-Created by G & Designed by M.A.Y-", 18);
 
-  const h = Math.min(c.height, y + 12);
+  const h = Math.min(c.height, y + 48);
   const pixels = ctx.getImageData(0, 0, W, h).data;
   const bytes = W / 8;
   const out = new Uint8Array(8 + bytes * h);
