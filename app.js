@@ -203,6 +203,8 @@ onValue(ref(db, "settings/priceAdjustment"), (snap) => {
       perVariant: val.perVariant && typeof val.perVariant === "object" ? val.perVariant : {}
     };
   }
+  const modeEl = document.getElementById("priceAdjMode");
+  if (modeEl) modeEl.value = PRICE_ADJ_CFG.mode;
   if (typeof renderPriceAdjustment === "function") renderPriceAdjustment();
 });
 
@@ -2106,14 +2108,14 @@ window.renderPriceAdjustment = () => {
   const globalInp = document.getElementById("priceAdjGlobalAmount");
   if (!mode || !globalBox || !variantBox) return;
 
-  mode.value = PRICE_ADJ_CFG.mode;
-  globalBox.style.display = PRICE_ADJ_CFG.mode === "global" ? "block" : "none";
-  variantBox.style.display = PRICE_ADJ_CFG.mode === "variant" ? "block" : "none";
+  const activeMode = mode.value || PRICE_ADJ_CFG.mode || "global";
+  globalBox.style.display = activeMode === "global" ? "block" : "none";
+  variantBox.style.display = activeMode === "variant" ? "block" : "none";
   if (globalInp && document.activeElement !== globalInp) {
     globalInp.textContent = PRICE_ADJ_CFG.globalAmount || "";
   }
 
-  if (PRICE_ADJ_CFG.mode === "variant") {
+  if (activeMode === "variant") {
     variantBox.innerHTML = (MENU_ITEMS || []).filter(m => !m.isMeta).map(item => {
       const rows = getAvailablePriceVariants(item).map(v => {
         const key = item.id + "|" + v;
