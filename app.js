@@ -836,7 +836,12 @@ window.downloadReceiptPNG = (orderId) => {
   }
 
   ctx.textAlign = "center"; ctx.fillStyle = "#7D6B61"; ctx.font = "23px sans-serif";
-  ctx.fillText("Simpan bukti transaksi ini sebagai referensi pesanan Anda.", W / 2, H - 54);
+  ctx.fillText("Simpan bukti transaksi ini sebagai referensi pesanan Anda.", W / 2, H - 150);
+  ctx.font = "22px sans-serif";
+  ctx.fillText("Kritik & Saran", W / 2, H - 100);
+  ctx.font = "bold 28px sans-serif";
+  ctx.fillStyle = "#2B1B12";
+  ctx.fillText("0813 9250 7860", W / 2, H - 62);
   ctx.font = "16px sans-serif"; ctx.fillStyle = "#9E8E82";
   ctx.fillText("-Created by G & Designed by M.A.Y-", W / 2, H - 24);
 
@@ -964,6 +969,9 @@ function buildThermalReceipt(d) {
 
   line();
   paragraph("Terima kasih telah memesan di Double's Coffee");
+  y += 6;
+  center("Kritik & Saran", 22);
+  center("0813 9250 7860", 26, true);
   y += 4;
   paragraph("-Created by G & Designed by M.A.Y-", 18);
 
@@ -989,7 +997,18 @@ function buildThermalKitchenReceipt(d) {
   const c = document.createElement("canvas");
   const W = 384;
   c.width = W;
-  c.height = 3000;
+  const items = Array.isArray(d.items) ? d.items : [];
+  const textLength = items.reduce(
+    (sum, i) => sum + String(i.qty + "x " + i.name).length,
+    0
+  ) + String(d.customerName || "").length
+    + String(d.note || "").length
+    + String(d.table || "").length;
+
+  c.height = Math.max(
+    3000,
+    1000 + items.length * 80 + textLength * 40
+  );
   const ctx = c.getContext("2d");
   ctx.fillStyle = "#fff";
   ctx.fillRect(0, 0, W, c.height);
@@ -1095,20 +1114,43 @@ function buildThermalKitchenReceipt(d) {
   paragraph("-Created by G & Designed by M.A.Y-", 18);
 
   const h = Math.min(c.height, y + 48);
-  const pixels = ctx.getImageData(0, 0, W, h).data;
   const bytes = W / 8;
-  const out = new Uint8Array(8 + bytes * h);
-  out.set([0x1D, 0x76, 0x30, 0,
-    bytes & 255, bytes >> 8, h & 255, h >> 8]);
+  const bandHeight = 48;
+  const blocks = [];
+  let total = 0;
 
-  for (let yy = 0; yy < h; yy++) {
-    for (let x = 0; x < W; x++) {
-      const k = (yy * W + x) * 4;
-      if (pixels[k] < 128) {
-        out[8 + yy * bytes + (x >> 3)] |= 0x80 >> (x & 7);
+  for (let top = 0; top < h; top += bandHeight) {
+    const rows = Math.min(bandHeight, h - top);
+    const pixels = ctx.getImageData(0, top, W, rows).data;
+    const block = new Uint8Array(8 + bytes * rows);
+
+    block.set([
+      0x1D, 0x76, 0x30, 0,
+      bytes & 255, bytes >> 8,
+      rows & 255, rows >> 8
+    ]);
+
+    for (let yy = 0; yy < rows; yy++) {
+      for (let x = 0; x < W; x++) {
+        const k = (yy * W + x) * 4;
+        if (pixels[k] < 128) {
+          block[8 + yy * bytes + (x >> 3)] |=
+            0x80 >> (x & 7);
+        }
       }
     }
+
+    blocks.push(block);
+    total += block.length;
   }
+
+  const out = new Uint8Array(total);
+  let offset = 0;
+  for (const block of blocks) {
+    out.set(block, offset);
+    offset += block.length;
+  }
+
   return out;
 }
 
@@ -1165,6 +1207,12 @@ window.printReceiptClean = (orderId) => {
     <div class="tot"><span>Total Bayar</span><span>${rp(d.total)}</span></div>
     ${cashRows}
     <div class="ft">Terima kasih telah memesan di Double's Coffee</div>
+    <div style="text-align:center;margin-top:6px;font-size:10px;color:#000;">
+      Kritik &amp; Saran
+    </div>
+    <div style="text-align:center;font-size:12px;font-weight:bold;color:#000;">
+      0813 9250 7860
+    </div>
     <div class="ft" style="font-size:7px;margin-top:3px;">-Created by G &amp; Designed by M.A.Y-</div>
   `;
 
@@ -1230,7 +1278,9 @@ window.renderBuyerReceipt = (data, isKasir = false) => {
     <div style="font-size:11px;color:var(--muted);">${data.orderId} • Antrean #${myQ} • ${data.customerName || "Pelanggan"} (${data.table})<div style="font-size:10px;margin-top:2px;">${fmtWIB(data.createdAt, true)}</div></div>
     <div class="badge-lunas">LUNAS (${data.method})</div><div style="text-align:left;margin-top:10px;">${lines}</div>
     <div class="order-row" style="font-size:14px;margin-top:6px;${data.method !== 'TUNAI' ? 'border:none;' : ''}"><strong>Total Bayar</strong><strong>${rp(data.total)}</strong></div>${data.method === "TUNAI" && Number(data.cashPaid || 0) > 0 ? `<div class="order-row" style="font-size:12px;"><span>Tunai Diterima</span><strong>${rp(data.cashPaid)}</strong></div><div class="order-row" style="border:none;font-size:12px;"><span>Kembalian</span><strong style="color:#2E7D32;">${rp(data.cashChange || 0)}</strong></div>` : ""}
-    <div style="font-size:10px;color:var(--muted);margin-top:10px;">Terima kasih telah memesan di Double's Coffee</div><div style="font-size:8.5px;color:var(--muted);margin-top:2px;opacity:0.85;">-Created by G &amp; Designed by M.A.Y-</div></div>
+    <div style="font-size:10px;color:var(--muted);margin-top:10px;">Terima kasih telah memesan di Double's Coffee</div>
+    <div style="text-align:center;margin-top:8px;font-size:11px;color:var(--muted);">Kritik &amp; Saran</div>
+    <div style="text-align:center;font-size:14px;font-weight:700;color:var(--espresso);margin-top:2px;">0813 9250 7860</div><div style="font-size:8.5px;color:var(--muted);margin-top:2px;opacity:0.85;">-Created by G &amp; Designed by M.A.Y-</div></div>
     <div style="display:flex;gap:8px;margin-top:10px;">
       ${isKasir
         ? `<button class="btn-primary" style="background:var(--surface);color:var(--espresso);border:1.5px solid var(--espresso);margin-top:0;font-size:12px;" onclick="printReceiptClean('${data.orderId}')">Cetak Struk</button>`
