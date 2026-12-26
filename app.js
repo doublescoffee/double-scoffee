@@ -1990,14 +1990,45 @@ window.animateStorageMeter = () => {
 };
 
 const DC_CASHIER_STORAGE_KEY = "dc_cashier_name";
+let DC_CASHIER_NAME = "";
 
 function dcGetCashierName() {
+  if (DC_CASHIER_NAME) return DC_CASHIER_NAME;
   try {
     return String(localStorage.getItem(DC_CASHIER_STORAGE_KEY) || "").trim().slice(0, 40);
   } catch (e) {
     return "";
   }
 }
+
+// Sinkronisasi nama kasir antar perangkat melalui Firebase.
+onValue(ref(db, "settings/cashierName"), async (snap) => {
+  const remoteName = String(snap.val() || "").trim().slice(0, 40);
+
+  if (remoteName) {
+    DC_CASHIER_NAME = remoteName;
+    try { localStorage.setItem(DC_CASHIER_STORAGE_KEY, remoteName); } catch {}
+  } else {
+    const oldName = dcGetCashierName();
+    DC_CASHIER_NAME = oldName;
+    if (oldName) {
+      try {
+        await set(ref(db, "settings/cashierName"), oldName);
+      } catch (e) {
+        console.error("Gagal migrasi nama kasir:", e);
+      }
+    }
+  }
+
+  if (typeof window.dcUpdateCashierHeader === "function") {
+    window.dcUpdateCashierHeader();
+  }
+
+  const input = document.getElementById("dcCashierNameInput");
+  if (input && document.activeElement !== input) {
+    input.value = DC_CASHIER_NAME;
+  }
+});
 
 function dcEscapeHtml(value) {
   return String(value ?? "").replace(/[&<>"']/g, ch => ({
@@ -2013,10 +2044,10 @@ window.dcUpdateCashierHeader = () => {
   el.style.display = name ? "inline-block" : "none";
 };
 
-window.saveDcCashierName = () => {
+window.saveDcCashierName = async () => {
   const input = document.getElementById("dcCashierNameInput");
   const info = document.getElementById("dcCashierSaveInfo");
-  const name = String(input?.value || "").trim().replace(/\\s+/g, " ").slice(0, 40);
+  const name = String(input?.value || "").trim().replace(/\s+/g, " ").slice(0, 40);
 
   if (!name) {
     if (info) info.textContent = "Nama kasir tidak boleh kosong.";
@@ -2025,12 +2056,15 @@ window.saveDcCashierName = () => {
   }
 
   try {
-    localStorage.setItem(DC_CASHIER_STORAGE_KEY, name);
+    await set(ref(db, "settings/cashierName"), name);
+    DC_CASHIER_NAME = name;
+    try { localStorage.setItem(DC_CASHIER_STORAGE_KEY, name); } catch {}
     window.dcUpdateCashierHeader();
-    if (info) info.textContent = "Nama kasir berhasil disimpan di perangkat ini.";
+    if (info) info.textContent = "Nama kasir tersimpan dan tersedia di semua perangkat.";
     if (typeof showToast === "function") showToast("Nama kasir berhasil disimpan");
   } catch (e) {
-    if (info) info.textContent = "Gagal menyimpan nama di perangkat.";
+    console.error("Gagal menyimpan nama kasir:", e);
+    if (info) info.textContent = "Gagal menyimpan nama kasir ke server.";
   }
 };
 
