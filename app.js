@@ -752,7 +752,7 @@ window.downloadReceiptPNG = (orderId) => {
   ctx.fillText("BUKTI TRANSAKSI PEMBAYARAN", W / 2, 172);
 
   // Kartu Putih Utama Melayang
-  const cardTop = 230, cardH = H - 340;
+  const cardTop = 230, cardH = H - 300;
   ctx.fillStyle = "#FFFFFF";
   ctx.beginPath(); ctx.roundRect(54, cardTop, W - 108, cardH, 36); ctx.fill();
   ctx.strokeStyle = "#E4DCD3"; ctx.lineWidth = 3; ctx.stroke();
@@ -823,7 +823,7 @@ window.downloadReceiptPNG = (orderId) => {
   });
 
   // Kotak Total Akhir di bagian bawah kartu
-  const footY = cardTop + cardH - 150;
+  const footY = cardTop + cardH - 230;
   ctx.fillStyle = "#F7F4EF";
   ctx.beginPath(); ctx.roundRect(96, footY - 48, W - 192, 86, 20); ctx.fill();
   ctx.fillStyle = "#2B1B12"; ctx.font = "bold 30px sans-serif";
@@ -837,14 +837,14 @@ window.downloadReceiptPNG = (orderId) => {
   }
 
   ctx.textAlign = "center"; ctx.fillStyle = "#7D6B61"; ctx.font = "23px sans-serif";
-  ctx.fillText("Simpan bukti transaksi ini sebagai referensi pesanan Anda.", W / 2, H - 150);
+  ctx.fillText("Simpan bukti transaksi ini sebagai referensi pesanan Anda.", W / 2, H - 210);
   ctx.font = "22px sans-serif";
-  ctx.fillText("Kritik & Saran", W / 2, H - 100);
+  ctx.fillText("Kritik & Saran", W / 2, H - 175);
   ctx.font = "bold 28px sans-serif";
   ctx.fillStyle = "#2B1B12";
-  ctx.fillText("0813 9250 7860", W / 2, H - 62);
+  ctx.fillText("0813 9250 7860", W / 2, H - 140);
   ctx.font = "16px sans-serif"; ctx.fillStyle = "#9E8E82";
-  ctx.fillText("-Created by G & Designed by M.A.Y-", W / 2, H - 24);
+  ctx.fillText("-Created by G & Designed by M.A.Y-", W / 2, H - 105);
 
   const a = document.createElement("a");
   a.href = c.toDataURL("image/png");
