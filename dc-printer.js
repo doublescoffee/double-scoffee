@@ -79,12 +79,35 @@
     },
 
     async printText(text) {
-      if (!this.device || !this.device.gatt || !this.device.gatt.connected) {
-        throw new Error("Printer belum terhubung. Hubungkan printer terlebih dahulu.");
+      if (!this.device || !this.device.gatt) {
+        throw new Error("Hubungkan printer terlebih dahulu.");
       }
 
-      if (!this.characteristic) {
-        throw new Error("Karakteristik printer belum siap.");
+      if (!this.device.gatt.connected || !this.characteristic) {
+        status("Menyambungkan kembali printer...");
+
+        const server = await this.device.gatt.connect();
+        const services = await server.getPrimaryServices();
+        let writable = null;
+
+        for (const service of services) {
+          const chars = await service.getCharacteristics();
+          for (const uuid of WRITE_UUIDS) {
+            const match = chars.find(c =>
+              c.uuid.toLowerCase() === uuid &&
+              (c.properties.write || c.properties.writeWithoutResponse)
+            );
+            if (match && !writable) writable = match;
+          }
+        }
+
+        if (!writable) {
+          throw new Error("Kanal cetak printer tidak ditemukan.");
+        }
+
+        this.server = server;
+        this.characteristic = writable;
+        status("Terhubung kembali ke " + (this.device.name || "Printer"));
       }
 
       const encoder = new TextEncoder();
