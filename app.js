@@ -192,7 +192,7 @@ let PROMO_CFG = (() => {
 })();
 let appliedVoucherCode = "";
 
-let PRICE_ADJ_CFG = { mode: "global", globalAmount: 0, perVariant: {} };
+let PRICE_ADJ_CFG = { mode: "global", globalAmount: 0, perCategory: {} };
 
 onValue(ref(db, "settings/priceAdjustment"), (snap) => {
   const val = snap.val();
@@ -200,7 +200,7 @@ onValue(ref(db, "settings/priceAdjustment"), (snap) => {
     PRICE_ADJ_CFG = {
       mode: val.mode === "variant" ? "variant" : "global",
       globalAmount: Math.max(0, Number(val.globalAmount) || 0),
-      perVariant: val.perVariant && typeof val.perVariant === "object" ? val.perVariant : {}
+      perCategory: val.perCategory && typeof val.perCategory === "object" ? val.perCategory : {}
     };
   }
   const modeEl = document.getElementById("priceAdjMode");
@@ -208,18 +208,15 @@ onValue(ref(db, "settings/priceAdjustment"), (snap) => {
   if (typeof renderPriceAdjustment === "function") renderPriceAdjustment();
 });
 
-function cleanPriceVariant(v) {
-  return String(v || "").replace(/\s*\([^)]*\)\s*$/, "").trim();
-}
-
-function getPriceAddition(item, variant) {
+function getPriceAddition(item) {
   if (!item) return 0;
+
   if (PRICE_ADJ_CFG.mode === "global") {
     return Math.max(0, Number(PRICE_ADJ_CFG.globalAmount) || 0);
   }
-  if (!variant) return 0;
-  const key = item.id + "|" + cleanPriceVariant(variant);
-  return Math.max(0, Number(PRICE_ADJ_CFG.perVariant[key]) || 0);
+
+  const category = String(item.cat || "").trim();
+  return Math.max(0, Number(PRICE_ADJ_CFG.perCategory?.[category]) || 0);
 }
 
 function getEffectivePrice(item, variant) {
@@ -2119,22 +2116,6 @@ window.removeProductPromo = async (id) => {
   showToast("Harga promo dihapus");
 };
 
-function getAvailablePriceVariants(item) {
-  const custom = Array.isArray(item.customVars) ? item.customVars.filter(Boolean) : [];
-  if (item.noOpt) return ["Regular"];
-  const isSimple = item.cat === "Food" || item.cat === "Angkringan";
-  if (isSimple) return custom.length ? custom : ["Regular"];
-
-  const temps = ["Ice", "Hot"];
-  const sugars = ["Normal Sugar", "Less Sugar"];
-  const extras = custom.length ? custom : [""];
-  const out = [];
-  temps.forEach(t => sugars.forEach(s => extras.forEach(x => {
-    out.push([t + ", " + s, x].filter(Boolean).join(" • "));
-  })));
-  return out;
-}
-
 window.renderPriceAdjustment = () => {
   const mode = document.getElementById("priceAdjMode");
   const globalBox = document.getElementById("priceAdjGlobalBox");
@@ -2145,23 +2126,24 @@ window.renderPriceAdjustment = () => {
   const activeMode = mode.value || PRICE_ADJ_CFG.mode || "global";
   globalBox.style.display = activeMode === "global" ? "block" : "none";
   variantBox.style.display = activeMode === "variant" ? "block" : "none";
+
   if (globalInp && document.activeElement !== globalInp) {
     globalInp.textContent = PRICE_ADJ_CFG.globalAmount || "";
   }
 
   if (activeMode === "variant") {
-    variantBox.innerHTML = (MENU_ITEMS || []).filter(m => !m.isMeta).map(item => {
-      const rows = getAvailablePriceVariants(item).map(v => {
-        const key = item.id + "|" + v;
-        const amount = Number(PRICE_ADJ_CFG.perVariant[key]) || 0;
-        const safeKey = key.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
-        return '<div style="display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--line);">' +
-          '<div style="flex:1;min-width:0;font-size:11.5px;color:var(--ink);">' + v + '</div>' +
-          '<input class="price-adj-variant-input" data-price-key="' + safeKey + '" inputmode="numeric" type="number" min="0" value="' + amount + '" placeholder="Rp 0" style="width:105px;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);font-size:12px;" />' +
-          '</div>';
-      }).join("");
-      return '<div style="padding:9px 10px;margin-bottom:8px;border:1px solid var(--line);border-radius:10px;background:var(--bg);">' +
-        '<div style="font-size:12px;font-weight:700;color:var(--espresso);margin-bottom:5px;">' + item.name + '</div>' + rows + '</div>';
+    const categories = [...new Set(
+      (MENU_ITEMS || []).filter(m => !m.isMeta).map(m => String(m.cat || "").trim()).filter(Boolean)
+    )];
+
+    variantBox.innerHTML = categories.map(category => {
+      const amount = Number(PRICE_ADJ_CFG.perCategory?.[category]) || 0;
+      const safeCategory = category.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
+
+      return '<div style="display:flex;align-items:center;gap:8px;padding:9px 10px;margin-bottom:8px;border:1px solid var(--line);border-radius:10px;background:var(--bg);">' +
+        '<div style="flex:1;min-width:0;font-size:12px;font-weight:700;color:var(--espresso);">' + safeCategory + '</div>' +
+        '<input class="price-adj-category-input" data-price-category="' + safeCategory + '" inputmode="numeric" type="number" min="0" value="' + amount + '" placeholder="Rp 0" style="width:105px;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);font-size:12px;" />' +
+        '</div>';
     }).join("");
   }
 };
@@ -2169,15 +2151,15 @@ window.renderPriceAdjustment = () => {
 window.savePriceAdjustment = async () => {
   const mode = document.getElementById("priceAdjMode")?.value === "variant" ? "variant" : "global";
   const globalAmount = Math.max(0, Number(String(document.getElementById("priceAdjGlobalAmount")?.textContent || "").replace(/\D/g, "")) || 0);
-  const perVariant = { ...(PRICE_ADJ_CFG.perVariant || {}) };
+  const perCategory = { ...(PRICE_ADJ_CFG.perCategory || {}) };
   if (mode === "variant") {
-    document.querySelectorAll(".price-adj-variant-input").forEach(inp => {
-      const key = inp.dataset.priceKey;
-      if (key) perVariant[key] = Math.max(0, Number(inp.value) || 0);
+    document.querySelectorAll(".price-adj-category-input").forEach(inp => {
+      const category = inp.dataset.priceCategory;
+      if (category) perCategory[category] = Math.max(0, Number(inp.value) || 0);
     });
   }
 
-  const cfg = { mode, globalAmount, perVariant };
+  const cfg = { mode, globalAmount, perCategory };
   try {
     await set(ref(db, "settings/priceAdjustment"), cfg);
     PRICE_ADJ_CFG = cfg;
@@ -2210,7 +2192,7 @@ window.renderPromoManager = () => {
   if (drop) drop.innerHTML = MENU_ITEMS.map(m => '<div onclick="pickPromoMenu(\'' + m.id + '\',\'' + String(m.name).replace(/'/g, "") + '\',' + m.price + ')" style="padding:9px 12px;font-size:12.5px;border-bottom:1px solid var(--line);cursor:pointer;"><strong>' + m.name + '</strong> (' + rp(m.price) + ')</div>').join("");
   const al = document.getElementById("activeProductPromosList");
   if (al) {
-    const ps = MENU_ITEMS.filter(m => getEffectivePrice(m) < m.price);
+    const ps = MENU_ITEMS.filter(m => Number(m.promoPrice || 0) > 0 && Number(m.promoPrice) < Number(m.price || 0));
     al.innerHTML = ps.length ? ps.map(m => '<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px dashed var(--line);font-size:12px;"><div><strong>' + m.name + '</strong><div><s>' + rp(m.price) + '</s> <strong style="color:#C62828;">' + rp(m.promoPrice) + '</strong></div></div><button type="button" onclick="removeProductPromo(\'' + m.id + '\')" style="padding:5px 9px;border-radius:8px;border:none;background:#FFEBEE;color:#C62828;font-size:11px;font-weight:700;">Hapus</button></div>').join("") : '<div style="font-size:11px;color:var(--muted);">Belum ada produk harga coret.</div>';
   }
   if (document.getElementById("promoMinActive")) document.getElementById("promoMinActive").checked = Boolean(PROMO_CFG.minActive);
