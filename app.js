@@ -3333,7 +3333,9 @@ window.showCardResetMsg = (cardEl, type, msg) => {
 
 window.handleResetCardClick = async (btnEl, mode) => {
   const card = btnEl ? btnEl.closest(".adm-box") : null;
-  const inp = card ? card.querySelector("input") : null;
+  const inp = btnEl && btnEl.id === "btnResetBookkeeping"
+    ? document.getElementById("bookkeepingResetPinInp")
+    : (card ? card.querySelector("input") : null);
   const pinVal = String(inp ? inp.value : "").trim();
   const targetMode = mode || (btnEl && btnEl.id === "btnResetAllTest" ? "sold" : "bookkeeping");
 
@@ -3435,7 +3437,9 @@ window.openConfirm2Step = ({ badge, title, desc, confirmText, danger, onConfirm 
 const _origHandleResetCardClick = window.handleResetCardClick;
 window.handleResetCardClick = async (btnEl, mode) => {
   const card = btnEl ? btnEl.closest(".adm-box") : null;
-  const inp = card ? card.querySelector("input") : null;
+  const inp = btnEl && btnEl.id === "btnResetBookkeeping"
+    ? document.getElementById("bookkeepingResetPinInp")
+    : (card ? card.querySelector("input") : null);
   const pinVal = String(inp ? inp.value : "").trim();
   const targetMode = mode || (btnEl && btnEl.id === "btnResetAllTest" ? "sold" : "bookkeeping");
 
