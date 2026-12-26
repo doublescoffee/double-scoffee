@@ -507,7 +507,7 @@
 
             <div id="priceAdjGlobalBox" style="margin-top:10px;">
               <span class="opt-label" style="margin-top:0;">Tambahan Harga Global (Rp)</span>
-              <div id="priceAdjGlobalAmount" contenteditable="true" inputmode="numeric" role="textbox" class="note-input ce-input" data-placeholder="Contoh: 1000" onkeydown="if(event.key==='Enter'){event.preventDefault();this.blur();}"></div>
+              <input id="priceAdjGlobalAmount" type="number" min="0" step="1" inputmode="numeric" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="Contoh: 1000" class="note-input ce-input" />
             </div>
 
             <div id="priceAdjVariantBox" style="display:none;margin-top:10px;">

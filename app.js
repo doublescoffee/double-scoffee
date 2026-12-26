@@ -2128,7 +2128,7 @@ window.renderPriceAdjustment = () => {
   variantBox.style.display = activeMode === "variant" ? "block" : "none";
 
   if (globalInp && document.activeElement !== globalInp) {
-    globalInp.textContent = PRICE_ADJ_CFG.globalAmount || "";
+    globalInp.value = PRICE_ADJ_CFG.globalAmount || "";
   }
 
   if (activeMode === "variant") {
@@ -2142,7 +2142,7 @@ window.renderPriceAdjustment = () => {
 
       return '<div style="display:flex;align-items:center;gap:8px;padding:9px 10px;margin-bottom:8px;border:1px solid var(--line);border-radius:10px;background:var(--bg);">' +
         '<div style="flex:1;min-width:0;font-size:12px;font-weight:700;color:var(--espresso);">' + safeCategory + '</div>' +
-        '<input class="price-adj-category-input" data-price-category="' + safeCategory + '" inputmode="numeric" type="number" min="0" value="' + amount + '" placeholder="Rp 0" style="width:105px;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);font-size:12px;" />' +
+        '<input class="price-adj-category-input" data-price-category="' + safeCategory + '" inputmode="numeric" type="number" min="0" step="1" autocomplete="off" autocorrect="off" spellcheck="false" name="price-category-adjustment" value="' + amount + '" placeholder="Rp 0" style="width:105px;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);font-size:12px;" />' +
         '</div>';
     }).join("");
   }
@@ -2150,7 +2150,7 @@ window.renderPriceAdjustment = () => {
 
 window.savePriceAdjustment = async () => {
   const mode = document.getElementById("priceAdjMode")?.value === "variant" ? "variant" : "global";
-  const globalAmount = Math.max(0, Number(String(document.getElementById("priceAdjGlobalAmount")?.textContent || "").replace(/\D/g, "")) || 0);
+  const globalAmount = Math.max(0, Number(String(document.getElementById("priceAdjGlobalAmount")?.value || "").replace(/\D/g, "")) || 0);
   const perCategory = { ...(PRICE_ADJ_CFG.perCategory || {}) };
   if (mode === "variant") {
     document.querySelectorAll(".price-adj-category-input").forEach(inp => {
