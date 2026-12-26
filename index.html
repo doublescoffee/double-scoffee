@@ -496,6 +496,28 @@
           </div>
         </div>
 
+          <div class="adm-box" style="margin-top:10px;">
+            <h4>3. Penambahan Harga Menu</h4>
+            <p style="margin-bottom:10px;">Tambahkan harga tanpa mengubah harga dasar menu.</p>
+
+            <span class="opt-label" style="margin-top:0;">Mode Penambahan Harga</span>
+            <select id="priceAdjMode" class="note-input" onchange="renderPriceAdjustment()" style="width:100%;height:42px;">
+              <option value="global">Global — Semua Menu</option>
+              <option value="variant">Per Varian</option>
+            </select>
+
+            <div id="priceAdjGlobalBox" style="margin-top:10px;">
+              <span class="opt-label" style="margin-top:0;">Tambahan Harga Global (Rp)</span>
+              <div id="priceAdjGlobalAmount" contenteditable="true" inputmode="numeric" role="textbox" class="note-input ce-input" data-placeholder="Contoh: 1000" onkeydown="if(event.key==='Enter'){event.preventDefault();this.blur();}"></div>
+            </div>
+
+            <div id="priceAdjVariantBox" style="display:none;margin-top:10px;">
+              <p style="font-size:12px;margin-bottom:8px;">Isi tambahan harga untuk varian yang ingin dinaikkan. Kosongkan jika tidak ada tambahan.</p>
+              <div id="priceAdjVariantList"></div>
+            </div>
+
+            <button type="button" class="btn-primary" style="margin-top:12px;padding:11px;font-size:12.5px;" onclick="savePriceAdjustment()">Simpan Penambahan Harga</button>
+          </div>
         <div id="gearSub-book" class="gear-sub" style="display:none;">
           <div class="adm-box">
             <h4>Periode Laporan Uang Masuk</h4>

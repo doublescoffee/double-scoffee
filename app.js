@@ -191,9 +191,39 @@ let PROMO_CFG = (() => {
   try { return { ...def, ...JSON.parse(localStorage.getItem("dc_promo_cfg") || "{}") }; } catch { return def; }
 })();
 let appliedVoucherCode = "";
-function getEffectivePrice(item) {
+
+let PRICE_ADJ_CFG = { mode: "global", globalAmount: 0, perVariant: {} };
+
+onValue(ref(db, "settings/priceAdjustment"), (snap) => {
+  const val = snap.val();
+  if (val && typeof val === "object") {
+    PRICE_ADJ_CFG = {
+      mode: val.mode === "variant" ? "variant" : "global",
+      globalAmount: Math.max(0, Number(val.globalAmount) || 0),
+      perVariant: val.perVariant && typeof val.perVariant === "object" ? val.perVariant : {}
+    };
+  }
+  if (typeof renderPriceAdjustment === "function") renderPriceAdjustment();
+});
+
+function cleanPriceVariant(v) {
+  return String(v || "").replace(/\s*\([^)]*\)\s*$/, "").trim();
+}
+
+function getPriceAddition(item, variant) {
+  if (!item) return 0;
+  if (PRICE_ADJ_CFG.mode === "global") {
+    return Math.max(0, Number(PRICE_ADJ_CFG.globalAmount) || 0);
+  }
+  if (!variant) return 0;
+  const key = item.id + "|" + cleanPriceVariant(variant);
+  return Math.max(0, Number(PRICE_ADJ_CFG.perVariant[key]) || 0);
+}
+
+function getEffectivePrice(item, variant) {
   const pp = Number(item?.promoPrice || 0);
-  return (pp > 0 && pp < Number(item.price || 0)) ? pp : Number(item.price || 0);
+  const base = (pp > 0 && pp < Number(item.price || 0)) ? pp : Number(item.price || 0);
+  return base + getPriceAddition(item, variant);
 }
 function calcCartPromo(sub) {
   let disc = 0, label = "";
@@ -243,13 +273,13 @@ function renderMenu() {
     return;
   }
   grid.innerHTML = list.map(item => `
-    <div class="card" onclick="openItemSheet('${item.id}', this)" style="cursor:pointer;position:relative;">${getEffectivePrice(item) < item.price ? '<span style="position:absolute;top:8px;left:8px;background:#C62828;color:#FFF;font-size:9.5px;font-weight:800;padding:3px 7px;border-radius:7px;">PROMO</span>' : ''}
+    <div class="card" onclick="openItemSheet('${item.id}', this)" style="cursor:pointer;position:relative;">${(Number(item.promoPrice || 0) > 0 && Number(item.promoPrice) < Number(item.price || 0)) ? '<span style="position:absolute;top:8px;left:8px;background:#C62828;color:#FFF;font-size:9.5px;font-weight:800;padding:3px 7px;border-radius:7px;">PROMO</span>' : ''}
       ${bsIds.has(item.id) ? '<span style="position:absolute;top:8px;right:8px;background:linear-gradient(135deg,#B45309,#D97706);color:#FFF;font-size:9px;font-weight:800;padding:3px 7px;border-radius:7px;letter-spacing:0.3px;box-shadow:0 2px 6px rgba(0,0,0,0.22);">★ BEST SELLER</span>' : ''}
       <img class="card-img" src="${item.img}" />
       <div class="card-body">
         <div class="card-title" style="margin-bottom:2px;">${item.name}</div>
         <div style="font-size:10px;color:var(--muted);margin-bottom:4px;">Terjual ${getSoldCount(item.name)}</div>
-        <div class="card-foot"><div>${getEffectivePrice(item) < item.price ? '<span style="font-size:10px;color:var(--muted);text-decoration:line-through;display:block;line-height:1.1;">' + rp(item.price) + '</span>' : ''}<span class="price">${rp(getEffectivePrice(item))}</span></div><button class="btn-add" aria-label="Tambah">${plusSvg}</button></div>
+        <div class="card-foot"><div>${(Number(item.promoPrice || 0) > 0 && Number(item.promoPrice) < Number(item.price || 0)) ? '<span style="font-size:10px;color:var(--muted);text-decoration:line-through;display:block;line-height:1.1;">' + rp(item.price) + '</span>' : ''}<span class="price">${rp(getEffectivePrice(item))}</span></div><button class="btn-add" aria-label="Tambah">${plusSvg}</button></div>
       </div>
     </div>`).join("");
 }
@@ -292,7 +322,7 @@ window.openItemSheet = (id, cardEl) => {
   if (item.noOpt) {
     const idx = cartItems.findIndex(c => c.id === item.id && c.variant === "Regular");
     if (idx > -1) cartItems[idx].qty += 1;
-    else cartItems.push({ id: item.id, name: item.name, price: getEffectivePrice(item), variant: "Regular", qty: 1 });
+    else cartItems.push({ id: item.id, name: item.name, price: getEffectivePrice(item, "Regular"), variant: "Regular", qty: 1 });
     updateCartUI();
     showToast("✓ " + item.name + " masuk keranjang");
     return;
@@ -375,7 +405,7 @@ window.commitDraftToCart = (id) => {
     const key = `${id}|${variant}`;
     const ex = cartItems.find(c => c.key === key);
     if (ex) ex.qty += qty;
-    else cartItems.push({ key, id, name: item.name, price: getEffectivePrice(item), variant, qty });
+    else cartItems.push({ key, id, name: item.name, price: getEffectivePrice(item, variant), variant, qty });
   });
   closeModal();
   updateCartUI(true);
@@ -2015,6 +2045,9 @@ window.openGearSub = (sub, title) => {
   document.getElementById("gearHomeGrid").style.display = "none";
   document.querySelectorAll(".gear-sub").forEach(s => s.style.display = "none");
   document.getElementById("gearSub-" + sub).style.display = "block";
+  if (sub === "promo" && typeof window.renderPriceAdjustment === "function") {
+    window.renderPriceAdjustment();
+  }
   document.getElementById("admHeaderTitle").textContent = title;
   document.getElementById("gearToggleBtn").innerHTML = svgBack;
 window.applyCartVoucher = () => {
@@ -2049,6 +2082,79 @@ window.removeProductPromo = async (id) => {
   await set(ref(db, "menus/" + id + "/promoPrice"), null);
   showToast("Harga promo dihapus");
 };
+
+function getAvailablePriceVariants(item) {
+  const custom = Array.isArray(item.customVars) ? item.customVars.filter(Boolean) : [];
+  if (item.noOpt) return ["Regular"];
+  const isSimple = item.cat === "Food" || item.cat === "Angkringan";
+  if (isSimple) return custom.length ? custom : ["Regular"];
+
+  const temps = ["Ice", "Hot"];
+  const sugars = ["Normal Sugar", "Less Sugar"];
+  const extras = custom.length ? custom : [""];
+  const out = [];
+  temps.forEach(t => sugars.forEach(s => extras.forEach(x => {
+    out.push([t + ", " + s, x].filter(Boolean).join(" • "));
+  })));
+  return out;
+}
+
+window.renderPriceAdjustment = () => {
+  const mode = document.getElementById("priceAdjMode");
+  const globalBox = document.getElementById("priceAdjGlobalBox");
+  const variantBox = document.getElementById("priceAdjVariantBox");
+  const globalInp = document.getElementById("priceAdjGlobalAmount");
+  if (!mode || !globalBox || !variantBox) return;
+
+  mode.value = PRICE_ADJ_CFG.mode;
+  globalBox.style.display = PRICE_ADJ_CFG.mode === "global" ? "block" : "none";
+  variantBox.style.display = PRICE_ADJ_CFG.mode === "variant" ? "block" : "none";
+  if (globalInp && document.activeElement !== globalInp) {
+    globalInp.textContent = PRICE_ADJ_CFG.globalAmount || "";
+  }
+
+  if (PRICE_ADJ_CFG.mode === "variant") {
+    variantBox.innerHTML = (MENU_ITEMS || []).filter(m => !m.isMeta).map(item => {
+      const rows = getAvailablePriceVariants(item).map(v => {
+        const key = item.id + "|" + v;
+        const amount = Number(PRICE_ADJ_CFG.perVariant[key]) || 0;
+        const safeKey = key.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
+        return '<div style="display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--line);">' +
+          '<div style="flex:1;min-width:0;font-size:11.5px;color:var(--ink);">' + v + '</div>' +
+          '<input class="price-adj-variant-input" data-price-key="' + safeKey + '" inputmode="numeric" type="number" min="0" value="' + amount + '" placeholder="Rp 0" style="width:105px;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);font-size:12px;" />' +
+          '</div>';
+      }).join("");
+      return '<div style="padding:9px 10px;margin-bottom:8px;border:1px solid var(--line);border-radius:10px;background:var(--bg);">' +
+        '<div style="font-size:12px;font-weight:700;color:var(--espresso);margin-bottom:5px;">' + item.name + '</div>' + rows + '</div>';
+    }).join("");
+  }
+};
+
+window.savePriceAdjustment = async () => {
+  const mode = document.getElementById("priceAdjMode")?.value === "variant" ? "variant" : "global";
+  const globalAmount = Math.max(0, Number(String(document.getElementById("priceAdjGlobalAmount")?.textContent || "").replace(/\D/g, "")) || 0);
+  const perVariant = { ...(PRICE_ADJ_CFG.perVariant || {}) };
+  if (mode === "variant") {
+    document.querySelectorAll(".price-adj-variant-input").forEach(inp => {
+      const key = inp.dataset.priceKey;
+      if (key) perVariant[key] = Math.max(0, Number(inp.value) || 0);
+    });
+  }
+
+  const cfg = { mode, globalAmount, perVariant };
+  try {
+    await set(ref(db, "settings/priceAdjustment"), cfg);
+    PRICE_ADJ_CFG = cfg;
+    if (typeof renderMenu === "function") renderMenu();
+    if (typeof renderPriceAdjustment === "function") renderPriceAdjustment();
+    showToast("Pengaturan kenaikan harga berhasil disimpan!");
+  } catch (err) {
+    console.error(err);
+    showToast("Gagal menyimpan kenaikan harga.");
+  }
+};
+
+
 window.saveGlobalPromoSettings = async () => {
   const cfg = {
     minActive: Boolean(document.getElementById("promoMinActive")?.checked),
