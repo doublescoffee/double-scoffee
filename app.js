@@ -2240,81 +2240,197 @@ window.renderBookkeeping = () => {
       : '<div style="font-size:11.5px;color:var(--muted);padding:8px 0;">Tidak ada riwayat transaksi yang cocok pada filter ini.</div>';
   }
 };
-window.executeBookCSVDownload = () => {
-  closeModal();
+window.executeBookCSVDownload = async () => {
   const list = getBookOrders();
   if (!list.length) return showToast("Belum ada data untuk diunduh");
-  let totUang = 0, totCash = 0, totQris = 0, totQtyAll = 0;
-  const catsOrder = typeof getAllCategories === "function" ? getAllCategories() : ["Coffee", "Non-Coffee", "Food", "Angkringan"];
-  const catMap = {};
-  catsOrder.forEach(c => { catMap[c] = { q: 0, a: 0, vars: {} }; });
-  list.forEach(o => {
-    const t = Number(o.total || 0);
-    totUang += t;
-    if (o.method === "QRIS") totQris += t; else totCash += t;
-    (o.items || []).forEach(it => {
-      const q = Number(it.qty || 0);
-      const lineAmt = Number(it.price || 0) * q;
-      totQtyAll += q;
-      const k = String(it.name || "").replace(" (Regular)", "");
-      const baseName = k.split(" (")[0].trim();
-      const found = MENU_ITEMS.find(m => m.name === baseName);
-      const cName = (found && catMap[found.cat]) ? found.cat : "Coffee";
-      catMap[cName].q += q;
-      catMap[cName].a += lineAmt;
-      if (!catMap[cName].vars[k]) catMap[cName].vars[k] = { q: 0, a: 0 };
-      catMap[cName].vars[k].q += q;
-      catMap[cName].vars[k].a += lineAmt;
+
+  try {
+    if (!window.XLSX) {
+      await new Promise((resolve, reject) => {
+        const script = document.createElement("script");
+        script.src = "./vendor/xlsx.bundle.js";
+        script.onload = resolve;
+        script.onerror = () => reject(new Error("Library Excel gagal dimuat"));
+        document.head.appendChild(script);
+      });
+    }
+
+    const X = window.XLSX;
+    if (!X) throw new Error("Library Excel belum tersedia");
+
+    let total = 0, cash = 0, qris = 0, qty = 0;
+    const cats = typeof getAllCategories === "function"
+      ? getAllCategories()
+      : ["Coffee", "Non-Coffee", "Food", "Angkringan"];
+
+    const catMap = Object.create(null);
+    cats.forEach(c => {
+      catMap[c] = { q: 0, a: 0, vars: Object.create(null) };
     });
-  });
-  const qRp = (n) => '"' + rp(n) + '"';
-  const esc = (v) => '"' + String(v || "").replace(/"/g, '""') + '"';
-  let csv = "\uFEFFsep=,\n";
-  csv += "LAPORAN PEMBUKUAN DOUBLE'S COFFEE\n";
-  csv += "Periode Laporan," + esc(activeBookPeriod.toUpperCase()) + "\n";
-  csv += "Waktu Unduh (WIB)," + esc(fmtWIB(new Date().toISOString(), true)) + "\n";
-  csv += "Total Transaksi Lunas," + esc(list.length + " Struk") + "\n";
-  csv += "Uang Masuk Cash / Tunai," + qRp(totCash) + "\n";
-  csv += "Uang Masuk QRIS," + qRp(totQris) + "\n";
-  csv += "GRAND TOTAL UANG MASUK," + qRp(totUang) + "\n\n";
 
-  csv += "1. REKAP UANG MASUK PER KATEGORI\n";
-  csv += "Kategori,Jumlah Terjual,Total Uang Masuk\n";
-  catsOrder.forEach(c => {
-    csv += esc(c) + "," + catMap[c].q + "," + qRp(catMap[c].a) + "\n";
-  });
-  csv += "TOTAL KATEGORI," + totQtyAll + "," + qRp(totUang) + "\n\n";
+    list.forEach(o => {
+      const t = Number(o.total || 0);
+      total += t;
+      if (o.method === "QRIS") qris += t;
+      else cash += t;
 
-  csv += "2. RINCIAN TERJUAL PER PRODUK & VARIAN\n";
-  csv += "Kategori,Produk & Varian,Jumlah Terjual,Total Uang\n";
-  catsOrder.forEach(c => {
-    Object.entries(catMap[c].vars).sort((a, b) => b[1].q - a[1].q).forEach(([k, v]) => {
-      csv += esc(c) + "," + esc(k) + "," + v.q + "," + qRp(v.a) + "\n";
+      (o.items || []).forEach(it => {
+        const q = Number(it.qty || 0);
+        const amount = Number(it.price || 0) * q;
+        qty += q;
+
+        const name = String(it.name || "").replace(" (Regular)", "");
+        const base = name.split(" (")[0].trim();
+        const found = MENU_ITEMS.find(m => m.name === base);
+        const cat = found && catMap[found.cat]
+          ? found.cat : (catMap.Coffee ? "Coffee" : cats[0]);
+
+        if (!cat) return;
+
+        const entry = catMap[cat];
+        entry.q += q;
+        entry.a += amount;
+
+        if (!entry.vars[name]) entry.vars[name] = { q: 0, a: 0 };
+        entry.vars[name].q += q;
+        entry.vars[name].a += amount;
+      });
     });
-  });
-  csv += "TOTAL SELURUH VARIAN,-," + totQtyAll + "," + qRp(totUang) + "\n\n";
 
-  csv += "3. RIWAYAT TRANSAKSI MASUK\n";
-  csv += "No,Kode Order,Waktu (WIB),Pemesan,Meja,Metode Bayar,Total Bayar\n";
-  const sortedList = [...list].sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0));
-  sortedList.forEach((o, idx) => {
-    const mLabel = o.method === "QRIS" ? "QRIS" : "Cash / Tunai";
-    csv += (idx + 1) + "," + esc("#" + o.orderId) + "," + esc(fmtWIB(o.createdAt, true)) + "," + esc(o.customerName || "Pelanggan") + "," + esc(o.table) + "," + esc(mLabel) + "," + qRp(o.total) + "\n";
-  });
-  csv += "GRAND TOTAL TRANSAKSI,,,,,," + qRp(totUang) + "\n";
+    const wb = X.utils.book_new();
+    const rupiah = '"Rp" #,##0';
 
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8;" }));
-  a.download = "Pembukuan-DoublesCoffee-" + activeBookPeriod + ".csv";
-  a.click();
-  try { const prev = JSON.parse(localStorage.getItem("dc_exported_ids") || "[]"); const merged = [...new Set([...prev, ...list.map(o => o.orderId)])]; localStorage.setItem("dc_exported_ids", JSON.stringify(merged)); } catch {}
-  showToast("✅ Laporan Excel (.CSV) rapi berhasil diunduh!");
+    const titleStyle = {
+      font: { bold: true, sz: 15, color: { rgb: "FFFFFF" } },
+      fill: { fgColor: { rgb: "493024" } },
+      alignment: { vertical: "center" }
+    };
+
+    const headerStyle = {
+      font: { bold: true, color: { rgb: "FFFFFF" } },
+      fill: { fgColor: { rgb: "80563D" } },
+      alignment: { vertical: "center", wrapText: true }
+    };
+
+    const totalStyle = {
+      font: { bold: true, color: { rgb: "234E32" } },
+      fill: { fgColor: { rgb: "DCEEDC" } },
+      border: { top: { style: "thin", color: { rgb: "78977C" } } }
+    };
+
+    function addSheet(name, title, headers, rows, widths, moneyCols) {
+      const data = [[title], headers, ...rows];
+      const ws = X.utils.aoa_to_sheet(data);
+      const last = headers.length - 1;
+
+      ws["!merges"] = [
+        { s: { r: 0, c: 0 }, e: { r: 0, c: last } }
+      ];
+      ws["!cols"] = widths.map(w => ({ wch: w }));
+      ws["!rows"] = [{ hpt: 28 }, { hpt: 24 }];
+
+      for (let r = 0; r < data.length; r++) {
+        for (let c = 0; c <= last; c++) {
+          const addr = X.utils.encode_cell({ r, c });
+          if (!ws[addr]) continue;
+
+          const cell = ws[addr];
+          const isTotal = r >= 2 && r === data.length - 1;
+          cell.s = r === 0 ? titleStyle
+            : r === 1 ? headerStyle
+            : isTotal ? totalStyle
+            : {
+                fill: { fgColor: { rgb: r % 2 ? "F7F2EC" : "FFFFFF" } },
+                alignment: { vertical: "center" }
+              };
+
+          if (r >= 2 && moneyCols.includes(c) && typeof cell.v === "number") {
+            cell.z = rupiah;
+          }
+        }
+      }
+
+      if (rows.length > 1) {
+        ws["!autofilter"] = {
+          ref: X.utils.encode_range({
+            s: { r: 1, c: 0 },
+            e: { r: data.length - 2, c: last }
+          })
+        };
+      }
+      X.utils.book_append_sheet(wb, ws, name);
+    }
+
+    addSheet("Ringkasan", "DOUBLE'S COFFEE - PEMBUKUAN",
+      ["Keterangan", "Nilai"], [
+        ["Periode", String(activeBookPeriod).toUpperCase()],
+        ["Waktu unduh (WIB)", fmtWIB(new Date().toISOString(), true)],
+        ["Transaksi lunas", list.length],
+        ["Jumlah terjual", qty],
+        ["Uang masuk Tunai", cash],
+        ["Uang masuk QRIS", qris],
+        ["GRAND TOTAL UANG MASUK", total]
+      ], [32, 30], [1]);
+
+    const catRows = cats.map(c => [c, catMap[c].q, catMap[c].a]);
+    catRows.push(["TOTAL KATEGORI", qty, total]);
+
+    addSheet("Rekap Kategori", "REKAP UANG MASUK PER KATEGORI",
+      ["Kategori", "Jumlah Terjual", "Total Uang Masuk"],
+      catRows, [25, 20, 26], [2]);
+
+    const productRows = [];
+    cats.forEach(c => {
+      Object.entries(catMap[c].vars)
+        .sort((a, b) => b[1].q - a[1].q)
+        .forEach(([name, v]) => productRows.push([c, name, v.q, v.a]));
+    });
+    productRows.push(["TOTAL SELURUH VARIAN", "", qty, total]);
+
+    addSheet("Produk dan Varian", "RINCIAN TERJUAL PER PRODUK & VARIAN",
+      ["Kategori", "Produk & Varian", "Jumlah Terjual", "Total Uang"],
+      productRows, [27, 40, 20, 25], [3]);
+
+    const sorted = [...list].sort((a, b) =>
+      new Date(b.createdAt || 0) - new Date(a.createdAt || 0)
+    );
+
+    const transRows = sorted.map((o, i) => [
+      i + 1,
+      "#" + (o.orderId || ""),
+      fmtWIB(o.createdAt, true),
+      o.customerName || "Pelanggan",
+      String(o.table ?? ""),
+      o.method === "QRIS" ? "QRIS" : "Cash / Tunai",
+      Number(o.total || 0)
+    ]);
+
+    transRows.push(["GRAND TOTAL TRANSAKSI", "", "", "", "", "", total]);
+
+    addSheet("Riwayat Transaksi", "RIWAYAT TRANSAKSI MASUK",
+      ["No", "Kode Order", "Waktu (WIB)", "Pemesan", "Meja", "Metode Bayar", "Total Bayar"],
+      transRows, [12, 24, 26, 28, 15, 20, 26], [6]);
+
+    const period = String(activeBookPeriod).replace(/[\\/:*?"<>|]/g, "-");
+    X.writeFile(wb, "Pembukuan-DoublesCoffee-" + period + ".xlsx");
+
+    try {
+      const prev = JSON.parse(localStorage.getItem("dc_exported_ids") || "[]");
+      const merged = [...new Set([...prev, ...list.map(o => o.orderId)])];
+      localStorage.setItem("dc_exported_ids", JSON.stringify(merged));
+    } catch {}
+
+    closeModal();
+    showToast("Laporan Excel (.xlsx) berhasil diunduh!");
+  } catch (err) {
+    showToast("Gagal mengunduh Excel: " + err.message);
+  }
 };
 window.downloadBookCSV = () => {
   const list = getBookOrders();
   if (!list.length) return showToast("Belum ada data transaksi pada periode ini");
   const tot = list.reduce((sum, o) => sum + Number(o.total || 0), 0);
-  const fName = "Pembukuan-DoublesCoffee-" + activeBookPeriod + ".csv";
+  const fName = "Pembukuan-DoublesCoffee-" + activeBookPeriod + ".xlsx";
   document.getElementById("sheetContent").innerHTML =
     '<div class="sheet-sticky-head"><div class="sheet-head" style="margin-bottom:0;"><h2 style="font-size:16px;">Download Laporan Excel</h2><button class="close-btn" onclick="closeModal()">✕</button></div></div>' +
     '<div class="sheet-scroll-body">' +
