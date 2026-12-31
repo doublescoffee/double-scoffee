@@ -1359,3 +1359,22 @@ html, body {
   grid-template-columns: 1.55fr 1fr !important;
   width: 100% !important;
 }
+
+/* === KOMPAK PRODUK & ISI KERANJANG LANDSCAPE === */
+.pos-compact-grid { grid-template-columns: repeat(auto-fill, minmax(105px, 1fr)) !important; gap: 6px !important; }
+.pos-compact-grid .card { padding: 6px !important; border-radius: 10px !important; }
+.pos-compact-grid .card img, .pos-compact-grid .card-img-wrap { height: 56px !important; border-radius: 7px !important; }
+.pos-compact-grid .card h3 { font-size: 11px !important; margin: 4px 0 1px !important; }
+.pos-compact-grid .card small, .pos-compact-grid .sold-tag { font-size: 9px !important; }
+.pos-compact-grid .price { font-size: 10.5px !important; }
+.pos-compact-grid .add-btn, .pos-compact-grid button { width: 24px !important; height: 24px !important; font-size: 13px !important; }
+
+.live-cart-inner { font-size: 11.5px !important; }
+.live-cart-inner h2, .live-cart-inner h3 { font-size: 13.5px !important; margin: 0 0 4px !important; }
+.live-cart-inner .order-row { padding: 5px 0 !important; font-size: 11.5px !important; }
+.live-cart-inner .opt-label { font-size: 10px !important; margin: 6px 0 3px !important; }
+.live-cart-inner .note-input, .live-cart-inner .ce-input { min-height: 30px !important; height: 30px !important; padding: 5px 9px !important; font-size: 11.5px !important; border-radius: 8px !important; }
+.live-cart-inner .pay-opt, .live-cart-inner .chip-btn, .live-cart-inner .var-opt { padding: 6px 8px !important; font-size: 11px !important; border-radius: 8px !important; }
+.live-cart-inner .qty-box { height: 24px !important; padding: 0 6px !important; gap: 6px !important; font-size: 11px !important; }
+.live-cart-inner .btn-primary { padding: 8px 10px !important; font-size: 11.5px !important; margin-top: 6px !important; border-radius: 10px !important; }
+.live-cart-inner .verify-box { padding: 7px 9px !important; margin-top: 6px !important; border-radius: 10px !important; }
