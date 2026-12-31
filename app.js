@@ -4177,3 +4177,38 @@ setTimeout(() => {
   const b = document.getElementById("topCashierBadge");
   if (h && b && h.textContent.trim()) b.textContent = "Kasir: " + h.textContent.trim();
 }, 150);
+
+
+/* === TOMBOL X PENGATURAN LANGSUNG KEMBALI KE HALAMAN UTAMA KASIR === */
+window.closeFloat = (id) => {
+  if (id === "adminFloat") {
+    if (typeof gearState !== "undefined" && gearState === "sub") {
+      gearState = "home";
+      document.querySelectorAll(".gear-sub").forEach(s => s.style.display = "none");
+      const hg = document.getElementById("gearHomeGrid");
+      if (hg) hg.style.display = "grid";
+      const tt = document.getElementById("admHeaderTitle");
+      if (tt) tt.textContent = "Pengaturan";
+      return;
+    }
+    gearState = "closed";
+    const adm = document.getElementById("adminFloat");
+    if (adm) {
+      adm.classList.remove("open");
+      adm.style.display = "none";
+    }
+    const h = document.getElementById("dcCashierHeaderName");
+    const b = document.getElementById("topCashierBadge");
+    if (h && b && h.textContent.trim()) b.textContent = "Kasir: " + h.textContent.trim();
+    return;
+  }
+  const el = document.getElementById(id);
+  if (el) { el.classList.remove("open"); el.style.display = "none"; }
+};
+
+const _origOpenFS = window.openFullscreenSettings;
+window.openFullscreenSettings = () => {
+  const adm = document.getElementById("adminFloat");
+  if (adm) adm.style.display = "flex";
+  if (typeof _origOpenFS === "function") _origOpenFS();
+};
