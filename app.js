@@ -4168,3 +4168,12 @@ window.selectPayMethod = (m, el) => {
   const rS = cartItems.reduce((s, c) => s + c.price * c.qty, 0);
   renderInlineQris(Math.max(0, rS - calcCartPromo(rS).disc));
 };
+
+
+/* === LANGSUNG RENDER LIVE KERANJANG SAAT MODULE SIAP === */
+setTimeout(() => {
+  if (typeof openCheckout === "function") openCheckout();
+  const h = document.getElementById("dcCashierHeaderName");
+  const b = document.getElementById("topCashierBadge");
+  if (h && b && h.textContent.trim()) b.textContent = "Kasir: " + h.textContent.trim();
+}, 150);

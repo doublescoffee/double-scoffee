@@ -1245,3 +1245,31 @@ html, body {
 .live-cart-inner .qty-box { height: 24px !important; padding: 0 6px !important; gap: 6px !important; font-size: 11px !important; }
 .live-cart-inner .btn-primary { padding: 8px 10px !important; font-size: 11.5px !important; margin-top: 6px !important; border-radius: 10px !important; }
 .live-cart-inner .verify-box { padding: 7px 9px !important; margin-top: 6px !important; border-radius: 10px !important; }
+
+
+/* === MODAL VARIAN & SEMBUNYIKAN TOMBOL LAMA === */
+#reopenAdminBtn, .float-pill-reopen, #cartBar, .cart-bar {
+  display: none !important;
+}
+#checkoutModal.modal {
+  display: none;
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 950 !important;
+  background: rgba(20, 10, 5, 0.45) !important;
+  align-items: center !important;
+  justify-content: center !important;
+  padding: 16px !important;
+}
+#checkoutModal.modal.open {
+  display: flex !important;
+}
+#checkoutModal .sheet {
+  width: 100% !important;
+  max-width: 380px !important;
+  max-height: 85vh !important;
+  background: var(--surface) !important;
+  border-radius: 18px !important;
+  padding: 14px !important;
+  overflow-y: auto !important;
+}
