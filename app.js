@@ -1442,14 +1442,7 @@ window.openFullscreenSettings = () => {
   if (mainV) mainV.style.display = "none";
   if (gearV) {
     gearV.style.display = "block";
-    if (!document.getElementById("gearCreditFooter")) {
-      const ft = document.createElement("div");
-      ft.id = "gearCreditFooter";
-      ft.style.cssText = "text-align:center;padding:18px 8px 10px;font-size:9.5px;font-weight:600;color:var(--roast);";
-      ft.textContent = "-Created by G & Designed by M.A.Y- • © 2027";
-      gearV.appendChild(ft);
     }
-  }
   const homeG = document.getElementById("gearHomeGrid");
   if (homeG) homeG.style.display = "grid";
   document.querySelectorAll(".gear-sub").forEach(s => s.style.display = "none");
@@ -3975,7 +3968,7 @@ window.addEventListener("DOMContentLoaded", () => {
     if (typeof openCheckout === "function") openCheckout();
     const h = document.getElementById("dcCashierHeaderName");
     const b = document.getElementById("topCashierBadge");
-    if (h && b && h.textContent.trim()) b.textContent = "Kasir: " + h.textContent.trim();
+    if (h && b && h.textContent.trim()) b.textContent = h.textContent.trim();
   }, 350);
 });
 
@@ -4175,7 +4168,7 @@ setTimeout(() => {
   if (typeof openCheckout === "function") openCheckout();
   const h = document.getElementById("dcCashierHeaderName");
   const b = document.getElementById("topCashierBadge");
-  if (h && b && h.textContent.trim()) b.textContent = "Kasir: " + h.textContent.trim();
+  if (h && b && h.textContent.trim()) b.textContent = h.textContent.trim();
 }, 150);
 
 
@@ -4199,7 +4192,7 @@ window.closeFloat = (id) => {
     }
     const h = document.getElementById("dcCashierHeaderName");
     const b = document.getElementById("topCashierBadge");
-    if (h && b && h.textContent.trim()) b.textContent = "Kasir: " + h.textContent.trim();
+    if (h && b && h.textContent.trim()) b.textContent = h.textContent.trim();
     return;
   }
   const el = document.getElementById(id);
@@ -4212,3 +4205,25 @@ window.openFullscreenSettings = () => {
   if (adm) adm.style.display = "flex";
   if (typeof _origOpenFS === "function") _origOpenFS();
 };
+
+window.openCheckout = () => {
+  const box = document.getElementById("sheetContent");
+  if (!box) return;
+  if (window.activePosOrder) {
+    const o = window.activePosOrder;
+    box.innerHTML = `<div class="sheet-sticky-head"><div class="sheet-head" style="margin-bottom:0;display:flex;justify-content:space-between;align-items:center;"><h2>Keranjang & Detail</h2><button type="button" onclick="toggleCartHistoryDrawer()" style="padding:4px 10px;border-radius:999px;border:1px solid var(--espresso);background:var(--bg);color:var(--espresso);font-size:11px;font-weight:700;cursor:pointer;">Riwayat</button></div></div><div id="cartHistoryView" style="display:none;margin:6px 0;padding:8px;border:1px solid var(--line);border-radius:10px;background:var(--bg);"></div><div class="verify-box" style="margin-top:6px;"><div style="font-weight:700;font-size:13px;">${o.customerName} • ${o.table}</div><div style="font-size:11px;color:var(--muted);margin-bottom:6px;">${o.orderId} • ${o.method} • <strong>${rp(o.total)}</strong></div>${o.items.map(i=>`<div style="font-size:11.5px;">${i.qty}x ${i.name}</div>`).join("")}</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px;"><button type="button" class="btn-primary" style="background:var(--surface);color:var(--espresso);border:1.5px solid var(--espresso);margin-top:0;" onclick="printKitchenReceipt('${o.orderId}')">Cetak Dapur</button><button type="button" class="btn-primary" style="margin-top:0;" onclick="finishAndPrintReceipt()">Cetak Struk &amp; Selesai</button></div><button type="button" onclick="window.activePosOrder=null;openCheckout();" style="width:100%;margin-top:6px;padding:6px;background:none;border:none;color:var(--muted);font-size:11px;cursor:pointer;">← Edit Pesanan</button>`;
+    return;
+  }
+  if (!cartItems.length) {
+    box.innerHTML = `<div class="sheet-sticky-head"><div class="sheet-head" style="margin-bottom:0;display:flex;justify-content:space-between;align-items:center;"><h2>Keranjang Pesanan</h2><button type="button" onclick="toggleCartHistoryDrawer()" style="padding:4px 10px;border-radius:999px;border:1px solid var(--espresso);background:var(--bg);color:var(--espresso);font-size:11px;font-weight:700;cursor:pointer;">Riwayat</button></div></div><div id="cartHistoryView" style="display:none;margin:6px 0;padding:8px;border:1px solid var(--line);border-radius:10px;background:var(--bg);"></div><div style="text-align:center;padding:24px 10px;color:var(--muted);font-size:12px;">Keranjang masih kosong.<br/>Klik produk di sebelah kiri untuk menambahkan pesanan.</div>`;
+    return;
+  }
+  const rawSub = cartItems.reduce((s, c) => s + c.price * c.qty, 0);
+  const sub = Math.max(0, rawSub - calcCartPromo(rawSub).disc);
+  const rows = cartItems.map((c, idx) => `<div class="order-row" style="align-items:center;"><div style="flex:1;padding-right:6px;"><strong>${c.name}</strong> <span class="var-pill">${c.variant}</span><div style="font-size:10.5px;color:var(--muted);">${rp(c.price)} × ${c.qty} = <strong>${rp(c.price * c.qty)}</strong></div></div><div class="qty-box"><button type="button" onclick="modCartIdx(${idx},-1)">−</button><span>${c.qty}</span><button type="button" onclick="modCartIdx(${idx},1)">+</button></div></div>`).join("");
+  const tblVal = selectedTable && selectedTable !== "Meja 01" ? selectedTable : "";
+  box.innerHTML = `<div class="sheet-sticky-head"><div class="sheet-head" style="margin-bottom:0;display:flex;justify-content:space-between;align-items:center;"><h2>Keranjang & Detail</h2><button type="button" onclick="toggleCartHistoryDrawer()" style="padding:4px 10px;border-radius:999px;border:1px solid var(--espresso);background:var(--bg);color:var(--espresso);font-size:11px;font-weight:700;cursor:pointer;">Riwayat</button></div></div><div id="cartHistoryView" style="display:none;margin:6px 0;padding:8px;border:1px solid var(--line);border-radius:10px;background:var(--bg);"></div>${rows}<div class="order-row" style="border:none;font-size:13.5px;margin-top:4px;"><span>Total Bayar</span><strong>${rp(sub)}</strong></div><span class="opt-label">Nama Pemesan</span><div id="custNameInp" contenteditable="true" role="textbox" class="note-input ce-input" data-placeholder="Nama pemesan...">${custName}</div><span class="opt-label">Nomor Meja</span><div id="custTableInp" contenteditable="true" inputmode="numeric" role="textbox" class="note-input ce-input" data-placeholder="Nomor meja (misal: 01)...">${tblVal}</div><span class="opt-label">Catatan (Opsional)</span><div id="custNoteInp" contenteditable="true" role="textbox" class="note-input ce-input" data-placeholder="Catatan tambahan...">${custNote}</div><span class="opt-label">Metode Pembayaran</span><div class="pay-methods" style="margin-top:4px;"><div class="pay-opt ${payMethod==='QRIS'?'selected':''}" onclick="selectPayMethod('QRIS',this)">QRIS</div><div class="pay-opt ${payMethod==='TUNAI'?'selected':''}" onclick="selectPayMethod('TUNAI',this)">Cash / Tunai</div></div><div id="inlineQrisBox" class="verify-box" style="display:${payMethod==='QRIS'?'block':'none'};text-align:center;"><div style="font-size:11px;font-weight:700;margin-bottom:5px;">Scan QRIS Pembayaran</div><div id="inlineQrCanvas" style="display:flex;justify-content:center;"></div></div><div id="cashCalcBox" class="verify-box" style="display:${payMethod==='TUNAI'?'block':'none'};"><div id="cashQuickRow" class="chip-row" style="margin-bottom:6px;">${buildSmartCashChips(sub,window.cashReceivedAmt)}</div><div id="cashPaidInp" contenteditable="true" inputmode="numeric" role="textbox" class="note-input ce-input" data-placeholder="Nominal uang diterima..." oninput="updateCashChange(${sub})">${window.cashReceivedAmt||""}</div><div id="cashChangeInfo" style="margin-top:5px;font-size:11.5px;font-weight:700;"></div></div><button type="button" class="btn-primary" onclick="lockOrderForPrint()">Pesan Sekarang</button>`;
+  if (payMethod === "QRIS") renderInlineQris(sub);
+  if (payMethod === "TUNAI") updateCashChange(sub);
+};
+window.openCheckout();
