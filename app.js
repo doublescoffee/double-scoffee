@@ -4443,3 +4443,47 @@ window.openBuyerReceipt = (orderId) => {
     });
   }
 };
+
+/* === 1. FIX STRUK DIGITAL: HAPUS DASHBOARD KASIR & TOMBOL KEMBALI KE KERANJANG === */
+window.openBuyerReceipt = (orderId) => {
+  const o = (allOrdersCache || []).find(x => x.orderId === orderId) || (window.activePosOrder?.orderId === orderId ? window.activePosOrder : null);
+  if (!o) return showToast("Data struk tidak ditemukan");
+  if (typeof renderBuyerReceipt === "function") renderBuyerReceipt(o, false);
+  const cm = document.getElementById("checkoutModal");
+  if (cm) cm.classList.remove("open");
+  const box = document.getElementById("sheetContent");
+  if (box) {
+    box.querySelectorAll("button").forEach(btn => {
+      const oc = btn.getAttribute("onclick") || "";
+      const tx = (btn.textContent || "").trim();
+      if (oc.includes("jumpToAdminFromCart") || tx.includes("Dashboard Kasir")) btn.remove();
+      else if (oc.includes("closeModal") || tx === "Kembali" || tx === "✕") btn.setAttribute("onclick", "window.openCheckout()");
+    });
+  }
+};
+
+/* === 2. PESANAN BARU OTOMATIS BUKA KERANJANG BARU (TIDAK TERTUTUP ORDER LAMA) === */
+const _origUpdateCartForNewOrder = window.updateCartUI;
+window.updateCartUI = (animate = false) => {
+  if (window.activePosOrder && cartItems.length > 0) {
+    window.activePosOrder = null;
+    try { localStorage.removeItem("dc_active_pos_order"); } catch(e) {}
+  }
+  if (typeof window.openCheckout === "function" && !window._renderingLiveCart) {
+    window._renderingLiveCart = true;
+    try { window.openCheckout(); } finally { window._renderingLiveCart = false; }
+  }
+};
+
+/* === 3. FIX KETIK 1 HURUF RESET DI APK MEDIAN (ANTI RE-RENDER SAAT MENGETIK) === */
+document.addEventListener("focusin", (e) => {
+  if (e.target && e.target.isContentEditable) window._isTypingPos = true;
+});
+document.addEventListener("focusout", (e) => {
+  if (e.target && e.target.isContentEditable) setTimeout(() => { window._isTypingPos = false; }, 250);
+});
+const _safeOpenCheckout = window.openCheckout;
+window.openCheckout = () => {
+  if (window._isTypingPos) return;
+  _safeOpenCheckout();
+};
