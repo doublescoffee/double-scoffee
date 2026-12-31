@@ -1329,3 +1329,15 @@ html, body {
 .pos-right-col { background: var(--surface); border: 1.5px solid var(--espresso); border-radius: 16px; padding: 12px; position: sticky; top: 8px; max-height: calc(100vh - 76px); overflow-y: auto; }
 .live-cart-inner .sheet-sticky-head { position: static !important; padding: 0 0 8px 0 !important; border-bottom: 1px solid var(--line); margin-bottom: 8px; }
 .live-cart-inner .close-btn { display: none !important; }
+
+
+/* === HAPUS IKON GERIGI DOBEL DI KIRI HEADER === */
+.topbar button[onclick*="openAdminFloat"],
+.topbar button[onclick*="toggleGearPage"],
+.topbar .gear-btn,
+.topbar .admin-gear-btn {
+  display: none !important;
+}
+#menuDrawerBtn {
+  display: flex !important;
+}
