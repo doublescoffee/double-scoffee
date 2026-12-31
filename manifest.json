@@ -4,8 +4,8 @@
   "description": "Pemesanan & Kasir Digital Double's Coffee",
   "start_url": "./index.html",
   "scope": "./",
-  "display": "standalone",
-  "orientation": "portrait",
+  "display": "fullscreen",
+  "orientation": "landscape",
   "background_color": "#F7F4EF",
   "theme_color": "#F7F4EF",
   "icons": [

@@ -1315,3 +1315,29 @@ html, body { height: 100vh !important; overflow: hidden !important; }
 #gearHomeGrid.gear-menu-grid { grid-template-columns: repeat(4, 1fr) !important; gap: 10px !important; padding: 6px 0 !important; }
 #gearHomeGrid .gear-card, #gearHomeGrid > button, #gearHomeGrid > div { padding: 14px 10px !important; border-radius: 14px !important; min-height: 82px !important; }
 #gearHomeGrid .gear-ico { width: 34px !important; height: 34px !important; margin-bottom: 6px !important; }
+
+/* === PROPORSIONAL PIN & LOADING DI MODE LANDSCAPE === */
+@media (orientation: landscape) {
+  #pinFloat .ios-lockscreen {
+    max-width: 560px !important;
+    width: 92vw !important;
+    height: 100vh !important;
+    max-height: 100vh !important;
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 28px !important;
+    padding: 10px 20px !important;
+  }
+  #pinFloat .ios-lockscreen > div:first-child { margin-top: 0 !important; text-align: center !important; }
+  #pinFloat .brand-logo { width: 48px !important; height: 48px !important; margin-bottom: 6px !important; }
+  #pinFloat .ios-dots { margin: 10px auto 0 !important; }
+  #pinFloat .ios-pad { gap: 8px 14px !important; max-width: 220px !important; margin: 0 !important; }
+  #pinFloat .ios-key { width: 52px !important; height: 52px !important; }
+  #pinFloat .ios-key .num { font-size: 20px !important; line-height: 1 !important; }
+  #pinFloat .ios-key .sub { font-size: 7px !important; }
+  #ssLoader img, #studioLoader img { width: 56px !important; height: 56px !important; }
+  #ssLoader h1, #studioLoader h1, #studioLoader h2 { font-size: 18px !important; }
+  #studioLoader .st-bar-bg { width: 180px !important; }
+}
