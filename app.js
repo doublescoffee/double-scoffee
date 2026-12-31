@@ -4227,3 +4227,18 @@ window.openCheckout = () => {
   if (payMethod === "TUNAI") updateCashChange(sub);
 };
 window.openCheckout();
+
+/* === FIX KLIK CASH / TUNAI DI KERANJANG === */
+window.selectPayMethod = (m, el) => {
+  payMethod = m;
+  document.querySelectorAll(".pay-opt").forEach(o => o.classList.remove("selected"));
+  if (el) el.classList.add("selected");
+  const cBox = document.getElementById("cashCalcBox");
+  const qBox = document.getElementById("inlineQrisBox");
+  const rS = cartItems.reduce((s, c) => s + c.price * c.qty, 0);
+  const sub = Math.max(0, rS - calcCartPromo(rS).disc);
+  if (cBox) cBox.style.display = m === "TUNAI" ? "block" : "none";
+  if (qBox) qBox.style.display = m === "QRIS" ? "block" : "none";
+  if (m === "TUNAI" && typeof updateCashChange === "function") updateCashChange(sub);
+  if (m === "QRIS" && typeof renderInlineQris === "function") renderInlineQris(sub);
+};
