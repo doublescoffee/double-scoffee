@@ -4314,3 +4314,39 @@ window.openCheckout = () => {
     <button type="button" onclick="window.activePosOrder=null;openCheckout();" style="width:100%;margin-top:6px;padding:5px;background:none;border:none;color:var(--muted);font-size:11px;cursor:pointer;">← Edit Pesanan</button>`;
   }
 };
+
+/* === RIWAYAT DI BAWAH KERANJANG (10 ORDER HARI INI & AUTO RESET HARIAN) === */
+window.getTodayWibKey = () => new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Jakarta" });
+
+window.buildBottomCartHistoryHtml = () => {
+  const todayKey = window.getTodayWibKey();
+  const list = (typeof allOrdersCache !== "undefined" ? allOrdersCache : [])
+    .filter(o => o && o.status === "SELESAI" && String(o.createdAt || "").startsWith(todayKey))
+    .slice(0, 10);
+  return `<div style="margin-top:12px;padding-top:10px;border-top:1px dashed var(--line);">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+      <strong style="font-size:11.5px;color:var(--espresso);">Riwayat Selesai Hari Ini (${list.length}/10)</strong>
+      <span style="font-size:9.5px;color:var(--muted);">Reset otomatis tiap hari</span>
+    </div>` +
+    (list.length ? list.map(o => `<div style="padding:7px 8px;background:var(--bg);border:1px solid var(--line);border-radius:10px;margin-bottom:6px;font-size:11px;">
+      <div style="display:flex;justify-content:space-between;font-weight:700;"><span>${o.customerName} (${o.table})</span><span>${rp(o.total)}</span></div>
+      <div style="color:var(--muted);font-size:10px;margin:2px 0 6px;">${o.orderId} • ${o.method}</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:4px;">
+        <button type="button" class="obtn obtn-out" style="padding:5px 4px;font-size:10px;" onclick="openBuyerReceipt('${o.orderId}')">Struk Digital</button>
+        <button type="button" class="obtn obtn-out" style="padding:5px 4px;font-size:10px;" onclick="printKitchenReceipt('${o.orderId}')">Dapur</button>
+        <button type="button" class="obtn obtn-green" style="padding:5px 4px;font-size:10px;" onclick="printReceiptClean('${o.orderId}')">Cetak Struk</button>
+      </div></div>`).join("") : `<div style="font-size:11px;color:var(--muted);padding:4px 0;">Belum ada pesanan selesai hari ini.</div>`) + `</div>`;
+};
+
+const _baseOpenCheckout = window.openCheckout;
+window.openCheckout = () => {
+  _baseOpenCheckout();
+  const box = document.getElementById("sheetContent");
+  if (!box) return;
+  const topHistBtn = box.querySelector("button[onclick*='toggleCartHistoryDrawer']");
+  if (topHistBtn) topHistBtn.remove();
+  const oldDrawer = document.getElementById("cartHistoryView");
+  if (oldDrawer) oldDrawer.remove();
+  box.insertAdjacentHTML("beforeend", window.buildBottomCartHistoryHtml());
+};
+window.openCheckout();
