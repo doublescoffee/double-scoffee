@@ -3340,6 +3340,7 @@ window.pressPin = (d) => {
       if (typeof window.runDualIntroLoader === "function") {
         window.runDualIntroLoader(() => {
           document.documentElement.classList.remove("is-admin-boot");
+          document.documentElement.classList.add("pos-landscape-active");
           document.getElementById("pinFloat").classList.remove("open");
           document.getElementById("adminFloat").classList.remove("open");
           playWelcomeSound(); showToast("Selamat datang, Kasir Double's Coffee");
