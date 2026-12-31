@@ -1329,25 +1329,3 @@ html, body {
 .pos-right-col { background: var(--surface); border: 1.5px solid var(--espresso); border-radius: 16px; padding: 12px; position: sticky; top: 8px; max-height: calc(100vh - 76px); overflow-y: auto; }
 .live-cart-inner .sheet-sticky-head { position: static !important; padding: 0 0 8px 0 !important; border-bottom: 1px solid var(--line); margin-bottom: 8px; }
 .live-cart-inner .close-btn { display: none !important; }
-
-
-/* === FORCE FULLSCREEN LANDSCAPE AFTER LOADING === */
-html.pos-landscape-active body {
-  margin: 0 !important;
-  padding: 0 !important;
-  overflow-x: hidden !important;
-}
-@media screen and (orientation: portrait) {
-  html.pos-landscape-active body {
-    position: fixed !important;
-    top: 0 !important;
-    left: 100vw !important;
-    width: 100vh !important;
-    height: 100vw !important;
-    transform: rotate(90deg) !important;
-    transform-origin: top left !important;
-    overflow-y: auto !important;
-    overflow-x: hidden !important;
-    background: var(--bg) !important;
-  }
-}
