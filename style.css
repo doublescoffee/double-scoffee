@@ -1280,3 +1280,22 @@ html, body {
 .pos-compact-grid .card-body { display: flex !important; flex-direction: column !important; flex: 1 !important; padding: 5px 2px 2px !important; }
 .pos-compact-grid .card h3, .pos-compact-grid .card-title { font-size: 11px !important; line-height: 1.25 !important; height: 2.5em !important; overflow: hidden !important; display: -webkit-box !important; -webkit-line-clamp: 2 !important; -webkit-box-orient: vertical !important; margin: 0 0 2px !important; }
 .pos-compact-grid .card-foot { margin-top: auto !important; padding-top: 4px !important; display: flex !important; align-items: center !important; justify-content: space-between !important; }
+
+/* === SCROLL TERPISAH & FULL TINGGI SAMPAI BAWAH === */
+html, body { height: 100vh !important; overflow: hidden !important; }
+#posWorkspace.pos-workspace {
+  height: calc(100vh - 58px) !important;
+  min-height: 0 !important;
+  padding: 8px 10px !important;
+  align-items: stretch !important;
+  overflow: hidden !important;
+}
+.pos-left-col, .pos-right-col {
+  height: 100% !important;
+  max-height: 100% !important;
+  position: static !important;
+  overflow-y: auto !important;
+  box-sizing: border-box !important;
+}
+.pos-compact-grid .card-title { height: 2.5em !important; line-height: 1.25 !important; overflow: hidden !important; }
+#mainFrontFooter { display: none !important; }
