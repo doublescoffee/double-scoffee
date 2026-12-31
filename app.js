@@ -4242,3 +4242,17 @@ window.selectPayMethod = (m, el) => {
   if (m === "TUNAI" && typeof updateCashChange === "function") updateCashChange(sub);
   if (m === "QRIS" && typeof renderInlineQris === "function") renderInlineQris(sub);
 };
+
+
+/* === IMMERSIVE FULLSCREEN SEMBUNYIKAN BILAH BATERAI === */
+window.enterImmersivePOS = () => {
+  const el = document.documentElement;
+  if (!document.fullscreenElement && el.requestFullscreen) {
+    el.requestFullscreen({ navigationUI: "hide" }).catch(() => {});
+  }
+};
+document.addEventListener("pointerdown", () => {
+  if (sessionStorage.getItem("dc_unlocked") === "1" && !document.fullscreenElement) {
+    window.enterImmersivePOS();
+  }
+}, { passive: true });
