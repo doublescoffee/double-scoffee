@@ -1341,3 +1341,21 @@ html, body {
 #menuDrawerBtn {
   display: flex !important;
 }
+
+
+/* === FULL WIDTH 100% LAYAR LANDSCAPE === */
+html, body {
+  width: 100% !important;
+  max-width: 100% !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+.topbar, #posWorkspace, #mainFrontFooter {
+  width: 100% !important;
+  max-width: 100% !important;
+  box-sizing: border-box !important;
+}
+.pos-workspace {
+  grid-template-columns: 1.55fr 1fr !important;
+  width: 100% !important;
+}
