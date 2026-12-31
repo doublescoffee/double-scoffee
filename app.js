@@ -412,6 +412,12 @@ window.commitDraftToCart = (id) => {
 };
 
 function updateCartUI(animate = false) {
+  if (typeof openCheckout === "function" && !window._renderingLiveCart) {
+    window._renderingLiveCart = true;
+    try { openCheckout(); } finally { window._renderingLiveCart = false; }
+  }
+  return;
+
   const totalQty = cartItems.reduce((s, c) => s + c.qty, 0);
   const totalPrice = cartItems.reduce((s, c) => s + c.price * c.qty, 0);
   const badge = document.getElementById("topCartBadge");
@@ -434,6 +440,8 @@ document.querySelectorAll(".cat-btn").forEach(b => b.addEventListener("click", (
   b.classList.add("active"); activeCat = b.dataset.cat; renderMenu();
 }));
 function showSheetModal(isRight = false) {
+  const _cm = document.getElementById("checkoutModal"); if (_cm) _cm.classList.remove("open"); return;
+
   const m = document.getElementById("checkoutModal");
   m.classList.toggle("drawer-right", isRight);
   m.classList.add("open");
@@ -1423,7 +1431,35 @@ window.showToast = (msg) => {
   window._tTimer = setTimeout(() => t.classList.remove("show"), 2600);
 };
 
-window.isAdmUrl = () => location.hash === "#admin" || location.search.includes("admin");
+
+window.openFullscreenSettings = () => {
+  const adm = document.getElementById("adminFloat");
+  if (!adm) return;
+  adm.classList.add("open");
+  gearState = "home";
+  const mainV = document.getElementById("kasirMainView");
+  const gearV = document.getElementById("kasirGearView");
+  if (mainV) mainV.style.display = "none";
+  if (gearV) {
+    gearV.style.display = "block";
+    if (!document.getElementById("gearCreditFooter")) {
+      const ft = document.createElement("div");
+      ft.id = "gearCreditFooter";
+      ft.style.cssText = "text-align:center;padding:18px 8px 10px;font-size:9.5px;font-weight:600;color:var(--roast);";
+      ft.textContent = "-Created by G & Designed by M.A.Y- • © 2027";
+      gearV.appendChild(ft);
+    }
+  }
+  const homeG = document.getElementById("gearHomeGrid");
+  if (homeG) homeG.style.display = "grid";
+  document.querySelectorAll(".gear-sub").forEach(s => s.style.display = "none");
+  const titleEl = document.getElementById("admHeaderTitle");
+  if (titleEl) titleEl.textContent = "Pengaturan";
+  const gBtn = document.getElementById("gearToggleBtn");
+  if (gBtn) gBtn.style.display = "none";
+};
+
+window.isAdmUrl = () => true;
 window.returnToCartModal = false;
 window.jumpToAdminFromCart = () => {
   window.returnToCartModal = true;
@@ -3300,16 +3336,18 @@ window.pressPin = (d) => {
     if (enteredPin === CURRENT_PIN) {
       localStorage.removeItem("dc_pin_fails"); localStorage.removeItem("dc_pin_lock_until");
       sessionStorage.setItem("dc_unlocked", "1");
+      try { if (screen.orientation && screen.orientation.lock) screen.orientation.lock("landscape").catch(()=>{}); } catch(e) {}
       if (typeof window.runDualIntroLoader === "function") {
         window.runDualIntroLoader(() => {
           document.documentElement.classList.remove("is-admin-boot");
           document.getElementById("pinFloat").classList.remove("open");
-          document.getElementById("adminFloat").classList.add("open");
+          document.getElementById("adminFloat").classList.remove("open");
           playWelcomeSound(); showToast("Selamat datang, Kasir Double's Coffee");
         });
       } else {
+        document.documentElement.classList.remove("is-admin-boot");
         document.getElementById("pinFloat").classList.remove("open");
-        document.getElementById("adminFloat").classList.add("open");
+        document.getElementById("adminFloat").classList.remove("open");
         playWelcomeSound(); showToast("Selamat datang, Kasir Double's Coffee");
       }
     } else {
@@ -3606,8 +3644,8 @@ onValue(ref(db, "orders"), (snap) => {
   renderBookkeeping();
 }});
 
-window.addEventListener("hashchange", () => { if (isAdmUrl()) openAdminFloat(); });
-if (isAdmUrl()) openAdminFloat();
+// kasir-only: tidak auto-buka panel admin saat hashchange
+// kasir-only: mulai di layout 2 element POS
 renderMenu();
 
 const APP_VER = "231";
@@ -3915,3 +3953,217 @@ window.applyDcPrinterSettings = () => {
 };
 
 window.applyDcPrinterSettings();
+
+// === KASIR-ONLY LANDSCAPE INIT ===
+(function () {
+  function initLandscapePos() {
+    const isLand = window.matchMedia && window.matchMedia("(orientation: landscape) and (min-width: 600px)").matches;
+    if (isLand && typeof window.openCheckout === "function") {
+      try { window.openCheckout(); } catch (e) {}
+    }
+    const reopen = document.getElementById("reopenAdminBtn");
+    if (reopen) reopen.style.display = "inline-flex";
+  }
+  window.addEventListener("load", () => setTimeout(initLandscapePos, 300));
+  window.addEventListener("resize", () => setTimeout(initLandscapePos, 150));
+})();
+
+
+window.addEventListener("DOMContentLoaded", () => {
+  setTimeout(() => {
+    if (typeof openCheckout === "function") openCheckout();
+    const h = document.getElementById("dcCashierHeaderName");
+    const b = document.getElementById("topCashierBadge");
+    if (h && b && h.textContent.trim()) b.textContent = "Kasir: " + h.textContent.trim();
+  }, 350);
+});
+
+/* === ALUR TRANSAKSI CEPAT KERANJANG (TAHAP 3) === */
+window.activePosOrder = null;
+
+window.renderInlineQris = (sub) => {
+  const box = document.getElementById("inlineQrisBox");
+  if (!box) return;
+  if (payMethod !== "QRIS") { box.style.display = "none"; return; }
+  box.style.display = "block";
+  const dyn = typeof buildDynamicQRIS === "function" ? buildDynamicQRIS(SAVED_QRIS_RAW, sub) : "";
+  const qrEl = document.getElementById("inlineQrCanvas");
+  if (!qrEl) return;
+  qrEl.innerHTML = "";
+  if (dyn && typeof QRCode !== "undefined") {
+    new QRCode(qrEl, { text: dyn, width: 165, height: 165, correctLevel: QRCode.CorrectLevel.L });
+  } else {
+    qrEl.innerHTML = "<span style='font-size:11px;color:var(--muted);'>QRIS belum diatur di Pengaturan</span>";
+  }
+};
+
+window.toggleCartHistoryDrawer = () => {
+  const box = document.getElementById("cartHistoryView");
+  if (!box) return;
+  const show = box.style.display === "none";
+  box.style.display = show ? "block" : "none";
+  if (!show) return;
+  const list = (typeof allOrdersCache !== "undefined" ? allOrdersCache : []).filter(o => o && o.status === "SELESAI").slice(0, 20);
+  box.innerHTML = `<div style="font-size:12px;font-weight:700;margin-bottom:6px;color:var(--espresso);">Riwayat Selesai (${list.length})</div>` +
+    (list.length ? list.map(o => `<div style="padding:7px 9px;background:var(--bg);border:1px solid var(--line);border-radius:10px;margin-bottom:6px;font-size:11px;">
+      <div style="display:flex;justify-content:space-between;font-weight:700;"><span>${o.customerName} (${o.table})</span><span>${rp(o.total)}</span></div>
+      <div style="color:var(--muted);font-size:10px;margin:2px 0 5px;">${o.orderId} • ${o.method}</div>
+      <div style="display:flex;gap:5px;">
+        <button type="button" onclick="printKitchenReceipt('${o.orderId}')" style="flex:1;padding:5px;border-radius:7px;border:1px solid var(--line);background:var(--surface);font-size:10px;font-weight:700;cursor:pointer;">Cetak Dapur</button>
+        <button type="button" onclick="printReceiptClean('${o.orderId}')" style="flex:1;padding:5px;border-radius:7px;border:none;background:var(--espresso);color:var(--bg);font-size:10px;font-weight:700;cursor:pointer;">Cetak Struk</button>
+      </div></div>`).join("") : `<div style="font-size:11px;color:var(--muted);padding:8px 0;">Belum ada transaksi selesai.</div>`);
+};
+
+window.lockOrderForPrint = () => {
+  custName = (document.getElementById("custNameInp")?.textContent || "").trim();
+  const rawTbl = (document.getElementById("custTableInp")?.textContent || "").trim();
+  custNote = (document.getElementById("custNoteInp")?.textContent || "").trim();
+  if (!custName) return showToast("Isi nama pemesan dulu");
+  if (!rawTbl) return showToast("Isi nomor meja dulu");
+  selectedTable = /^\d+$/.test(rawTbl) ? `Meja ${rawTbl.padStart(2, "0")}` : rawTbl;
+  const rawS = cartItems.reduce((s, c) => s + c.price * c.qty, 0);
+  const sub = Math.max(0, rawS - calcCartPromo(rawS).disc);
+  const paid = payMethod === "TUNAI" ? Number(String(document.getElementById("cashPaidInp")?.textContent || window.cashReceivedAmt || sub).replace(/\D/g, "")) : sub;
+  if (payMethod === "TUNAI" && paid < sub) return showToast("Uang tunai kurang dari total!");
+  const orderId = "DC-" + Date.now().toString().slice(-6);
+  const items = cartItems.map(c => ({ name: `${c.name} (${c.variant})`, qty: c.qty, price: c.price }));
+  window.activePosOrder = {
+    orderId, customerName: custName, table: selectedTable, items,
+    note: custNote || "-", method: payMethod, subtotal: sub, uniqueCode: 0, total: sub,
+    cashPaid: payMethod === "TUNAI" ? paid : 0,
+    cashChange: payMethod === "TUNAI" ? Math.max(0, paid - sub) : 0,
+    status: "SELESAI", createdAt: new Date().toISOString()
+  };
+  if (typeof allOrdersCache !== "undefined") allOrdersCache.unshift(window.activePosOrder);
+  openCheckout();
+  showToast("Pesanan siap cetak dapur & struk!");
+};
+
+window.finishAndPrintReceipt = async () => {
+  const ord = window.activePosOrder;
+  if (!ord) return;
+  await set(ref(db, "orders/" + ord.orderId), ord);
+  if (typeof printReceiptClean === "function") printReceiptClean(ord.orderId);
+  window.activePosOrder = null; window.cashReceivedAmt = 0; appliedVoucherCode = "";
+  cartItems = []; custName = ""; custNote = ""; selectedTable = "Meja 01";
+  openCheckout();
+  showToast("Struk dicetak & masuk pembukuan!");
+};
+
+var _origOpenCheckout = window.openCheckout;
+window.openCheckout = () => {
+  _origOpenCheckout();
+  const head = document.querySelector("#sheetContent .sheet-head");
+  if (head && !document.getElementById("cartHistBtn")) {
+    head.insertAdjacentHTML("beforeend", `<button type="button" id="cartHistBtn" onclick="toggleCartHistoryDrawer()" style="padding:5px 10px;border-radius:999px;border:1px solid var(--espresso);background:var(--bg);color:var(--espresso);font-size:11px;font-weight:700;cursor:pointer;">Riwayat</button>`);
+    head.insertAdjacentHTML("afterend", `<div id="cartHistoryView" style="display:none;margin:8px 0;padding:8px;border:1px solid var(--line);border-radius:12px;background:var(--surface);"></div>`);
+  }
+  const body = document.querySelector("#sheetContent .sheet-scroll-body");
+  if (!body) return;
+  if (window.activePosOrder) {
+    const o = window.activePosOrder;
+    body.innerHTML = `<div class="verify-box" style="margin-top:4px;">
+      <div style="font-weight:700;font-size:13.5px;color:var(--espresso);">${o.customerName} • ${o.table}</div>
+      <div style="font-size:11px;color:var(--muted);margin-bottom:6px;">${o.orderId} • ${o.method} • Total <strong>${rp(o.total)}</strong></div>
+      ${o.items.map(i => `<div style="font-size:11.5px;">${i.qty}x ${i.name}</div>`).join("")}
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px;">
+      <button type="button" class="btn-primary" style="background:var(--surface);color:var(--espresso);border:1.5px solid var(--espresso);margin-top:0;" onclick="printKitchenReceipt('${o.orderId}')">Cetak Dapur</button>
+      <button type="button" class="btn-primary" style="margin-top:0;" onclick="finishAndPrintReceipt()">Cetak Struk &amp; Selesai</button>
+    </div>
+    <button type="button" onclick="window.activePosOrder=null;openCheckout();" style="width:100%;margin-top:8px;padding:7px;background:none;border:none;color:var(--muted);font-size:11px;cursor:pointer;">← Edit Pesanan</button>`;
+    return;
+  }
+  const payGrid = body.querySelector(".pay-methods");
+  if (payGrid && !document.getElementById("inlineQrisBox")) {
+    payGrid.insertAdjacentHTML("afterend", `<div id="inlineQrisBox" class="verify-box" style="display:${payMethod === 'QRIS' ? 'block' : 'none'};text-align:center;margin-top:8px;"><div style="font-size:11px;font-weight:700;margin-bottom:6px;">Scan QRIS Pembayaran</div><div id="inlineQrCanvas" style="display:flex;justify-content:center;"></div></div>`);
+    const rS = cartItems.reduce((s, c) => s + c.price * c.qty, 0);
+    renderInlineQris(Math.max(0, rS - calcCartPromo(rS).disc));
+  }
+  const btn = body.querySelector("button[onclick='triggerVerifyStep()']");
+  if (btn) btn.setAttribute("onclick", "lockOrderForPrint()");
+};
+
+var _origSelectPay = window.selectPayMethod;
+window.selectPayMethod = (m, el) => {
+  _origSelectPay(m, el);
+  const rS = cartItems.reduce((s, c) => s + c.price * c.qty, 0);
+  renderInlineQris(Math.max(0, rS - calcCartPromo(rS).disc));
+};
+
+window.lockOrderForPrint = () => {
+  custName = (document.getElementById("custNameInp")?.textContent || "").trim();
+  const rawTbl = (document.getElementById("custTableInp")?.textContent || "").trim();
+  custNote = (document.getElementById("custNoteInp")?.textContent || "").trim();
+  if (!custName) return showToast("Isi nama pemesan dulu");
+  if (!rawTbl) return showToast("Isi nomor meja dulu");
+  selectedTable = /^\d+$/.test(rawTbl) ? `Meja ${rawTbl.padStart(2, "0")}` : rawTbl;
+  const rawS = cartItems.reduce((s, c) => s + c.price * c.qty, 0);
+  const sub = Math.max(0, rawS - calcCartPromo(rawS).disc);
+  const paid = payMethod === "TUNAI" ? Number(String(document.getElementById("cashPaidInp")?.textContent || window.cashReceivedAmt || sub).replace(/\D/g, "")) : sub;
+  if (payMethod === "TUNAI" && paid < sub) return showToast("Uang tunai kurang dari total!");
+  const orderId = "DC-" + Date.now().toString().slice(-6);
+  const items = cartItems.map(c => ({ name: `${c.name} (${c.variant})`, qty: c.qty, price: c.price }));
+  window.activePosOrder = {
+    orderId, customerName: custName, table: selectedTable, items,
+    note: custNote || "-", method: payMethod, subtotal: sub, uniqueCode: 0, total: sub,
+    cashPaid: payMethod === "TUNAI" ? paid : 0,
+    cashChange: payMethod === "TUNAI" ? Math.max(0, paid - sub) : 0,
+    status: "SELESAI", createdAt: new Date().toISOString()
+  };
+  if (typeof allOrdersCache !== "undefined") allOrdersCache.unshift(window.activePosOrder);
+  openCheckout();
+  showToast("Pesanan siap cetak dapur & struk!");
+};
+
+window.finishAndPrintReceipt = async () => {
+  const ord = window.activePosOrder;
+  if (!ord) return;
+  await set(ref(db, "orders/" + ord.orderId), ord);
+  if (typeof printReceiptClean === "function") printReceiptClean(ord.orderId);
+  window.activePosOrder = null; window.cashReceivedAmt = 0; appliedVoucherCode = "";
+  cartItems = []; custName = ""; custNote = ""; selectedTable = "Meja 01";
+  openCheckout();
+  showToast("Struk dicetak & masuk pembukuan!");
+};
+
+var _origOpenCheckout = window.openCheckout;
+window.openCheckout = () => {
+  _origOpenCheckout();
+  const head = document.querySelector("#sheetContent .sheet-head");
+  if (head && !document.getElementById("cartHistBtn")) {
+    head.insertAdjacentHTML("beforeend", `<button type="button" id="cartHistBtn" onclick="toggleCartHistoryDrawer()" style="padding:5px 10px;border-radius:999px;border:1px solid var(--espresso);background:var(--bg);color:var(--espresso);font-size:11px;font-weight:700;cursor:pointer;">Riwayat</button>`);
+    head.insertAdjacentHTML("afterend", `<div id="cartHistoryView" style="display:none;margin:8px 0;padding:8px;border:1px solid var(--line);border-radius:12px;background:var(--surface);"></div>`);
+  }
+  const body = document.querySelector("#sheetContent .sheet-scroll-body");
+  if (!body) return;
+  if (window.activePosOrder) {
+    const o = window.activePosOrder;
+    body.innerHTML = `<div class="verify-box" style="margin-top:4px;">
+      <div style="font-weight:700;font-size:13.5px;color:var(--espresso);">${o.customerName} • ${o.table}</div>
+      <div style="font-size:11px;color:var(--muted);margin-bottom:6px;">${o.orderId} • ${o.method} • Total <strong>${rp(o.total)}</strong></div>
+      ${o.items.map(i => `<div style="font-size:11.5px;">${i.qty}x ${i.name}</div>`).join("")}
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px;">
+      <button type="button" class="btn-primary" style="background:var(--surface);color:var(--espresso);border:1.5px solid var(--espresso);margin-top:0;" onclick="printKitchenReceipt('${o.orderId}')">Cetak Dapur</button>
+      <button type="button" class="btn-primary" style="margin-top:0;" onclick="finishAndPrintReceipt()">Cetak Struk &amp; Selesai</button>
+    </div>
+    <button type="button" onclick="window.activePosOrder=null;openCheckout();" style="width:100%;margin-top:8px;padding:7px;background:none;border:none;color:var(--muted);font-size:11px;cursor:pointer;">← Edit Pesanan</button>`;
+    return;
+  }
+  const payGrid = body.querySelector(".pay-methods");
+  if (payGrid && !document.getElementById("inlineQrisBox")) {
+    payGrid.insertAdjacentHTML("afterend", `<div id="inlineQrisBox" class="verify-box" style="display:${payMethod === 'QRIS' ? 'block' : 'none'};text-align:center;margin-top:8px;"><div style="font-size:11px;font-weight:700;margin-bottom:6px;">Scan QRIS Pembayaran</div><div id="inlineQrCanvas" style="display:flex;justify-content:center;"></div></div>`);
+    const rS = cartItems.reduce((s, c) => s + c.price * c.qty, 0);
+    renderInlineQris(Math.max(0, rS - calcCartPromo(rS).disc));
+  }
+  const btn = body.querySelector("button[onclick='triggerVerifyStep()']");
+  if (btn) btn.setAttribute("onclick", "lockOrderForPrint()");
+};
+
+var _origSelectPay = window.selectPayMethod;
+window.selectPayMethod = (m, el) => {
+  _origSelectPay(m, el);
+  const rS = cartItems.reduce((s, c) => s + c.price * c.qty, 0);
+  renderInlineQris(Math.max(0, rS - calcCartPromo(rS).disc));
+};
