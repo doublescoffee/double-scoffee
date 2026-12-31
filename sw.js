@@ -1,3 +1,4 @@
+// cache-bust-1798714806
 const CACHE_NAME = 'dc-shell-v2';
 self.addEventListener('install', (e) => { e.waitUntil(caches.open(CACHE_NAME).then((c) => c.addAll(['./', './index.html', './logo1.jpg'])).catch(() => {})); self.skipWaiting(); });
 self.addEventListener('activate', (e) => e.waitUntil(self.clients.claim()));
