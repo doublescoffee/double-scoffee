@@ -641,7 +641,7 @@ input, textarea, select {
   backdrop-filter: blur(3px);
 }
 .modal .sheet {
-  width: 100% !important; max-width: 480px !important;
+  width: 100% !important; max-width: 100% !important;
   max-height: 86dvh !important;
   border-radius: 26px 26px 0 0 !important;
   padding: 0 !important;
@@ -915,7 +915,7 @@ body { display: block !important; padding-bottom: 0 !important; }
 }
 #adminFloat .float-window.adm-large {
   width: 100% !important;
-  max-width: 480px !important;
+  max-width: 100% !important;
   margin: 0 auto !important;
 }
 
@@ -948,7 +948,7 @@ html, body {
 }
 #adminFloat .float-window.adm-large {
   width: 100% !important;
-  max-width: 520px !important;
+  max-width: 100% !important;
   margin: 0 auto !important;
 }
 
@@ -1158,7 +1158,7 @@ html, body {
 @media screen and (min-width: 1024px) {
   #adminFloat .float-window.adm-large {
     width: 94% !important;
-    max-width: 1100px !important;
+    max-width: 100% !important;
     height: 90vh !important;
     max-height: 950px !important;
     margin: 0 auto !important;
