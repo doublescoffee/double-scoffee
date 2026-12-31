@@ -350,7 +350,7 @@ window.openItemSheet = (id, cardEl) => {
     </div>` : '') + customBlock + `
     <button class="btn-primary" style="background:var(--surface);color:var(--espresso);border:1.5px solid var(--espresso);margin-top:12px;padding:10px;font-size:12.5px;" onclick="addDraftVariant('${item.id}')">+ Tambah Varian Ini</button>`;
 
-  document.getElementById("sheetContent").innerHTML = `
+  document.getElementById("variantSheetBody").innerHTML = `
     <div class="sheet-sticky-head">
       <div class="sheet-head" style="margin-bottom:2px;"><h2 style="font-size:16px;">${item.name}</h2><button class="close-btn" style="width:28px;height:28px;font-size:13px;" onclick="closeModal()">✕</button></div>
       <div style="font-size:13.5px;font-weight:700;color:var(--roast);">${rp(item.price)}</div>
@@ -440,7 +440,7 @@ document.querySelectorAll(".cat-btn").forEach(b => b.addEventListener("click", (
   b.classList.add("active"); activeCat = b.dataset.cat; renderMenu();
 }));
 function showSheetModal(isRight = false) {
-  const _cm = document.getElementById("checkoutModal"); if (_cm) _cm.classList.remove("open"); return;
+  const _cm = document.getElementById("checkoutModal"); if (_cm) _cm.classList.add("open"); return;
 
   const m = document.getElementById("checkoutModal");
   m.classList.toggle("drawer-right", isRight);
