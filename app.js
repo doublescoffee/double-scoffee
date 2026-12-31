@@ -4350,3 +4350,79 @@ window.openCheckout = () => {
   box.insertAdjacentHTML("beforeend", window.buildBottomCartHistoryHtml());
 };
 window.openCheckout();
+
+/* === 1. SIMPAN PESANAN AKTIF AGAR TIDAK HILANG SAAT KELUAR/MASUK === */
+try {
+  const savedActive = localStorage.getItem("dc_active_pos_order");
+  if (savedActive) window.activePosOrder = JSON.parse(savedActive);
+} catch(e) {}
+
+const _origLockOrder = window.lockOrderForPrint;
+window.lockOrderForPrint = async () => {
+  _origLockOrder();
+  if (window.activePosOrder) {
+    const ord = { ...window.activePosOrder, status: "DIPROSES" };
+    window.activePosOrder = ord;
+    try { localStorage.setItem("dc_active_pos_order", JSON.stringify(ord)); } catch(e) {}
+    try { await set(ref(db, "orders/" + ord.orderId), ord); } catch(e) {}
+  }
+};
+
+const _origFinishPrint = window.finishAndPrintReceipt;
+window.finishAndPrintReceipt = async () => {
+  try { localStorage.removeItem("dc_active_pos_order"); } catch(e) {}
+  await _origFinishPrint();
+};
+
+/* === 2. STRUK DIGITAL TAMPIL DI DALAM KERANJANG (TANPA TUTUPI LAYAR) === */
+window.openBuyerReceipt = (orderId) => {
+  const o = (allOrdersCache || []).find(x => x.orderId === orderId) || (window.activePosOrder?.orderId === orderId ? window.activePosOrder : null);
+  const box = document.getElementById("sheetContent");
+  if (!o || !box) return showToast("Data struk tidak ditemukan");
+  const itemsHtml = (o.items || []).map(i => `<div style="display:flex;justify-content:space-between;font-size:11px;padding:3px 0;border-bottom:1px dashed var(--line);"><span>${i.qty}x ${i.name}</span><strong>${rp(i.price * i.qty)}</strong></div>`).join("");
+  box.innerHTML = `<div class="sheet-sticky-head"><div class="sheet-head" style="margin-bottom:0;display:flex;justify-content:space-between;align-items:center;"><h2>Struk Digital</h2><button type="button" class="obtn obtn-out" style="padding:4px 10px;font-size:11px;" onclick="window.openCheckout()">← Kembali</button></div></div>
+  <div class="verify-box" style="margin-top:8px;background:#FFFDF9;">
+    <div style="text-align:center;border-bottom:1px dashed var(--line);padding-bottom:8px;margin-bottom:8px;">
+      <strong style="font-size:14px;color:var(--espresso);">DOUBLE'S COFFEE</strong>
+      <div style="font-size:10px;color:var(--muted);">${o.orderId} • ${o.table}</div>
+      <div style="font-size:10.5px;font-weight:700;margin-top:2px;">Pemesan: ${o.customerName} (${o.method})</div>
+    </div>
+    ${itemsHtml}
+    <div style="display:flex;justify-content:space-between;font-size:13px;font-weight:700;margin-top:8px;color:var(--espresso);"><span>Total Bayar</span><span>${rp(o.total)}</span></div>
+    ${o.method === 'TUNAI' ? `<div style="display:flex;justify-content:space-between;font-size:10.5px;color:var(--muted);margin-top:3px;"><span>Tunai: ${rp(o.cashPaid)}</span><span>Kembali: ${rp(o.cashChange)}</span></div>` : ''}
+  </div>
+  <button type="button" class="btn-primary" style="margin-top:8px;" onclick="downloadReceiptPNG('${o.orderId}')">⬇ Download Struk Digital</button>
+  <button type="button" class="obtn obtn-out" style="width:100%;margin-top:6px;padding:8px;" onclick="window.openCheckout()">Tutup Struk</button>`;
+};
+
+/* === 3. SELESAI HARI INI (>10, RESET HARIAN) DI ATAS + RIWAYAT 10 TERBARU DI BAWAH === */
+window.buildBottomCartHistoryHtml = () => {
+  const todayKey = window.getTodayWibKey();
+  const allDone = (typeof allOrdersCache !== "undefined" ? allOrdersCache : []).filter(o => o && o.status === "SELESAI");
+  const latest10 = allDone.slice(0, 10);
+  const latest10Ids = new Set(latest10.map(o => o.orderId));
+  const todayOverflow = allDone.filter(o => String(o.createdAt || "").startsWith(todayKey) && !latest10Ids.has(o.orderId));
+
+  const renderCard = (o) => `<div style="padding:7px 8px;background:var(--bg);border:1px solid var(--line);border-radius:10px;margin-bottom:6px;font-size:11px;">
+    <div style="display:flex;justify-content:space-between;font-weight:700;"><span>${o.customerName} (${o.table})</span><span>${rp(o.total)}</span></div>
+    <div style="color:var(--muted);font-size:10px;margin:2px 0 6px;">${o.orderId} • ${o.method}</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:4px;">
+      <button type="button" class="obtn obtn-out" style="padding:5px 4px;font-size:10px;" onclick="openBuyerReceipt('${o.orderId}')">Struk Digital</button>
+      <button type="button" class="obtn obtn-out" style="padding:5px 4px;font-size:10px;" onclick="printKitchenReceipt('${o.orderId}')">Dapur</button>
+      <button type="button" class="obtn obtn-green" style="padding:5px 4px;font-size:10px;" onclick="printReceiptClean('${o.orderId}')">Cetak Struk</button>
+    </div></div>`;
+
+  return `
+    ${todayOverflow.length ? `<div style="margin-top:12px;padding-top:10px;border-top:1px dashed var(--line);">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+        <strong style="font-size:11.5px;color:var(--roast);">Selesai Hari Ini (${todayOverflow.length})</strong>
+        <span style="font-size:9.5px;color:var(--muted);">Reset otomatis tiap hari</span>
+      </div>${todayOverflow.map(renderCard).join("")}</div>` : ""}
+    <div style="margin-top:12px;padding-top:10px;border-top:1px dashed var(--line);">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+        <strong style="font-size:11.5px;color:var(--espresso);">Riwayat Pesanan (${latest10.length}/10)</strong>
+      </div>
+      ${latest10.length ? latest10.map(renderCard).join("") : `<div style="font-size:11px;color:var(--muted);padding:4px 0;">Belum ada riwayat pesanan.</div>`}
+    </div>`;
+};
+window.openCheckout();
