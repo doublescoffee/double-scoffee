@@ -1273,3 +1273,10 @@ html, body {
   padding: 14px !important;
   overflow-y: auto !important;
 }
+
+/* === SERAGAMKAN TINGGI & POSISI TOMBOL KARTU PRODUK === */
+.pos-compact-grid { align-items: stretch !important; }
+.pos-compact-grid .card { display: flex !important; flex-direction: column !important; height: 100% !important; box-sizing: border-box !important; }
+.pos-compact-grid .card-body { display: flex !important; flex-direction: column !important; flex: 1 !important; padding: 5px 2px 2px !important; }
+.pos-compact-grid .card h3, .pos-compact-grid .card-title { font-size: 11px !important; line-height: 1.25 !important; height: 2.5em !important; overflow: hidden !important; display: -webkit-box !important; -webkit-line-clamp: 2 !important; -webkit-box-orient: vertical !important; margin: 0 0 2px !important; }
+.pos-compact-grid .card-foot { margin-top: auto !important; padding-top: 4px !important; display: flex !important; align-items: center !important; justify-content: space-between !important; }
