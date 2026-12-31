@@ -4256,3 +4256,61 @@ document.addEventListener("pointerdown", () => {
     window.enterImmersivePOS();
   }
 }, { passive: true });
+
+/* === TOMBOL LIHAT STRUK DIGITAL & STYLE CETAK SESUAI TEMA === */
+const _origOpenBuyerRec = window.openBuyerReceipt;
+window.openBuyerReceipt = (orderId) => {
+  const o = (allOrdersCache || []).find(x => x.orderId === orderId) || (window.activePosOrder?.orderId === orderId ? window.activePosOrder : null);
+  if (!o) return showToast("Data pesanan belum siap");
+  const sc = document.getElementById("sheetContent");
+  const vb = document.getElementById("variantSheetBody");
+  const savedCartHtml = sc ? sc.innerHTML : "";
+  if (typeof renderBuyerReceipt === "function") renderBuyerReceipt(o, false);
+  if (sc && vb) {
+    vb.innerHTML = sc.innerHTML;
+    sc.innerHTML = savedCartHtml;
+    const cm = document.getElementById("checkoutModal");
+    if (cm) cm.classList.add("open");
+  }
+};
+
+window.toggleCartHistoryDrawer = () => {
+  const box = document.getElementById("cartHistoryView");
+  if (!box) return;
+  const show = box.style.display === "none";
+  box.style.display = show ? "block" : "none";
+  if (!show) return;
+  const list = (allOrdersCache || []).filter(o => o && o.status === "SELESAI").slice(0, 20);
+  box.innerHTML = `<div style="font-size:11.5px;font-weight:700;margin-bottom:6px;color:var(--espresso);">Riwayat Selesai (${list.length})</div>` +
+    (list.length ? list.map(o => `<div style="padding:7px 8px;background:var(--surface);border:1px solid var(--line);border-radius:10px;margin-bottom:6px;font-size:11px;">
+      <div style="display:flex;justify-content:space-between;font-weight:700;"><span>${o.customerName} (${o.table})</span><span>${rp(o.total)}</span></div>
+      <div style="color:var(--muted);font-size:10px;margin:2px 0 6px;">${o.orderId} • ${o.method}</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:4px;">
+        <button type="button" class="obtn obtn-out" style="padding:5px 4px;font-size:10px;" onclick="openBuyerReceipt('${o.orderId}')">Struk Digital</button>
+        <button type="button" class="obtn obtn-out" style="padding:5px 4px;font-size:10px;" onclick="printKitchenReceipt('${o.orderId}')">Dapur</button>
+        <button type="button" class="obtn obtn-green" style="padding:5px 4px;font-size:10px;" onclick="printReceiptClean('${o.orderId}')">Cetak Struk</button>
+      </div></div>`).join("") : `<div style="font-size:11px;color:var(--muted);padding:6px 0;">Belum ada transaksi selesai.</div>`);
+};
+
+const _prevOpenCheckout = window.openCheckout;
+window.openCheckout = () => {
+  _prevOpenCheckout();
+  if (window.activePosOrder) {
+    const o = window.activePosOrder;
+    const box = document.getElementById("sheetContent");
+    if (!box) return;
+    box.innerHTML = `<div class="sheet-sticky-head"><div class="sheet-head" style="margin-bottom:0;display:flex;justify-content:space-between;align-items:center;"><h2>Pesanan Siap Cetak</h2><button type="button" class="obtn obtn-out" style="padding:4px 10px;font-size:10.5px;" onclick="toggleCartHistoryDrawer()">Riwayat</button></div></div>
+    <div id="cartHistoryView" style="display:none;margin:6px 0;padding:8px;border:1px solid var(--line);border-radius:10px;background:var(--bg);"></div>
+    <div class="verify-box" style="margin-top:6px;">
+      <div style="font-weight:700;font-size:13px;color:var(--espresso);">${o.customerName} • ${o.table}</div>
+      <div style="font-size:11px;color:var(--muted);margin-bottom:6px;">${o.orderId} • ${o.method} • Total <strong>${rp(o.total)}</strong></div>
+      ${o.items.map(i => `<div style="font-size:11.5px;padding:2px 0;">${i.qty}x ${i.name}</div>`).join("")}
+    </div>
+    <button type="button" class="obtn obtn-out" style="width:100%;margin-top:8px;padding:8px;font-size:11.5px;font-weight:700;" onclick="openBuyerReceipt('${o.orderId}')">🧾 Lihat &amp; Download Struk Digital</button>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:7px;">
+      <button type="button" class="obtn obtn-out" style="padding:9px 6px;font-size:11.5px;font-weight:700;" onclick="printKitchenReceipt('${o.orderId}')">Cetak Dapur</button>
+      <button type="button" class="btn-primary" style="margin-top:0;padding:9px 6px;font-size:11.5px;" onclick="finishAndPrintReceipt()">Cetak Struk &amp; Selesai</button>
+    </div>
+    <button type="button" onclick="window.activePosOrder=null;openCheckout();" style="width:100%;margin-top:6px;padding:5px;background:none;border:none;color:var(--muted);font-size:11px;cursor:pointer;">← Edit Pesanan</button>`;
+  }
+};
