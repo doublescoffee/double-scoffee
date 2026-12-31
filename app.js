@@ -4426,3 +4426,20 @@ window.buildBottomCartHistoryHtml = () => {
     </div>`;
 };
 window.openCheckout();
+
+/* === KEMBALIKAN STYLE STRUK DIGITAL ASLI (RENDERBUYERRECEIPT) DI DALAM KERANJANG === */
+window.openBuyerReceipt = (orderId) => {
+  const o = (allOrdersCache || []).find(x => x.orderId === orderId) || (window.activePosOrder?.orderId === orderId ? window.activePosOrder : null);
+  if (!o) return showToast("Data struk tidak ditemukan");
+  if (typeof renderBuyerReceipt === "function") {
+    renderBuyerReceipt(o, false);
+  }
+  const cm = document.getElementById("checkoutModal");
+  if (cm) cm.classList.remove("open");
+  const box = document.getElementById("sheetContent");
+  if (box) {
+    box.querySelectorAll("[onclick*='closeModal']").forEach(btn => {
+      btn.setAttribute("onclick", "window.openCheckout()");
+    });
+  }
+};
