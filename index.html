@@ -8,7 +8,7 @@
   <link rel="manifest" href="manifest.json" />
   <link rel="icon" href="icon-512.png?v=1798864152" />
   <link rel="apple-touch-icon" href="icon-512.png?v=1798864152" />
-  <script>if("serviceWorker" in navigator){navigator.serviceWorker.getRegistrations().then(rs=>rs.forEach(r=>r.unregister()));}</script>
+  <script>if("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js?v=1798864729").catch(()=>{});</script>
 
   <link rel="stylesheet" href="style.css?v=1798864152" />
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
