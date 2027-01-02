@@ -1590,3 +1590,18 @@ html, body {
 #posWorkspace.pos-workspace {
   height: calc(var(--stable-vh, 100vh) - 46px) !important;
 }
+
+/* === AKTIFKAN GESER HORIZONTAL KATEGORI VIA MOUSE & SENTUHAN === */
+#catTabs.cats {
+  display: flex !important;
+  flex-wrap: nowrap !important;
+  overflow-x: auto !important;
+  overflow-y: hidden !important;
+  -webkit-overflow-scrolling: touch !important;
+  scrollbar-width: none !important;
+  cursor: grab !important;
+  user-select: none !important;
+}
+#catTabs.cats::-webkit-scrollbar { display: none !important; }
+#catTabs.cats:active { cursor: grabbing !important; }
+#catTabs .cat-btn { flex: 0 0 auto !important; }

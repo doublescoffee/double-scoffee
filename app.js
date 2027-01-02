@@ -4887,3 +4887,32 @@ window.openCheckout = () => {
   if (omzetBar) omzetBar.insertAdjacentHTML("afterend", tabBtn);
 };
 window.openCheckout();
+
+/* === DUKUNGAN GESER KATEGORI PAKAI MOUSE DRAG & RODA SCROLL === */
+(() => {
+  const nav = document.getElementById("catTabs");
+  if (!nav) return;
+  nav.addEventListener("wheel", (e) => {
+    if (e.deltaY !== 0) {
+      e.preventDefault();
+      nav.scrollLeft += e.deltaY;
+    }
+  }, { passive: false });
+
+  let isDown = false, startX = 0, scrollLeft = 0, moved = false;
+  nav.addEventListener("mousedown", (e) => {
+    isDown = true; moved = false;
+    startX = e.pageX - nav.offsetLeft;
+    scrollLeft = nav.scrollLeft;
+  });
+  window.addEventListener("mouseup", () => { isDown = false; });
+  nav.addEventListener("mousemove", (e) => {
+    if (!isDown) return;
+    const x = e.pageX - nav.offsetLeft;
+    if (Math.abs(x - startX) > 4) moved = true;
+    nav.scrollLeft = scrollLeft - (x - startX) * 1.4;
+  });
+  nav.addEventListener("click", (e) => {
+    if (moved) { e.stopImmediatePropagation(); e.preventDefault(); moved = false; }
+  }, true);
+})();
