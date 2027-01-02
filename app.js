@@ -4824,3 +4824,66 @@ window.openCheckout = () => {
   if (window._isTypingPos || window._justClosedKb) return;
   _noBlinkCheckout();
 };
+
+/* === TAB SELESAI DI BAWAH OMZET -> BUKA HALAMAN PENUH SELESAI HARI INI (>10 ORDER) === */
+window.viewingSelesaiFull = false;
+
+window.getTodayOverflowOrders = () => {
+  const todayKey = window.getTodayWibKey ? window.getTodayWibKey() : new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Jakarta" });
+  const allDone = (typeof allOrdersCache !== "undefined" ? allOrdersCache : []).filter(o => o && o.status === "SELESAI");
+  const latest10Ids = new Set(allDone.slice(0, 10).map(o => o.orderId));
+  return allDone.filter(o => String(o.createdAt || "").startsWith(todayKey) && !latest10Ids.has(o.orderId));
+};
+
+window.buildBottomCartHistoryHtml = () => {
+  const allDone = (typeof allOrdersCache !== "undefined" ? allOrdersCache : []).filter(o => o && o.status === "SELESAI");
+  const latest10 = allDone.slice(0, 10);
+  const renderCard = (o) => `<div style="padding:7px 8px;background:var(--bg);border:1px solid var(--line);border-radius:10px;margin-bottom:6px;font-size:11px;">
+    <div style="display:flex;justify-content:space-between;font-weight:700;"><span>${o.customerName} (${o.table})</span><span>${rp(o.total)}</span></div>
+    <div style="color:var(--muted);font-size:10px;margin:2px 0 6px;">${o.orderId} • ${o.method}</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:4px;">
+      <button type="button" class="obtn obtn-out" style="padding:5px 4px;font-size:10px;" onclick="openBuyerReceipt('${o.orderId}')">Struk Digital</button>
+      <button type="button" class="obtn obtn-out" style="padding:5px 4px;font-size:10px;" onclick="printKitchenReceipt('${o.orderId}')">Dapur</button>
+      <button type="button" class="obtn obtn-green" style="padding:5px 4px;font-size:10px;" onclick="printReceiptClean('${o.orderId}')">Cetak Struk</button>
+    </div></div>`;
+  return `<div style="margin-top:12px;padding-top:10px;border-top:1px dashed var(--line);">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+      <strong style="font-size:11.5px;color:var(--espresso);">Riwayat Pesanan (${latest10.length}/10)</strong>
+    </div>
+    ${latest10.length ? latest10.map(renderCard).join("") : `<div style="font-size:11px;color:var(--muted);padding:4px 0;">Belum ada riwayat pesanan.</div>`}
+  </div>`;
+};
+
+const _tabSelesaiCheckout = window.openCheckout;
+window.openCheckout = () => {
+  const box = document.getElementById("sheetContent");
+  if (window.viewingSelesaiFull && box) {
+    const overflow = window.getTodayOverflowOrders();
+    const renderCard = (o) => `<div style="padding:8px 10px;background:var(--bg);border:1px solid var(--line);border-radius:11px;margin-bottom:7px;font-size:11.5px;">
+      <div style="display:flex;justify-content:space-between;font-weight:700;color:var(--espresso);"><span>${o.customerName} (${o.table})</span><span>${rp(o.total)}</span></div>
+      <div style="color:var(--muted);font-size:10px;margin:2px 0 6px;">${o.orderId} • ${o.method}</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:5px;">
+        <button type="button" class="obtn obtn-out" style="padding:6px 4px;font-size:10.5px;" onclick="openBuyerReceipt('${o.orderId}')">Struk Digital</button>
+        <button type="button" class="obtn obtn-out" style="padding:6px 4px;font-size:10.5px;" onclick="printKitchenReceipt('${o.orderId}')">Dapur</button>
+        <button type="button" class="obtn obtn-green" style="padding:6px 4px;font-size:10.5px;" onclick="printReceiptClean('${o.orderId}')">Cetak Struk</button>
+      </div></div>`;
+    box.innerHTML = `<div id="topCartOmzetBar">${window.buildTopOmzetBarHtml()}</div>
+      <div class="sheet-sticky-head"><div class="sheet-head" style="margin-bottom:0;display:flex;justify-content:space-between;align-items:center;">
+        <h2>Selesai Hari Ini (${overflow.length})</h2>
+        <button type="button" class="obtn obtn-out" style="padding:5px 11px;font-size:11px;font-weight:700;" onclick="window.viewingSelesaiFull=false;window.openCheckout();">← Keranjang</button>
+      </div></div>
+      <div style="font-size:10px;color:var(--muted);margin:6px 0 8px;">Pesanan selesai hari ini yang melewati 10 riwayat terbaru (reset otomatis tiap 24 jam).</div>
+      ${overflow.length ? overflow.map(renderCard).join("") : `<div style="text-align:center;padding:28px 12px;color:var(--muted);font-size:12px;">Belum ada pesanan selesai yang melewati 10 riwayat hari ini.</div>`}`;
+    return;
+  }
+  _tabSelesaiCheckout();
+  if (!box) return;
+  const omzetBar = document.getElementById("topCartOmzetBar");
+  const overflowCount = window.getTodayOverflowOrders().length;
+  const tabBtn = `<button type="button" onclick="window.viewingSelesaiFull=true;window.openCheckout();" style="width:100%;display:flex;justify-content:space-between;align-items:center;padding:7px 11px;margin-bottom:8px;border-radius:10px;border:1.5px solid var(--espresso);background:var(--surface);color:var(--espresso);font-size:11.5px;font-weight:700;cursor:pointer;">
+    <span>📋 Selesai Hari Ini (Lewat 10 Riwayat)</span>
+    <span style="background:var(--espresso);color:var(--bg);padding:2px 8px;border-radius:99px;font-size:10.5px;">${overflowCount} →</span>
+  </button>`;
+  if (omzetBar) omzetBar.insertAdjacentHTML("afterend", tabBtn);
+};
+window.openCheckout();
