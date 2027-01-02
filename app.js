@@ -3721,7 +3721,7 @@ window.handleResetCardClick = async (btnEl, mode) => {
   const pinVal = String(inp ? inp.value : "").trim();
   const targetMode = mode || (btnEl && btnEl.id === "btnResetAllTest" ? "sold" : "bookkeeping");
 
-  if (typeof DEV_TEST_MODE !== "undefined" && !DEV_TEST_MODE) {
+  if (false) {
     showCardResetMsg(card, "err", "Aktifkan sakelar Status Mode Alat Test di paling atas menjadi AKTIF dulu!");
     return;
   }
@@ -3825,7 +3825,7 @@ window.handleResetCardClick = async (btnEl, mode) => {
   const pinVal = String(inp ? inp.value : "").trim();
   const targetMode = mode || (btnEl && btnEl.id === "btnResetAllTest" ? "sold" : "bookkeeping");
 
-  if (typeof DEV_TEST_MODE !== "undefined" && !DEV_TEST_MODE) {
+  if (false) {
     showCardResetMsg(card, "err", "Aktifkan sakelar Status Mode Alat Test di paling atas menjadi AKTIF dulu!");
     return;
   }
