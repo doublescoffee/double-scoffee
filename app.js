@@ -4770,3 +4770,34 @@ window.lockOrderForPrint = async () => {
 
 document.addEventListener("input", () => { window.saveDraftCartState(); });
 window.openCheckout();
+
+/* === STRIP OMZET & TOTAL SELESAI HARI INI DI PALING ATAS KERANJANG (RESET 24 JAM) === */
+window.getTodayWibKey = () => new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Jakarta" });
+
+window.buildTopOmzetBarHtml = () => {
+  const todayKey = window.getTodayWibKey();
+  const todayDone = (typeof allOrdersCache !== "undefined" ? allOrdersCache : [])
+    .filter(o => o && o.status === "SELESAI" && String(o.createdAt || "").startsWith(todayKey));
+  const omzet = todayDone.reduce((s, o) => s + Number(o.total || 0), 0);
+  return `<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:8px;padding:7px 9px;background:var(--bg);border:1px solid var(--line);border-radius:11px;">
+    <div>
+      <div style="font-size:9.5px;color:var(--muted);font-weight:600;">Omzet Hari Ini</div>
+      <strong style="font-size:12.5px;color:var(--espresso);">${rp(omzet)}</strong>
+    </div>
+    <div style="border-left:1px solid var(--line);padding-left:8px;">
+      <div style="font-size:9.5px;color:var(--muted);font-weight:600;">Selesai Hari Ini</div>
+      <strong style="font-size:12.5px;color:#2E7D32;">${todayDone.length} Pesanan</strong>
+    </div>
+  </div>`;
+};
+
+const _omzetWrapCheckout = window.openCheckout;
+window.openCheckout = () => {
+  _omzetWrapCheckout();
+  const box = document.getElementById("sheetContent");
+  if (!box) return;
+  const existingBar = document.getElementById("topCartOmzetBar");
+  if (existingBar) existingBar.remove();
+  box.insertAdjacentHTML("afterbegin", `<div id="topCartOmzetBar">${window.buildTopOmzetBarHtml()}</div>`);
+};
+window.openCheckout();
