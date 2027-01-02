@@ -4634,3 +4634,43 @@ window.buildPendingPrintHtml = () => {
     </div>`).join("") + `</div>`;
 };
 window.openCheckout();
+
+/* === AUTO-LOCK PIN SAAT KELUAR APLIKASI (TANPA RE-LOADING SAAT KEMBALI) === */
+window._hasBootedOnce = false;
+const _markBootPin = window.pressPin;
+window.pressPin = (d) => {
+  if (typeof checkLockState === "function" && checkLockState()) return;
+  if (enteredPin.length >= 4) return;
+  if (window._hasBootedOnce && enteredPin.length === 3) {
+    const nextPin = enteredPin + d;
+    if (nextPin === CURRENT_PIN) {
+      enteredPin = "";
+      if (typeof updateDots === "function") updateDots();
+      localStorage.removeItem("dc_pin_fails");
+      localStorage.removeItem("dc_pin_lock_until");
+      sessionStorage.setItem("dc_unlocked", "1");
+      document.documentElement.classList.remove("is-admin-boot");
+      const pf = document.getElementById("pinFloat");
+      if (pf) { pf.classList.remove("open"); pf.style.display = "none"; }
+      if (typeof enterImmersivePOS === "function") enterImmersivePOS();
+      showToast("Layar dibuka kembali");
+      return;
+    }
+  }
+  _markBootPin(d);
+  if (sessionStorage.getItem("dc_unlocked") === "1") window._hasBootedOnce = true;
+};
+
+setInterval(() => {
+  if (sessionStorage.getItem("dc_unlocked") === "1") window._hasBootedOnce = true;
+}, 800);
+
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden && sessionStorage.getItem("dc_unlocked") === "1") {
+    sessionStorage.removeItem("dc_unlocked");
+    enteredPin = "";
+    if (typeof updateDots === "function") updateDots();
+    const pf = document.getElementById("pinFloat");
+    if (pf) { pf.style.display = "flex"; pf.classList.add("open"); }
+  }
+});
