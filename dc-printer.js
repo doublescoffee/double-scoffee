@@ -163,3 +163,41 @@
     }
   };
 })();
+
+/* === DUKUNGAN CETAK BLUETOOTH OTOMATIS DI APK MEDIAN VIA RAWBT === */
+(function () {
+  const origConnect = window.DCPrinter.connect.bind(window.DCPrinter);
+  const origPrintText = window.DCPrinter.printText.bind(window.DCPrinter);
+
+  window.DCPrinter.useRawBt = !navigator.bluetooth || localStorage.getItem("dc_use_rawbt") === "1";
+
+  window.DCPrinter.connect = async function () {
+    if (!navigator.bluetooth) {
+      this.useRawBt = true;
+      localStorage.setItem("dc_use_rawbt", "1");
+      return { name: "RawBT Bluetooth Bridge (APK Mode)", writeUUID: "rawbt:base64", services: [] };
+    }
+    return await origConnect();
+  };
+
+  window.DCPrinter.printText = async function (text) {
+    if (!navigator.bluetooth || this.useRawBt) {
+      const encoder = new TextEncoder();
+      const init = new Uint8Array([0x1B, 0x40]);
+      const body = text instanceof Uint8Array ? text : encoder.encode(text);
+      const cfg = typeof window.getDcPrinterSettings === "function" ? window.getDcPrinterSettings() : { feed: 2 };
+      const feed = new Uint8Array(Math.max(0, Math.min(10, Math.round(Number(cfg.feed) || 0)))).fill(0x0A);
+      const data = new Uint8Array(init.length + body.length + feed.length);
+      data.set(init, 0);
+      data.set(body, init.length);
+      data.set(feed, init.length + body.length);
+
+      let bin = "";
+      for (let i = 0; i < data.length; i++) bin += String.fromCharCode(data[i]);
+      const b64 = btoa(bin);
+      window.location.href = "rawbt:base64," + b64;
+      return true;
+    }
+    return await origPrintText(text);
+  };
+})();
