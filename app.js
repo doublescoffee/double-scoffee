@@ -3045,7 +3045,7 @@ window.runResetBookkeepingData = async () => {
     }
     localStorage.removeItem("dc_my_orders");
     allOrdersCache = [];
-    if (inp) inp.value = "";
+    if (inp) { if (inp.value !== undefined) inp.value = ""; else inp.textContent = ""; }
     if (typeof renderOrders === "function") renderOrders();
     if (typeof renderMenus === "function") renderMenus();
     if (typeof renderAdminMenus === "function") renderAdminMenus();
@@ -3718,7 +3718,7 @@ window.handleResetCardClick = async (btnEl, mode) => {
   const inp = btnEl && btnEl.id === "btnResetBookkeeping"
     ? document.getElementById("bookkeepingResetPinInp")
     : (card ? card.querySelector("input") : null);
-  const pinVal = String(inp ? inp.value : "").trim();
+  const pinVal = String(inp ? (inp.value !== undefined ? inp.value : inp.textContent) : "").trim();
   const targetMode = mode || (btnEl && btnEl.id === "btnResetAllTest" ? "sold" : "bookkeeping");
 
   if (false) {
@@ -3767,7 +3767,7 @@ window.handleResetCardClick = async (btnEl, mode) => {
       if (typeof renderPembukuan === "function") renderPembukuan();
       showCardResetMsg(card, "ok", "Selesai! Seluruh data Pembukuan & riwayat transaksi direset ke Rp 0 (Terjual produk tetap aman).");
     }
-    if (inp) inp.value = "";
+    if (inp) { if (inp.value !== undefined) inp.value = ""; else inp.textContent = ""; }
   } catch (err) {
     showCardResetMsg(card, "err", "Gagal mereset: " + (err && err.message ? err.message : "Periksa koneksi internet"));
   } finally {
@@ -3825,7 +3825,7 @@ window.handleResetCardClick = async (btnEl, mode) => {
   const inp = btnEl && btnEl.id === "btnResetBookkeeping"
     ? document.getElementById("bookkeepingResetPinInp")
     : (card ? card.querySelector("input") : null);
-  const pinVal = String(inp ? inp.value : "").trim();
+  const pinVal = String(inp ? (inp.value !== undefined ? inp.value : inp.textContent) : "").trim();
   const targetMode = mode || (btnEl && btnEl.id === "btnResetAllTest" ? "sold" : "bookkeeping");
 
   if (false) {
