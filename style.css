@@ -1498,3 +1498,23 @@ html, body { height: 100vh !important; overflow: hidden !important; }
     max-height: none !important;
   }
 }
+
+/* === LEBARKAN GAP KEYPAD PIN & CENTER IKON G STUDIO === */
+@media (orientation: landscape) {
+  #pinFloat .ios-pad {
+    grid-template-columns: repeat(3, 50px) !important;
+    gap: 8px 28px !important;
+  }
+  #pinFloat .ios-key {
+    width: 50px !important;
+    height: 50px !important;
+  }
+  #studioLoader img, #ssLoader img {
+    width: 64px !important;
+    height: 64px !important;
+    max-width: 64px !important;
+    max-height: 64px !important;
+    margin: auto !important;
+    display: block !important;
+  }
+}
