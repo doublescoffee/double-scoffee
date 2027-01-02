@@ -1546,3 +1546,13 @@ html, body { height: 100vh !important; overflow: hidden !important; }
     height: 54px !important;
   }
 }
+
+/* === BANTALAN RUANG SCROLL AGAR INPUT SELALU TERLIHAT DI ATAS KEYBOARD === */
+.pos-right-col {
+  scroll-behavior: smooth !important;
+  padding-bottom: 45vh !important;
+}
+#custNameInp:focus, #custTableInp:focus, #custNoteInp:focus, #cashPaidInp:focus {
+  outline: 2px solid var(--espresso) !important;
+  background: #FFFDF9 !important;
+}

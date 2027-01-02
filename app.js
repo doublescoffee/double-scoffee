@@ -4701,3 +4701,28 @@ window.handleResetCardClick = async (btnEl, mode) => {
   await _syncResetClick(btnEl, mode);
   if (typeof window.openCheckout === "function") window.openCheckout();
 };
+
+/* === ANTI-KEDIP & AUTO-SCROLL INPUT KE ATAS KEYBOARD HP === */
+window.scrollPosInputVisible = (el) => {
+  if (!el) return;
+  setTimeout(() => {
+    try { el.scrollIntoView({ behavior: "smooth", block: "center" }); } catch(e) {}
+  }, 260);
+};
+
+document.addEventListener("focusin", (e) => {
+  const el = e.target;
+  if (el && (el.isContentEditable || el.tagName === "INPUT" || el.tagName === "TEXTAREA")) {
+    window._isTypingPos = true;
+    window.scrollPosInputVisible(el);
+  }
+});
+
+if (window.visualViewport) {
+  window.visualViewport.addEventListener("resize", () => {
+    const active = document.activeElement;
+    if (active && (active.isContentEditable || active.tagName === "INPUT")) {
+      window.scrollPosInputVisible(active);
+    }
+  });
+}
