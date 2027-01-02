@@ -4674,3 +4674,30 @@ document.addEventListener("visibilitychange", () => {
     if (pf) { pf.style.display = "flex"; pf.classList.add("open"); }
   }
 });
+
+/* === SINKRONISASI FINAL: RESET PEMBUKUAN & PIN BARU === */
+const _origSaveNewPin = window.saveNewPin;
+window.saveNewPin = async () => {
+  const np = (document.getElementById("newAdminPin")?.value || "").trim();
+  await _origSaveNewPin();
+  if (/^\d{4}$/.test(np)) {
+    window.CURRENT_PIN = np;
+    window.ADMIN_PIN = np;
+    try { localStorage.setItem("dc_admin_pin", np); } catch(e) {}
+  }
+};
+
+const _syncResetClick = window.handleResetCardClick;
+window.handleResetCardClick = async (btnEl, mode) => {
+  const targetMode = mode || (btnEl && btnEl.id === "btnResetAllTest" ? "sold" : "bookkeeping");
+  if (targetMode !== "sold") {
+    window.pendingPrintOrders = [];
+    window.activePosOrder = null;
+    try {
+      localStorage.removeItem("dc_pending_print_orders");
+      localStorage.removeItem("dc_active_pos_order");
+    } catch(e) {}
+  }
+  await _syncResetClick(btnEl, mode);
+  if (typeof window.openCheckout === "function") window.openCheckout();
+};
