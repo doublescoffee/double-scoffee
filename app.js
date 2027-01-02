@@ -4575,3 +4575,22 @@ window.openCheckout = () => {
   }
 };
 window.openCheckout();
+
+/* === SIMPAN REAL-TIME NAMA, MEJA & CATATAN AGAR TIDAK RESET SAAT GANTI QRIS/CASH === */
+document.addEventListener("input", (e) => {
+  const id = e.target?.id;
+  if (id === "custNameInp") custName = e.target.textContent;
+  else if (id === "custTableInp") selectedTable = e.target.textContent;
+  else if (id === "custNoteInp") custNote = e.target.textContent;
+});
+
+const _keepFormSelectPay = window.selectPayMethod;
+window.selectPayMethod = (m, el) => {
+  const nEl = document.getElementById("custNameInp");
+  const tEl = document.getElementById("custTableInp");
+  const cEl = document.getElementById("custNoteInp");
+  if (nEl) custName = nEl.textContent;
+  if (tEl) selectedTable = tEl.textContent;
+  if (cEl) custNote = cEl.textContent;
+  _keepFormSelectPay(m, el);
+};
