@@ -6,11 +6,11 @@
   <title>Double's Coffee</title>
   <meta name="theme-color" content="#F7F4EF" />
   <link rel="manifest" href="manifest.json" />
-  <link rel="icon" href="icon-512.png?v=1798869719" />
-  <link rel="apple-touch-icon" href="icon-512.png?v=1798869719" />
-  <script>if("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js?v=1798869719").catch(()=>{});</script>
+  <link rel="icon" href="icon-512.png?v=1798881260" />
+  <link rel="apple-touch-icon" href="icon-512.png?v=1798881260" />
+  <script>if("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js?v=1798881260").catch(()=>{});</script>
 
-  <link rel="stylesheet" href="style.css?v=1798869719" />
+  <link rel="stylesheet" href="style.css?v=1798881260" />
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <script src="https://jsdelivr.netnpm/jsqr@1.4.0/dist/jsQR.min.js"></script>
 <script>
@@ -70,7 +70,7 @@
       if (l1) { l1.style.setProperty("transition", "none", "important"); l1.classList.remove("hide"); l1.style.opacity = "1"; l1.style.visibility = "visible"; void l1.offsetHeight; }
       if (l2) { l2.classList.remove("show", "hide"); l2.style.visibility = ""; }
       if (fl) { fl.classList.remove("blink"); fl.style.visibility = "visible"; }
-      if (bar) bar.style.width = "0%";
+      if (bar) { bar.style.setProperty("transition", "none", "important"); bar.style.width = "0%"; }
       if (txt) txt.textContent = "0%";
       setTimeout(() => {
         if (fl) fl.classList.add("blink");
@@ -90,7 +90,7 @@
                 setTimeout(() => {
                   if (l2) { l2.classList.remove("show"); l2.classList.add("hide"); }
                   if (typeof onDone === "function") onDone();
-                }, 182);
+                }, 300);
               }
             }
             requestAnimationFrame(step);
@@ -692,8 +692,8 @@ onkeydown="if(event.key==='Enter'){event.preventDefault();document.getElementByI
       document.getElementById("pinFloat").classList.add("open");
     }
   </script>
-  <script src="dc-printer.js?v=1798869719"></script>
-    <script type="module" src="app.js?v=1798869719"></script>
+  <script src="dc-printer.js?v=1798881260"></script>
+    <script type="module" src="app.js?v=1798881260"></script>
   <div id="aboutPageView">
     <div class="about-topbar">
       <button type="button" class="about-back-btn" onclick="closeAboutPage()" aria-label="Kembali">
