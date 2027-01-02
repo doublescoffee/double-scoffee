@@ -1580,3 +1580,13 @@ html, body { height: 100vh !important; overflow: hidden !important; }
   height: 100% !important;
   border-radius: 999px !important;
 }
+
+/* === KUNCI TINGGI STABIL ANTI-KEDIP SAAT KEYBOARD NAIK/TURUN === */
+html, body {
+  height: var(--stable-vh, 100vh) !important;
+  max-height: var(--stable-vh, 100vh) !important;
+  overflow: hidden !important;
+}
+#posWorkspace.pos-workspace {
+  height: calc(var(--stable-vh, 100vh) - 46px) !important;
+}

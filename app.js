@@ -4804,3 +4804,23 @@ window.openCheckout = () => {
   box.insertAdjacentHTML("afterbegin", `<div id="topCartOmzetBar">${window.buildTopOmzetBarHtml()}</div>`);
 };
 window.openCheckout();
+
+/* === HILANGKAN KEDIP SAAT MENUTUP KEYBOARD HP === */
+window._initialStableH = window.innerHeight;
+if (window._initialStableH > 260) {
+  document.documentElement.style.setProperty("--stable-vh", window._initialStableH + "px");
+}
+
+document.addEventListener("focusout", (e) => {
+  const el = e.target;
+  if (el && (el.isContentEditable || el.tagName === "INPUT" || el.tagName === "TEXTAREA")) {
+    window._justClosedKb = true;
+    setTimeout(() => { window._justClosedKb = false; window._isTypingPos = false; }, 600);
+  }
+});
+
+const _noBlinkCheckout = window.openCheckout;
+window.openCheckout = () => {
+  if (window._isTypingPos || window._justClosedKb) return;
+  _noBlinkCheckout();
+};
