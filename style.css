@@ -1354,3 +1354,61 @@ html, body { height: 100vh !important; overflow: hidden !important; }
   overflow: visible !important;
   padding-bottom: 18px !important;
 }
+
+/* === FIX POSISI LOGO PIN DI ATAS & UKURAN LOGO LOADING DI LANDSCAPE === */
+@media (orientation: landscape) {
+  #pinFloat .ios-lockscreen {
+    flex-direction: column !important;
+    justify-content: center !important;
+    align-items: center !important;
+    gap: 6px !important;
+    padding: 6px 16px !important;
+    height: 100vh !important;
+    max-height: 100vh !important;
+  }
+  #pinFloat .ios-lockscreen > div:first-child {
+    margin-top: 0 !important;
+    margin-bottom: 2px !important;
+  }
+  #pinFloat .brand-logo {
+    width: 40px !important;
+    height: 40px !important;
+    margin: 0 auto 4px !important;
+  }
+  #pinFloat .ios-lockscreen div[style*="font-size:19px"] {
+    font-size: 15px !important;
+  }
+  #pinFloat #pinSubText {
+    font-size: 10.5px !important;
+    margin-top: 1px !important;
+  }
+  #pinFloat .ios-dots {
+    margin: 6px auto 2px !important;
+  }
+  #pinFloat .ios-pad {
+    gap: 6px 16px !important;
+    max-width: 240px !important;
+  }
+  #pinFloat .ios-key {
+    width: 44px !important;
+    height: 44px !important;
+  }
+  #pinFloat .ios-key .num {
+    font-size: 17px !important;
+  }
+  #pinFloat .ios-key .sub {
+    display: none !important;
+  }
+  #ssLoader img, #studioLoader img, #ssLoader svg, #studioLoader svg {
+    width: 48px !important;
+    height: 48px !important;
+    max-width: 48px !important;
+    max-height: 48px !important;
+    object-fit: contain !important;
+  }
+  #ssLoader .ss-g-logo, #studioLoader .st-logo {
+    width: 48px !important;
+    height: 48px !important;
+    font-size: 26px !important;
+  }
+}
