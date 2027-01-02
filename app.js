@@ -4487,3 +4487,91 @@ window.openCheckout = () => {
   if (window._isTypingPos) return;
   _safeOpenCheckout();
 };
+
+/* === PISAHKAN PESANAN SIAP CETAK DARI KERANJANG AGAR BISA LANGSUNG PESAN LAGI === */
+window.pendingPrintOrders = (() => {
+  try { return JSON.parse(localStorage.getItem("dc_pending_print_orders") || "[]"); } catch(e) { return []; }
+})();
+if (window.activePosOrder) {
+  if (!window.pendingPrintOrders.some(x => x.orderId === window.activePosOrder.orderId)) {
+    window.pendingPrintOrders.unshift(window.activePosOrder);
+  }
+  window.activePosOrder = null;
+  try { localStorage.removeItem("dc_active_pos_order"); } catch(e) {}
+}
+window.savePendingPrints = () => {
+  try { localStorage.setItem("dc_pending_print_orders", JSON.stringify(window.pendingPrintOrders)); } catch(e) {}
+};
+
+window.lockOrderForPrint = async () => {
+  custName = (document.getElementById("custNameInp")?.textContent || "").trim();
+  const rawTbl = (document.getElementById("custTableInp")?.textContent || "").trim();
+  custNote = (document.getElementById("custNoteInp")?.textContent || "").trim();
+  if (!custName) return showToast("Isi nama pemesan dulu");
+  if (!rawTbl) return showToast("Isi nomor meja dulu");
+  selectedTable = /^\d+$/.test(rawTbl) ? `Meja ${rawTbl.padStart(2, "0")}` : rawTbl;
+  const rawS = cartItems.reduce((s, c) => s + c.price * c.qty, 0);
+  const sub = Math.max(0, rawS - calcCartPromo(rawS).disc);
+  const paid = payMethod === "TUNAI" ? Number(String(document.getElementById("cashPaidInp")?.textContent || window.cashReceivedAmt || sub).replace(/\D/g, "")) : sub;
+  if (payMethod === "TUNAI" && paid < sub) return showToast("Uang tunai kurang dari total!");
+  const orderId = "DC-" + Date.now().toString().slice(-6);
+  const items = cartItems.map(c => ({ name: `${c.name} (${c.variant})`, qty: c.qty, price: c.price }));
+  const ord = {
+    orderId, customerName: custName, table: selectedTable, items,
+    note: custNote || "-", method: payMethod, subtotal: sub, uniqueCode: 0, total: sub,
+    cashPaid: payMethod === "TUNAI" ? paid : 0,
+    cashChange: payMethod === "TUNAI" ? Math.max(0, paid - sub) : 0,
+    status: "DIPROSES", createdAt: new Date().toISOString()
+  };
+  window.pendingPrintOrders.unshift(ord);
+  window.savePendingPrints();
+  if (typeof allOrdersCache !== "undefined") allOrdersCache.unshift(ord);
+  cartItems = []; custName = ""; custNote = ""; selectedTable = "Meja 01";
+  window.cashReceivedAmt = 0; appliedVoucherCode = "";
+  window.openCheckout();
+  showToast("Pesanan masuk daftar siap cetak! Silakan input pesanan baru.");
+  try { await set(ref(db, "orders/" + ord.orderId), ord); } catch(e) {}
+};
+
+window.finishAndPrintReceipt = async (orderId) => {
+  const idx = window.pendingPrintOrders.findIndex(x => x.orderId === orderId);
+  const ord = idx > -1 ? window.pendingPrintOrders[idx] : (allOrdersCache || []).find(x => x.orderId === orderId);
+  if (!ord) return;
+  ord.status = "SELESAI";
+  if (idx > -1) { window.pendingPrintOrders.splice(idx, 1); window.savePendingPrints(); }
+  await set(ref(db, "orders/" + ord.orderId), ord);
+  if (typeof printReceiptClean === "function") printReceiptClean(ord.orderId);
+  window.openCheckout();
+  showToast("Struk dicetak & pesanan selesai!");
+};
+
+window.buildPendingPrintHtml = () => {
+  if (!window.pendingPrintOrders.length) return "";
+  return `<div style="margin-top:12px;padding-top:10px;border-top:1.5px solid var(--espresso);">
+    <strong style="display:block;font-size:11.5px;color:var(--espresso);margin-bottom:6px;">Pesanan Siap Cetak (${window.pendingPrintOrders.length})</strong>` +
+    window.pendingPrintOrders.map(o => `<div class="verify-box" style="margin-bottom:8px;border:1.5px solid var(--roast);background:#FFFDF9;">
+      <div style="display:flex;justify-content:space-between;font-weight:700;font-size:12px;color:var(--espresso);"><span>${o.customerName} • ${o.table}</span><span>${rp(o.total)}</span></div>
+      <div style="font-size:10px;color:var(--muted);margin-bottom:4px;">${o.orderId} • ${o.method}</div>
+      ${(o.items || []).map(i => `<div style="font-size:11px;">${i.qty}x ${i.name}</div>`).join("")}
+      <button type="button" class="obtn obtn-out" style="width:100%;margin-top:6px;padding:6px;font-size:10.5px;font-weight:700;" onclick="openBuyerReceipt('${o.orderId}')">🧾 Lihat &amp; Download Struk Digital</button>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px;">
+        <button type="button" class="obtn obtn-out" style="padding:7px 4px;font-size:11px;font-weight:700;" onclick="printKitchenReceipt('${o.orderId}')">Cetak Dapur</button>
+        <button type="button" class="btn-primary" style="margin-top:0;padding:7px 4px;font-size:11px;" onclick="finishAndPrintReceipt('${o.orderId}')">Cetak Struk &amp; Selesai</button>
+      </div>
+    </div>`).join("") + `</div>`;
+};
+
+const _chainOpenCheckout = window.openCheckout;
+window.openCheckout = () => {
+  window.activePosOrder = null;
+  _chainOpenCheckout();
+  const box = document.getElementById("sheetContent");
+  if (!box) return;
+  const pHtml = window.buildPendingPrintHtml();
+  if (pHtml) {
+    const firstSep = box.querySelector("div[style*='border-top:1px dashed']");
+    if (firstSep) firstSep.insertAdjacentHTML("beforebegin", pHtml);
+    else box.insertAdjacentHTML("beforeend", pHtml);
+  }
+};
+window.openCheckout();
