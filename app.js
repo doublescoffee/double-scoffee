@@ -4726,3 +4726,47 @@ if (window.visualViewport) {
     }
   });
 }
+
+/* === AUTO-SAVE KERANJANG & PULIHKAN PESANAN SAAT TAB DIBUANG/DIBUKA ULANG === */
+window.saveDraftCartState = () => {
+  try {
+    localStorage.setItem("dc_draft_cart_v1", JSON.stringify({
+      cartItems: cartItems || [],
+      custName: custName || "",
+      selectedTable: selectedTable || "Meja 01",
+      custNote: custNote || "",
+      payMethod: payMethod || "QRIS",
+      cashReceivedAmt: window.cashReceivedAmt || 0
+    }));
+  } catch(e) {}
+};
+
+try {
+  const rawDraft = localStorage.getItem("dc_draft_cart_v1");
+  if (rawDraft) {
+    const d = JSON.parse(rawDraft);
+    if (Array.isArray(d.cartItems) && d.cartItems.length) {
+      cartItems = d.cartItems;
+      custName = d.custName || "";
+      selectedTable = d.selectedTable || "Meja 01";
+      custNote = d.custNote || "";
+      payMethod = d.payMethod || "QRIS";
+      window.cashReceivedAmt = Number(d.cashReceivedAmt || 0);
+    }
+  }
+} catch(e) {}
+
+const _saveWrapCheckout = window.openCheckout;
+window.openCheckout = () => {
+  window.saveDraftCartState();
+  _saveWrapCheckout();
+};
+
+const _saveWrapLock = window.lockOrderForPrint;
+window.lockOrderForPrint = async () => {
+  await _saveWrapLock();
+  try { localStorage.removeItem("dc_draft_cart_v1"); } catch(e) {}
+};
+
+document.addEventListener("input", () => { window.saveDraftCartState(); });
+window.openCheckout();
