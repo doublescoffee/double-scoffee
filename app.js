@@ -3756,7 +3756,10 @@ window.handleResetCardClick = async (btnEl, mode) => {
       if (typeof renderAdminMenus === "function") renderAdminMenus();
       showCardResetMsg(card, "ok", "Selesai! Angka Terjual semua produk direset ke 0 (Pembukuan tetap aman).");
     } else {
-      await set(ref(db, "orders"), null);
+      await Promise.all([
+        set(ref(db, "orders"), null),
+        new Promise(r => setTimeout(r, 1100))
+      ]);
       localStorage.removeItem("dc_my_orders");
       localStorage.removeItem("dc_downloaded_orders");
       if (typeof allOrdersCache !== "undefined") allOrdersCache = [];
