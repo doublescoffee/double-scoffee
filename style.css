@@ -1556,3 +1556,27 @@ html, body { height: 100vh !important; overflow: hidden !important; }
   outline: 2px solid var(--espresso) !important;
   background: #FFFDF9 !important;
 }
+
+/* === SENTERKAN LOADING G STUDIO & JALUR BATANG PROGRESS === */
+#studioLoader {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  text-align: center !important;
+}
+#studioLoader .st-bar-wrap {
+  width: 240px !important;
+  margin: 0 auto !important;
+}
+#studioLoader .st-bar-bg {
+  width: 100% !important;
+  height: 7px !important;
+  background: rgba(43, 27, 18, 0.12) !important;
+  border-radius: 999px !important;
+  overflow: hidden !important;
+}
+#studioLoader .st-bar-fill {
+  height: 100% !important;
+  border-radius: 999px !important;
+}
