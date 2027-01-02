@@ -1518,3 +1518,31 @@ html, body { height: 100vh !important; overflow: hidden !important; }
     display: block !important;
   }
 }
+
+/* === FIX FINAL .ST-LOGO-WRAP G STUDIO & LEBAR KEYPAD PIN === */
+@media (orientation: landscape) {
+  #studioLoader .st-logo-wrap {
+    width: 76px !important;
+    height: 76px !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    margin: 0 auto 10px !important;
+  }
+  #studioLoader .st-logo-wrap img {
+    width: 100% !important;
+    height: 100% !important;
+    max-width: 100% !important;
+    max-height: 100% !important;
+    object-fit: contain !important;
+  }
+  #pinFloat .ios-pad {
+    grid-template-columns: repeat(3, 54px) !important;
+    column-gap: 42px !important;
+    row-gap: 8px !important;
+  }
+  #pinFloat .ios-key {
+    width: 54px !important;
+    height: 54px !important;
+  }
+}
