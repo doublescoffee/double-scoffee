@@ -4594,3 +4594,43 @@ window.selectPayMethod = (m, el) => {
   if (cEl) custNote = cEl.textContent;
   _keepFormSelectPay(m, el);
 };
+
+/* === TAMPILKAN KODE QRIS DI KARTU PESANAN SIAP CETAK === */
+window.buildPendingPrintHtml = () => {
+  if (!window.pendingPrintOrders.length) return "";
+  setTimeout(() => {
+    window.pendingPrintOrders.forEach(o => {
+      if (o.method === "QRIS") {
+        const el = document.getElementById("pendQr-" + o.orderId);
+        if (el && !el.dataset.rendered && typeof buildDynamicQRIS === "function" && typeof QRCode !== "undefined") {
+          const dyn = buildDynamicQRIS(SAVED_QRIS_RAW, o.total);
+          if (dyn) {
+            el.innerHTML = "";
+            new QRCode(el, { text: dyn, width: 155, height: 155, correctLevel: QRCode.CorrectLevel.L });
+            el.dataset.rendered = "1";
+          } else {
+            el.innerHTML = "<span style='font-size:10.5px;color:var(--muted);'>QRIS belum diatur di Pengaturan</span>";
+          }
+        }
+      }
+    });
+  }, 50);
+
+  return `<div style="margin-top:12px;padding-top:10px;border-top:1.5px solid var(--espresso);">
+    <strong style="display:block;font-size:11.5px;color:var(--espresso);margin-bottom:6px;">Pesanan Siap Cetak (${window.pendingPrintOrders.length})</strong>` +
+    window.pendingPrintOrders.map(o => `<div class="verify-box" style="margin-bottom:8px;border:1.5px solid var(--roast);background:#FFFDF9;">
+      <div style="display:flex;justify-content:space-between;font-weight:700;font-size:12px;color:var(--espresso);"><span>${o.customerName} • ${o.table}</span><span>${rp(o.total)}</span></div>
+      <div style="font-size:10px;color:var(--muted);margin-bottom:4px;">${o.orderId} • ${o.method}</div>
+      ${(o.items || []).map(i => `<div style="font-size:11px;">${i.qty}x ${i.name}</div>`).join("")}
+      ${o.method === "QRIS" ? `<div style="margin-top:7px;padding:8px;background:var(--surface);border:1px dashed var(--roast);border-radius:10px;text-align:center;">
+        <div style="font-size:10.5px;font-weight:700;color:var(--espresso);margin-bottom:5px;">Scan QRIS • ${rp(o.total)}</div>
+        <div id="pendQr-${o.orderId}" style="display:flex;justify-content:center;"></div>
+      </div>` : ""}
+      <button type="button" class="obtn obtn-out" style="width:100%;margin-top:6px;padding:6px;font-size:10.5px;font-weight:700;" onclick="openBuyerReceipt('${o.orderId}')">🧾 Lihat &amp; Download Struk Digital</button>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px;">
+        <button type="button" class="obtn obtn-out" style="padding:7px 4px;font-size:11px;font-weight:700;" onclick="printKitchenReceipt('${o.orderId}')">Cetak Dapur</button>
+        <button type="button" class="btn-primary" style="margin-top:0;padding:7px 4px;font-size:11px;" onclick="finishAndPrintReceipt('${o.orderId}')">Cetak Struk &amp; Selesai</button>
+      </div>
+    </div>`).join("") + `</div>`;
+};
+window.openCheckout();
