@@ -1475,3 +1475,26 @@ html, body { height: 100vh !important; overflow: hidden !important; }
     padding: 10px 12px !important;
   }
 }
+
+/* === FIX JARAK KEYPAD PIN & POSISI LOGO G STUDIO === */
+@media (orientation: landscape) {
+  #pinFloat .ios-pad {
+    display: grid !important;
+    grid-template-columns: repeat(3, 46px) !important;
+    justify-content: center !important;
+    gap: 7px 14px !important;
+    width: auto !important;
+    max-width: none !important;
+  }
+  #pinFloat .ios-key {
+    width: 46px !important;
+    height: 46px !important;
+    margin: 0 auto !important;
+  }
+  #studioLoader svg, #ssLoader svg {
+    width: 100% !important;
+    height: 100% !important;
+    max-width: none !important;
+    max-height: none !important;
+  }
+}
